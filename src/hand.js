@@ -1280,23 +1280,6 @@
       poly(g, [x - 6, by, x + w + 6, by, x + w + 2, by - 3, x - 2, by - 3], '#3a3e48', K, 0.7);
     }
   }
-  // kızgın demir çubuk: soğudukça turuncudan griye; ocak ve makaralar
-  function drawIron(g, ir, t) {
-    const x = ir.x * 16, y = ir.y * 16, w = ir.w * 16, h = ir.heat;
-    const r = Math.round(110 + 145 * h), gg = Math.round(110 + 40 * h * h), b = Math.round(118 - 90 * h);
-    if (h > 0.25) { g.fillStyle = `rgba(255,140,40,${0.25 * h})`; g.fillRect(x - 4, y - 6, w + 8, 14); }
-    box(g, x, y, w, 7, 1.6, `rgb(${r},${gg},${b})`, K, 0.8);
-    if (h > 0.25) { g.fillStyle = `rgba(255,240,180,${h})`; g.fillRect(x + 2, y + 1.5, w - 4, 1.2); if (Math.floor(t * 8 + ir.x) % 3 === 0) circle(g, x + (t * 37 % w), y - 2, 0.8, '#ffd27a', null); }
-  }
-  function drawForge(g, sp, t) {
-    const x = sp.x0 * 16, y = sp.y * 16, x1 = (sp.x1 + sp.w) * 16;
-    for (let xx = x + 8; xx < x1; xx += 12) { circle(g, xx, y + 10, 3, '#4a4e58', K, 0.5); circle(g, xx, y + 10, 1, '#9aa2ae', null); }
-    lin(g, x, y + 10, x1, y + 10, 'rgba(60,64,72,0.6)', 1);
-    box(g, x - 28, y - 30, 26, 46, 3, '#5a3a2a', K, 1);
-    box(g, x - 22, y - 8, 16, 14, 6, '#1a0a06', K, 0.6);
-    const f = 0.6 + 0.4 * Math.sin(t * 9);
-    ellipse(g, x - 14, y + 1, 6, 4 * f, '#ff8a2a', null); ellipse(g, x - 14, y + 2, 3, 2 * f, '#ffe08a', null);
-  }
 
   // ---------------- Çamlıca ----------------
   // cam teras karosu: neredeyse görünmez; sis değince çiy tutar (beyaz buğu, kenar çizgisi)
@@ -1386,7 +1369,7 @@
     drawBoard, drawChartBack, drawChartBar, drawLaser, drawGate, drawVent, drawLever, drawZap, drawTrack, drawRailCar,
     drawColumn, drawPool, drawCurrent, drawSandal, drawMedusa, stoneBug, drawNest, drawFlood, drawPump,
     drawWind, drawCable, drawTrolley, drawSwing, drawRope, drawLine, drawCabin3, drawPylon,
-    drawBrush, drawFoamGun, drawBubble, drawBeacon, drawBelt, crate, drawPress, drawIron, drawForge,
+    drawBrush, drawFoamGun, drawBubble, drawBeacon, drawBelt, crate, drawPress,
     drawFrost, drawFog, drawPaterShaft, drawPater, drawEmitter, drawCrane, drawHook, drawStop,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

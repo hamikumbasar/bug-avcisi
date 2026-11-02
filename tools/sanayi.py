@@ -1,16 +1,15 @@
 """Bug Avcısı: İstanbul — Dudullu sanayisinin elle tasarlanmış üç bölümü (gece vardiyası, şafaktan önce).
 
-  10-1 İMES:    yürüyen bantlar (üstündekini taşır: oyuncu, bug, koli); bandın ucundan düşen koliler yığılır, basamak olur
-  10-2 DES:     hidrolik presler: birden iner, altındakini ezer, yavaşça kalkar; kalkan kafasına binip yükseğe çık
-  10-3 Kadosan: ocaktan çıkan kızgın demir çubuklar (kızgınken yakar, soğuyunca basılır); şahmerdan yerdekileri sıçratır,
-                vurduğu an zıplayan çok yükseğe uçar; Spagetti Kod
+  10-1 İMES:    tek uzun fikir: bölüm baştan sona bir üretim hattı. Yürüyen bantlar (üstündekini taşır: oyuncu, bug, koli),
+                bandın ucundan düşen koliler yığılır, basamak olur; hat ilerledikçe zorlaşır. Ortada düşmansız CNC salonu.
+  10-2 DES:     palindrom, dikey: depo rafları. Gidişte hidrolik kaldırma tablalarına (pres) binip raf raf yukarı çıkılır;
+                tepedeki ara katta hatıra parçası; dönüşte aynı presler bu kez tepende, raf raf aşağı inilir
+  10-3 Kadosan: atölye sırası: tornacının talaş bandı, kalıpçının şahmerdanı (yerdekileri sıçratır, vurduğu an zıplayan
+                çok yükseğe uçar; virüsleri devirir), motorcunun palangaları (yükseğe düşülen kanca öbüründekini fırlatır),
+                kabloların arasından Spagetti Kod
+İmza düşman: virüs (üstüne basılmaz; pres ezer, şahmerdan devirir, palanga fırlatır).
 """
-from elle import Canvas
-
-
-def stairs(c, x, n, base, ch='='):
-    for i in range(n):
-        c.rect(x + i, base - 1 - i, x + i, base - 1, ch)
+from elle import Canvas, arena, opening, stairs
 
 
 def stairs_down(c, x, n, top, base, ch='='):
@@ -20,62 +19,79 @@ def stairs_down(c, x, n, top, base, ch='='):
 
 # ---------------------------------------------------------------- 10-1
 def bolum_10_1(room):
-    W, Hm, FL = 200, 14, 12
+    """İMES. Tek uzun fikir: üretim hattı. 14 satır, 236 sütun; minibüs durağı CNC salonunun çıkışında."""
+    W, Hm, FL = 236, 14, 12
     c = Canvas(W, Hm)
     c.rect(0, FL, W - 1, Hm - 1, '#')
     gap = lambda x0, x1: c.rect(x0, FL, x1, Hm - 1, '.')
     bant = lambda x0, x1, y, v: c.obj('bant', x0=x0, x1=x1, y=y, v=v)
+    koli = lambda x, y, **kw: c.obj('koli', x=x, y=y, **kw)
 
+    # ---- açılış: vardiya kapısı. hattın ilk bandı ayağının altında başlar, seni salona taşır (düşmansız)
+    # an: vardiya kapısı, kart basma saati @ 3,9
     c.put(2, FL - 1, 'P')
-    c.put(8, 8, 'K')
-    c.put(14, FL - 1, 'e')
+    bant(5, 18, FL, 2)
+    c.row(9, range(8, 18, 3), 'b')
 
-    # ---- TANIT: ileri akan bant hızlandırır; geri akan bant yavaşlatır, üstündeki bug'ı sana getirir
-    bant(18, 34, FL, 3)
-    bant(40, 58, FL, -3.5)
-    c.put(54, FL - 1, 'e')
-    c.row(9, range(20, 34, 3), 'b')
-    c.row(9, range(42, 58, 3), 'b')
+    # ---- hat 1 (tanıt): bandın ucunda koliler yığılır; yığından rafa çık
+    bant(22, 31, FL, 3)
+    koli(22, 11, every=1.4, max=3)
+    c.rect(33, 6, 38, FL - 1, '=')
+    c.row(5, range(34, 38), 'b')
+    stairs_down(c, 39, 4, 7, FL)
 
-    # ---- GELİŞTİR: çukurun üstünde bantlar; koliler bantta yürüyen basamak
-    gap(62, 90)
-    bant(63, 68, 10, 2.5)
-    bant(72, 77, 10, -2)
-    bant(81, 87, 10, 3)
-    c.obj('koli', x=63, y=9, every=2.4)
-    c.put(75, 5, 'g')                            # altın 1: geri akan bandın üstünde
-    c.row(7, range(64, 87, 3), 'b')
+    # ---- hat 2: geri akan bant karşıdan bug getirir; üstte iki raf, altın 1 en üstte
+    bant(45, 60, FL, -3)
+    c.put(58, FL - 1, 'e')
+    c.row(9, range(48, 52), '-')
+    c.row(6, range(53, 56), '-')
+    c.put(54, 2, 'g')                            # altın 1: geri akan bandın üstündeki rafta
+    c.row(8, (49, 50, 54), 'b')
 
-    # ---- TERS KÖŞE: yüksekteki bandın ucundan düşen koliler duvarın dibinde yığılır; yığından duvara çık
-    c.put(93, FL - 1, 'Q')
-    bant(96, 104, 6, 2)
-    c.rect(96, 7, 104, 7, '=')
-    c.obj('koli', x=96, y=5, every=2.2, max=3)
-    c.rect(108, 5, 111, FL - 1, '=')
-    c.row(4, range(108, 112), 'b')
-    stairs_down(c, 112, 4, 5, FL)
+    # ---- hat 3: çukurun üstünde bantlar; koliler bantta yürüyen basamak
+    gap(64, 92)
+    bant(65, 70, 10, 2.5)
+    bant(74, 79, 10, -2)
+    bant(83, 89, 10, 3)
+    koli(65, 9, every=2.4)
+    c.row(7, range(66, 89, 3), 'b')
 
-    # ---- kayıt noktası, minibüs durağı; gizli basamaklar (altın 2)
-    c.put(120, FL - 1, 'Q')
-    c.put(123, FL - 1, 'E')
-    c.put(128, 6, 'b')
-    c.put(128, 8, 'x'); c.put(129, 5, 'x')
-    c.row(3, range(130, 136), '-')
-    c.put(133, 2, 'g')                           # altın 2
+    # ---- sakin ara: CNC salonu (düşman yok); çay bloğu, kayıt noktası, minibüs durağı
+    # an: CNC tezgâhı başında gece vardiyasının tornacısı @ 104,11
+    c.put(98, FL - 1, 'Q')
+    c.put(101, 8, 'U')
+    c.text(105, 8, 'KZ')
+    c.put(110, FL - 1, 'E')
 
-    # ---- SINA: farklı yükseklikte bantlar, bantta bug'lar, koliler
-    c.put(140, FL - 1, 'Q')
-    gap(144, 180)
-    bant(145, 151, 10, 3)
-    bant(155, 161, 8, -2.5)
-    c.put(158, 7, 'e')
-    bant(165, 171, 10, 3.5)
-    c.obj('koli', x=165, y=9, every=2)
-    bant(175, 179, 8, 2)
-    c.put(168, 4, 'g')                           # altın 3
-    c.row(5, range(146, 179, 4), 'b')
-    c.put(184, FL - 1, 'R')
-    c.put(194, FL - 1, 'G')
+    # ---- hat 4 (gizli, düzenekten): ters akan bant kolileri geri getirir; yığılınca üstteki kanala çıkılır (altın 2)
+    bant(122, 128, FL, -2)
+    koli(128, 11, every=1.2, max=3)
+    c.rect(115, 6, 119, 6, '=')
+    c.put(117, 4, 'g')                           # altın 2: koli yığınından çıkılan havalandırma kanalının üstünde
+    c.row(5, (116, 118), 'b')
+
+    # ---- hat 5 (sına): kahve bloğu; çukurun üstünde bantlarda virüsler (basılmaz), ortada bir ada
+    c.put(134, 8, 'S')
+    gap(140, 182)
+    bant(141, 147, 10, 3)
+    c.put(146, 9, 'v')
+    c.rect(150, 9, 153, Hm - 1, '=')
+    c.put(151, 8, 'Q')
+    bant(157, 163, 8, -2.5)
+    c.put(159, 7, 'v')
+    bant(167, 173, 10, 3.5)
+    koli(167, 9, every=2)
+    bant(177, 180, 8, 2)
+    c.put(170, 4, 'g')                           # altın 3: virüslü bantların üstünde
+    c.row(5, range(142, 180, 4), 'b')
+    c.put(188, FL - 1, 'R')
+
+    # ---- bitiş: son bant seni yükleme rampasına taşır; DEPLOY rampanın üstünde
+    bant(196, 206, FL, 3)
+    c.rect(209, 9, W - 2, FL - 1, '=')
+    c.row(7, range(212, 220, 2), 'b')
+    c.put(217, 8, 'e')
+    c.put(224, 8, 'G')
     c.rect(W - 1, 0, W - 1, Hm - 1, '=')
 
     rows = [r + room[y] for y, r in enumerate(c.rows())]
@@ -84,121 +100,154 @@ def bolum_10_1(room):
 
 # ---------------------------------------------------------------- 10-2
 def bolum_10_2():
-    W, Hm, FL = 200, 14, 12
+    """DES. Palindrom, dikey: 24 satır. Zemin 22, raf katları 16 ve 10, tepedeki ara kat 5.
+    Gidişte kaldırma tablalarına binilir, dönüşte aynı tablalar tepende iner. Ortada ara kat ve hatıra."""
+    W, Hm, FL = 170, 24, 22
     c = Canvas(W, Hm)
-    c.rect(0, 0, W - 1, 1, '=')
+    c.rect(0, 0, W - 1, 0, '=')
     c.rect(0, FL, W - 1, Hm - 1, '#')
-    pres = lambda x, **kw: c.obj('pres', x=x, top=kw.pop('top', 4), bot=FL - 1, **kw)
+    pres = lambda x, top, bot, **kw: c.obj('pres', x=x, top=top, bot=bot, **kw)
+    T1, T2, T3 = 16, 10, 5
 
+    # ---- açılış: yükleme kapısı; tanıt: pres altından geç, önündeki virüsü ezer
     c.put(2, FL - 1, 'P')
-    c.put(8, 8, 'K')
-    c.put(14, FL - 1, 'e')
+    pres(10, 14, FL - 1, per=3.4)
+    c.put(17, FL - 1, 'v')
+    # gizli (düzenekten): presin kafasına bin, kalkınca kapının üstündeki palet rafına geç (altın 2)
+    c.rect(3, 14, 7, 14, '=')
+    c.put(4, 12, 'g')                            # altın 2
+    c.row(13, (5, 6), 'b')
 
-    # ---- TANIT: tek pres; kalkınca altından geç. önüne gelen bug'ı ezer
-    pres(26, per=3)
-    c.put(30, FL - 1, 'e')
-    c.row(9, range(20, 25, 2), 'b')
+    # ---- gidiş: kaldırma tablası A, birinci raf
+    pres(20, T1 - 1, FL - 1, per=4.4, ph=0.3)
+    c.rect(22, T1, 46, T1, '=')
+    c.put(28, T1 - 1, 'Q')
+    c.put(36, T1 - 1, 'e')
+    c.row(T1 - 3, range(30, 42, 3), 'b')
 
-    # ---- GELİŞTİR: sıra sıra presler, sırayla iner
-    for k, x in enumerate((40, 45, 50, 55)):
-        pres(x, per=3, ph=k * 0.22)
-    c.row(9, (43, 48, 53), 'b')
-    c.put(48, 2, 'g')                            # altın 1: preslerin arasında yüksekte (kafanın üstünden)
+    # ---- kaldırma tablası B, ikinci raf: ortası boş (altın 1 boşluğun üstünde), virüs
+    pres(44, T2 - 1, T1 - 1, per=4.6)
+    c.rect(46, T2, 53, T2, '=')
+    c.rect(58, T2, 69, T2, '=')
+    c.put(55, 6, 'g')                            # altın 1: rafın boşluğunun üstünde
+    c.put(64, T2 - 1, 'v')
+    c.row(T2 - 3, (48, 50, 60, 62), 'b')
 
-    # ---- TERS KÖŞE: kalkan presin kafasına bin; seni yüksek rafa taşısın
-    c.put(62, FL - 1, 'Q')
-    pres(68, per=5.2, top=4)
-    c.rect(70, 4, 84, FL - 1, '=')
-    c.row(3, range(71, 84, 2), 'b')
-    stairs_down(c, 85, 7, 4, FL)
+    # ---- kaldırma tablası C, ara kat: tavandan inen presler, ortada tornacının tezgâhı ve hatıra parçası
+    pres(67, T3 - 1, T2 - 1, per=5)
+    c.rect(69, T3, 100, T3, '=')
+    c.rect(84, T3 + 1, 85, FL - 1, '=')          # ortadaki duvar: zemin iki yarıya ayrılır
+    pres(75, 1, T3 - 1, per=3)
+    c.put(80, T3 - 1, 'Q')
+    # an: ara katta tornacının tezgâhı; tezgâhta talaş @ 85,3
+    c.rect(84, T3 - 1, 86, T3 - 1, '=')
+    c.put(85, T3 - 2, 'h')
+    pres(93, 1, T3 - 1, per=3, ph=0.5)
+    c.row(T3 - 2, (72, 78, 90, 96), 'b')
 
-    # ---- hatıra parçası
-    c.put(96, FL - 1, 'Q')
-    c.row(9, (99, 100), '-')
-    c.row(6, range(102, 106), '-')
-    c.put(104, 5, 'h')
+    # ---- dönüş: aynı tablalar bu kez tepende iner; raf raf aşağı
+    pres(101, T3 - 2, T2 - 1, per=4)
+    c.rect(100, T2, 111, T2, '=')
+    c.rect(116, T2, 123, T2, '=')
+    c.put(105, T2 - 1, 'v')
+    c.row(T2 - 3, (106, 108, 118, 120), 'b')
+    pres(123, T2 - 1, T1 - 1, per=4.2, ph=0.4)
+    c.rect(121, T1, 147, T1, '=')
+    c.row(FL - 1, range(86, 147), '^')           # raf altında kopuk kablolar (dönüşte rafsız iniş yok)
+    for x in (127, 135, 143):                    # rafın ayakları
+        c.rect(x, T1 + 1, x, FL - 1, '=')
+    c.put(134, T1 - 1, 'e')
+    c.put(140, T1 - 1, 'Q')
+    c.row(T1 - 3, range(128, 140, 3), 'b')
+    pres(148, T1 - 1, FL - 1, per=4.4)
 
-    # ---- gizli: raflar arasında gizli basamaklar (altın 2)
-    c.put(110, 6, 'b')
-    c.put(110, 8, 'x'); c.put(111, 5, 'x')
-    c.row(3, range(112, 118), '-')
-    c.put(115, 2, 'g')                           # altın 2
-
-    # ---- SINA: presler, ara rafları, bug'lar; son presle yükseğe
-    c.put(122, FL - 1, 'Q')
-    for k, x in enumerate((127, 133, 139)):
-        pres(x, per=2.6, ph=k * 0.3)
-    c.put(136, FL - 1, 'e')
-    c.rect(145, 8, 150, FL - 1, '=')
-    pres(152, per=4.6, top=4)
-    c.rect(154, 4, 166, 5, '=')
-    c.put(160, 3, 'g')                           # altın 3: yüksek rafta
-    c.put(158, FL - 1, 'e')
-    c.row(7, range(155, 166, 2), 'b')
-    c.put(180, FL - 1, 'e')
-    c.put(192, FL - 1, 'G')
+    # ---- bitiş: girişin aynası; presin kafasıyla rafa (altın 3), DEPLOY kapının önünde
+    pres(157, 14, FL - 1, per=3.4, ph=0.5)
+    c.put(152, FL - 1, 'v')
+    c.rect(160, 14, 164, 14, '=')
+    c.put(163, 12, 'g')                          # altın 3
+    c.put(167, FL - 1, 'G')
     c.rect(W - 1, 0, W - 1, Hm - 1, '=')
-    return {'map': c.rows(), 'objs': c.objs, 'blok': 'beton'}
+    return {'map': c.rows(), 'vcam': [[0, 0, Hm - 14, 9]], 'objs': c.objs, 'blok': 'beton'}
 
 
 # ---------------------------------------------------------------- 10-3
 def bolum_10_3():
-    W, Hm, FL = 200, 14, 12
+    """Kadosan: bir atölye sırası. Tornacı (talaş bandı), kalıpçı (şahmerdan), motorcu (palangalar ve muayene kanalı),
+    kablocular (dolaşık kablolar); en sonda makinelerin arasında Spagetti Kod."""
+    W, Hm, FL = 238, 14, 12
     c = Canvas(W, Hm)
     c.rect(0, FL, W - 1, Hm - 1, '#')
     gap = lambda x0, x1: c.rect(x0, FL, x1, Hm - 1, '.')
+    pres = lambda x, **kw: c.obj('pres', x=x, w=2, top=kw.pop('top', 4), bot=FL - 1, **kw)
+    palanga = lambda xa, xb, y, **kw: c.obj('palanga', xa=xa, xb=xb, y=y, **kw)
 
-    c.put(2, FL - 1, 'P')
-    c.put(8, 8, 'K')
-    c.put(14, FL - 1, 'e')
+    # ---- açılış: yarı açık kepengin altından atölye sırasına çık
+    x = opening(c, 'tavan')
 
-    # ---- TANIT: ocaktan çıkan çubuklar kızgın; soğuyup kararınca üstüne bas, çukurun üstünden geç
-    gap(22, 39)
-    c.obj('demir', x0=21, x1=39, y=11, every=2.6, v=2, cool=1.4)
-    c.row(8, range(26, 38, 3), 'b')
+    # ---- tornacı: talaş bandı; çalışan tezgâhın önünden geçerken bandın ucunda koliler (talaş kasaları) yığılır
+    # an: tornacı dükkânı, tezgâhta dönen iş parçası @ 16,9
+    c.obj('bant', x0=x + 4, x1=x + 12, y=FL, v=2.5)
+    c.obj('koli', x=x + 4, y=FL - 1, every=1.6, max=2)
+    c.rect(x + 14, 8, x + 17, FL - 1, '=')
+    c.put(x + 15, 7, 'e')
+    c.row(5, range(x + 14, x + 18), 'b')
+    c.text(x + 22, 8, 'CKC')
+    c.put(x + 28, FL - 1, 'e')
 
-    # ---- GELİŞTİR: şahmerdan; yanında dururken sıçratır, vurduğu an zıplarsan yüksek duvarın tepesine uçarsın
-    c.obj('pres', x=50, w=2, top=4, bot=FL - 1, per=3.2, shock=5)
-    c.rect(54, 4, 60, FL - 1, '=')
-    c.row(3, range(55, 60, 2), 'b')
-    c.put(57, 0, 'g')                            # altın 1: duvarın tepesinde, yüksek sıçrayışla
-    stairs_down(c, 61, 7, 4, FL)
+    # ---- kalıpçı (tanıt): şahmerdan; yanında dururken sıçratır, vurduğu an zıplarsan duvarın tepesine uçarsın
+    # an: kalıpçı dükkânı, raflarda kalıplar @ 52,6
+    c.put(40, FL - 1, 'Q')
+    pres(52, top=4, per=3.2, shock=5)
+    c.rect(56, 4, 61, FL - 1, '=')
+    c.row(3, range(57, 61, 2), 'b')
+    c.put(59, 0, 'g')                            # altın 1: duvarın tepesinde, yüksek sıçrayışla
+    stairs_down(c, 62, 7, 4, FL)
 
-    # ---- TERS KÖŞE: bug sürüsü örsün çevresinde; şahmerdan vurunca hepsi devrilir
-    c.put(70, FL - 1, 'Q')
-    c.obj('pres', x=82, w=2, top=4, bot=FL - 1, per=2.8, shock=8)
-    for x in (76, 79, 86, 89):
-        c.put(x, FL - 1, 'e')
-    c.row(8, range(76, 90, 3), 'b')
+    # ---- kalıpçı (ters köşe): virüs sürüsü; basılmazlar ama şahmerdan vurunca hepsi devrilir
+    pres(78, top=4, per=2.8, shock=8)
+    for xx in (73, 75, 82, 85):
+        c.put(xx, FL - 1, 'v')
+    c.row(8, range(72, 88, 3), 'b')
 
-    # ---- kayıt noktası; gizli basamaklar (altın 2)
-    c.put(96, FL - 1, 'Q')
-    c.put(100, 6, 'b')
-    c.put(100, 8, 'x'); c.put(101, 5, 'x')
-    c.row(3, range(102, 108), '-')
-    c.put(105, 2, 'g')                           # altın 2
+    # ---- motorcu (geliştir): muayene kanalının üstünde motor palangaları; kancadan kancaya
+    # an: motorcu, palangada asılı bir motor bloğu @ 100,6
+    gap(94, 118)
+    palanga(95, 101, 9, r=2)
+    palanga(107, 113, 9, r=2)
+    c.row(6, (96, 97, 102, 103, 108, 109, 114, 115), 'b')
 
-    # ---- SINA: kızgın demir çukuru, şahmerdan ve yüksek duvar, pres
-    c.put(112, FL - 1, 'Q')
-    gap(116, 136)
-    c.obj('demir', x0=115, x1=136, y=11, every=2.2, v=2.4, cool=1.3)
-    c.put(126, 6, 'g')                           # altın 3: demirlerin üstünde
-    c.obj('pres', x=142, w=2, top=4, bot=FL - 1, per=3, shock=5)
-    c.rect(146, 5, 152, FL - 1, '=')
-    stairs_down(c, 153, 6, 5, FL)
-    c.obj('pres', x=166, w=2, top=3, bot=FL - 1, per=2.6)
-    c.put(176, FL - 1, 'Q')
+    # ---- motorcu (ters köşe): rafın tepesinden kancaya düş; öbür kancadaki virüs fırlar (sapan)
+    stairs(c, 119, 4, FL)
+    c.rect(123, 5, 126, FL - 1, '=')
+    c.row(4, range(123, 127), 'b')
+    gap(127, 138)
+    palanga(128, 134, 9, r=2)
+    c.put(135, 7, 'v')
+    c.rect(139, 8, 143, FL - 1, '=')
+    c.put(135, 3, 'g')                           # altın 2: virüsün kancasının üstünde; kancadan kancaya sekerken
+    stairs_down(c, 144, 4, 7, FL)
 
-    # ---- Spagetti Kod arenası: atölyede
-    a = 181
-    c.put(a, FL - 1, 'A')
-    c.row(8, range(a + 6, a + 9), '-')
-    c.row(8, range(a + 13, a + 16), '-')
-    c.put(a + 11, FL - 2, 'B')
-    c.put(a + 15, FL - 1, 'G')
-    c.rect(a + 18, 0, a + 18, Hm - 1, '=')
-    assert a + 18 == W - 1
-    return {'map': c.rows(), 'objs': c.objs, 'blok': 'beton'}
+    # ---- kablocular (sına): yerde kopuk kablolar, şahmerdan, palanga
+    c.put(149, FL - 1, 'Q')
+    c.row(FL - 1, range(157, 165), '^')
+    pres(154, top=4, per=3, shock=6)
+    c.rect(165, 6, 168, FL - 1, '=')
+    gap(169, 179)
+    palanga(170, 176, 8, r=2)
+    c.put(172, 3, 'g')                           # altın 3: kablocu dükkânının önünde, palanganın üstünde
+
+    # ---- Spagetti Kod: makinelerin arasındaki atölye; iki alçak tezgâh (sütun). Patron yenilince atölyenin arka
+    # kapısı açılır (arenaMid): şafakta sokak, vardiya değişir
+    ar = arena(c, 182, 'pillars', width=24, goal=False)
+    x = ar['R'] + 1
+    # an: şafakta vardiya değişimi: gece dükkânlarının kepengi iner, sabahçılarınki kalkar @ 214,8
+    c.put(x + 5, FL - 1, 'Q')
+    c.row(9, range(x + 9, x + 15, 2), 'b')
+    c.put(x + 23, FL - 1, 'G')
+    c.rect(W - 1, 0, W - 1, Hm - 1, '=')
+    assert x + 23 < W - 2
+    return {'map': c.rows(), 'objs': c.objs, 'blok': 'beton', 'arenaMid': True}
 
 
 def build(sec, room=None):

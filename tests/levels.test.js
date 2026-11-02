@@ -139,8 +139,6 @@ function analyse(idx, revealHidden) {
       statics.push(a, z); rides.push([a, z]);
     }
   }
-  // ocak: soğuyan demir çubuklar makaralar boyunca köprü
-  for (const sp of G.ironSp) statics.push({ x: sp.x0 + 2, y: sp.y, w: sp.x1 - sp.x0 - 2 + sp.w, h: 0.5, dy: 0 });
   // köpük baloncukları: çıktıkları yerden tepeye kadar asansör gibi
   for (const f of G.foams) {
     const ys = []; for (let y = f.y; y >= f.top; y -= 2) ys.push({ x: f.x - 0.5, y, w: 2, h: 0.5, dy: 0 });

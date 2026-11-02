@@ -714,7 +714,6 @@
       else if (pl.kind === 'pater') HD.drawPater(ctx, pl);                        // dolap asansör kabini
       else if (pl.kind === 'hook') HD.drawHook(ctx, pl.hk);                       // vincin taşıdığı kiriş
       else if (pl.kind === 'crate') ctx.drawImage(HD.crate(), pl.x * TS - 1, pl.y * TS - 1, 16, 16);   // bantta koli
-      else if (pl.kind === 'iron') HD.drawIron(ctx, pl, app.t);                   // kızgın demir
       else if (pl.kind === 'bubble') HD.drawBubble(ctx, pl, app.t);               // köpük baloncuğu
       else if (pl.kind === 'rope') HD.drawRope(ctx, pl.rope, app.t);              // çamaşır ipi
       else if (pl.kind === 'swing') HD.drawSwing(ctx, pl.sw);                    // sallanan bakım sepeti
@@ -862,9 +861,8 @@
       }
     }
     for (const w of G.waves) if (onScreen(G, w.x - w.max, w.max * 2)) HD.drawEmitter(ctx, w, app.t);
-    // Sanayi: bantlar, ocaklar
+    // Sanayi: bantlar
     for (const bt of G.belts) if (onScreen(G, bt.x0, bt.x1 - bt.x0 + 1)) HD.drawBelt(ctx, bt, app.t);
-    for (const sp of G.ironSp) if (onScreen(G, sp.x0 - 2, sp.x1 - sp.x0 + 5)) HD.drawForge(ctx, sp, app.t);
     // Şile: fenerler (ışık basamaklarının arkasında), köpük topları
     for (const bm of G.beams) if (onScreen(G, bm.x - bm.range, bm.range * 2)) HD.drawBeacon(ctx, bm, app.t);
     for (const f of G.foams) if (onScreen(G, f.x - 1, 3)) HD.drawFoamGun(ctx, f);

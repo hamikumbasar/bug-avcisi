@@ -1493,7 +1493,7 @@ const mkBug = (x, y, vx) => ({ kind: 'bug', x, y: y + 0.125, w: 0.875, h: 0.875,
   ok(G.boards.some((q) => q.inv) && !flip, 'gölge basamağı var');
 }
 
-// ================= Sanayi: yürüyen bant, koli yığını, pres, şahmerdan, kızgın demir =================
+// ================= Sanayi: yürüyen bant, koli yığını, pres, şahmerdan =================
 {
   const i = custom(['..P.........................', '#'.repeat(28), '#'.repeat(28)], { hand: true, objs: [{ k: 'bant', x0: 0, x1: 27, y: 12, v: 3 }] });
   const G = BA.loadStage(BA.newRun(), i), p = G.player, x0 = p.x;
@@ -1542,20 +1542,6 @@ const mkBug = (x, y, vx) => ({ kind: 'bug', x, y: y + 0.125, w: 0.875, h: 0.875,
   run(G2, (g, t) => ({ jump: t > 0.02 && t < 0.6 }), 1.6, () => { top = Math.min(top, p2.y + p2.h); return false; });
   ok(12 - top > 7, `vurduğu an zıplayan çok yükseğe uçtu (${(12 - top).toFixed(1)})`);
 }
-{
-  const i = custom(['..P.........................', '#####..................#####', '#####..................#####'], { hand: true, objs: [{ k: 'demir', x0: 5, x1: 22, y: 11, every: 9, t0: 8.9, v: 2, cool: 1.5 }] });
-  const S = BA.newRun(); S.power = 1;
-  const G = BA.loadStage(S, i), p = G.player;
-  run(G, NONE, 0.2);
-  const ir = G.irons[0];
-  ok(ir && ir.heat > 0.8, 'ocaktan kızgın çubuk çıktı');
-  run(G, NONE, 1.8);
-  ok(ir.heat === 0, 'çubuk soğudu');
-  place(G, ir.x + 1, ir.y); p.onGround = true; p.plat = ir;
-  run(G, NONE, 1);
-  ok(S.power === 1 && p.plat === ir, 'soğuyan çubuğa basıldı, taşıdı');
-}
-
 // ================= Çamlıca: sis ve cam teras, dolap asansör, yayın dalgaları =================
 {
   const i = custom(['..P.........................', '#####.............##########', '#####.............##########'].map((r) => r.slice(0, 28)), { hand: true, objs: [{ k: 'cam', x0: 5, x1: 17, y: 12 }, { k: 'sis', x0: 0, x1: 20, w: 8, per: 6 }] });

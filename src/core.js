@@ -108,7 +108,7 @@
       sandals: [], currents: [], pools: [], medusas: [], stones: [], nests: [], floods: [], pumps: [],
       winds: [], trolleys: [], swings: [], ropes: [], lines: [],
       brushes: [], foams: [], bubbles: [], beams: [],
-      belts: [], beltAt: new Map(), crateSp: [], crates: [], presses: [], irons: [], ironSp: [], shake: 0,
+      belts: [], beltAt: new Map(), crateSp: [], crates: [], presses: [], shake: 0,
       fogs: [], paters: [], waves: [], dawn: null, hooks: [],
     };
     if (L.room) G.room = { x0: L.room, x1: L.room + (L.roomW || ROOM_W), y0: MH - VHT, exit: null, used: false,
@@ -560,9 +560,6 @@
       const pr = { x: o.x, w: o.w || 2, top: o.top, bot: o.bot, per: o.per || 3.4, ph: o.ph || 0, y: o.top, shock: o.shock || 0, hit: false, warn: false };
       pr.plat = { kind: 'press', x: pr.x, y: pr.y, w: pr.w, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, pr, a: 0, b: 0 };
       G.plats.push(pr.plat); G.presses.push(pr);
-    } else if (o.k === 'demir') {
-      // ocak: arada bir kızgın demir çubuk çıkarır; çubuk makaralarda ilerler, zamanla soğur (kızgınken yakar)
-      G.ironSp.push({ x0: o.x0, x1: o.x1, y: o.y, every: o.every || 3, t: o.t0 || 0, v: o.v || 2, cool: o.cool || 3, w: o.w || 3 });
     } else if (o.k === 'cam') {
       // cam teras: katı ama neredeyse görünmez; üstünden sis geçerken çiy tutup belirir
       for (let x = o.x0; x <= o.x1; x++) G.grid[o.y * G.W + x] = T.FROST;
@@ -1225,7 +1222,7 @@
       return !pop;
     });
   }
-  // ---------------- Sanayi: yürüyen bant, koliler, pres ve şahmerdan, kızgın demir ----------------
+  // ---------------- Sanayi: yürüyen bant, koliler, pres ve şahmerdan ----------------
   function beltUnder(G, b) {
     const ty = Math.floor(b.y + b.h + 0.02);
     for (let tx = Math.floor(b.x + 0.001); tx <= Math.floor(b.x + b.w - 0.001); tx++) { const bt = G.beltAt.get(ty * G.W + tx); if (bt) return bt; }
@@ -1307,34 +1304,6 @@
       }
     }
     pr.hit = hit;
-  }
-  function updateIrons(G, dt) {
-    for (const sp of G.ironSp) {
-      if (sp.x0 > G.cam + VW + 6 || sp.x1 < G.cam - 6) continue;
-      sp.t += dt;
-      if (sp.t < sp.every) continue;
-      sp.t = 0;
-      const ir = { kind: 'iron', x: sp.x0, y: sp.y, w: sp.w, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, a: 0, b: 0, sp, heat: 1, vy: 0, drop: false };
-      G.plats.push(ir); G.irons.push(ir);
-    }
-    const p = G.player;
-    G.irons = G.irons.filter((ir) => {
-      const ox = ir.x, oy = ir.y;
-      ir.heat = Math.max(0, ir.heat - dt / ir.sp.cool);
-      if (!ir.drop) { ir.x += ir.sp.v * dt; if (ir.x >= ir.sp.x1) ir.drop = true; }
-      else { ir.vy = Math.min(PH.maxFall, ir.vy + PH.gFall * dt); ir.y += ir.vy * dt; }
-      ir.dx = ir.x - ox; ir.dy = ir.y - oy;
-      // kızgın demir yakar (üstünde durmak da)
-      if (ir.heat > 0.25 && !p.dead && p.inv <= 0 && p.star <= 0) {
-        const box = { x: ir.x, y: ir.y - 0.05, w: ir.w, h: 0.6 };
-        if (overlap(p, box) || (p.plat === ir && p.onGround)) {
-          hurt(G); if (!p.dead) { p.vy = -9; p.onGround = false; p.plat = null; }
-          G.fx.push({ k: 'steam', x: p.x + p.w / 2, y: p.y + p.h, t: 0 }); ev(G, 'sizzle');
-        }
-      }
-      if (ir.y > G.H + 1) { G.plats.splice(G.plats.indexOf(ir), 1); if (p.plat === ir) p.plat = null; return false; }
-      return true;
-    });
   }
   // ---------------- Çamlıca: sis ve cam teras, dolap asansör, yayın dalgaları ----------------
   function fogX(G, f) { return f.x0 + (f.x1 - f.x0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * (G.t / f.per + f.ph))); }
@@ -2866,8 +2835,8 @@
         pl.s += pl.pt.v * dt; placePater(pl);
       } else if (pl.kind === 'press') {
         updatePress(G, pl.pr, dt);
-      } else if (pl.kind === 'crate' || pl.kind === 'iron') {
-        // updateCrates / updateIrons taşır
+      } else if (pl.kind === 'crate') {
+        // updateCrates taşır
       } else if (pl.kind === 'brush') {
         updateBrush(G, pl.br, dt);
       } else if (pl.kind === 'bubble') {
@@ -2935,7 +2904,6 @@
     }
     if (G.waves.length) updateWaves(G, dt);
     if (G.crateSp.length || G.crates.length) updateCrates(G, dt);
-    if (G.ironSp.length || G.irons.length) updateIrons(G, dt);
     if (G.medusas.length) updateMedusas(G, dt);
     if (G.stones.length) updateStones(G, dt);
     if (G.nests.length) updateNests(G, dt);
