@@ -1,15 +1,15 @@
 """Bug Avcısı: İstanbul — Eyüp'ün elle tasarlanmış üç bölümü (gece yarısı, oyunun sakin dünyası).
 
-  8-1 Balat Yokuşu: evlerin arasına gerili çamaşır ipleri; üstüne düşeni sektirir (ne kadar yüksekten, o kadar yükseğe)
-  8-2 Teleferik:    istasyondan istasyona giden teleferik kabinleri; direklerin kolundan zıplayarak kurtul
-  8-3 Tepe:         sessiz tepe: düşman, süre, DEPLOY yok; yavaş bir yürüyüş, birkaç sürpriz, tepede bank
+  8-1 Balat Yokuşu: tek uzun fikir: evlerin arasına gerili çamaşır ipleri. Sokak basamak basamak yükselir; ip her
+                    adımda başka bir işe yarar (virüsün üstünden aşırır, ipten ipe tırmandırır, çay bloğuna kafa
+                    attırır, avludaki derin ip yüksek bir damdan düşeni üst sokağa fırlatır)
+  8-2 Teleferik:    dikey bölüm: Eyüp'ten Pierre Loti tepesine teleferikle çıkılır (31 satır, kamera yukarı izler);
+                    direğin kolu tavandakini düşürür, ama kolun üstü de basılır (hatıra orada)
+  8-3 Tepe:         sessiz tepe: düşman, süre, DEPLOY yok; yavaş bir yürüyüş, birkaç sürpriz, tepede tek kişilik bank
+
+Eyüp'ün imza düşmanı virüs ('v'): yavaş yürür, üstüne basılmaz; ipten sekip üstünden aşılır.
 """
-from elle import Canvas
-
-
-def stairs(c, x, n, base, ch='='):
-    for i in range(n):
-        c.rect(x + i, base - 1 - i, x + i, base - 1, ch)
+from elle import Canvas, opening, stairs
 
 
 def stairs_down(c, x, n, top, base, ch='='):
@@ -23,130 +23,145 @@ def house(c, x0, x1, top, base=12):
 
 # ---------------------------------------------------------------- 8-1
 def bolum_8_1():
-    W, Hm, FL = 192, 14, 12
+    W, Hm = 176, 14
     c = Canvas(W, Hm)
-    c.rect(0, FL, W - 1, Hm - 1, '#')
+    ground = lambda x0, x1, top: c.rect(x0, top, x1, Hm - 1, '#')
     ip = lambda x0, x1, y: c.obj('ip', x0=x0, x1=x1, y=y)
 
-    c.put(2, FL - 1, 'P')
-    c.put(8, 8, 'K')
+    # yokuş: sokak dört basamakta yükselir (12 → 11 → 10 → 9)
+    ground(0, 33, 12)
+    ground(34, 92, 11)
+    ground(93, 122, 10)
+    ground(123, W - 1, 9)
 
-    # ---- TANIT: evin önünde çamaşır ipi; zıplayıp ipe düş, yükseğe sek, damın üstüne çık
-    ip(19, 25, 9)
-    house(c, 28, 36, 5)
-    c.row(4, range(29, 36, 2), 'b')
-    c.put(18, FL - 1, 'e')
+    # ---- açılış: kapı eşiğinde (seki) başlanır; eşikten ipe atlayıp virüsün üstünden dama sekilir
+    opening(c, 'sekiden')
 
-    # ---- GELİŞTİR: dar sokağın iki yanındaki evler arasında ipler; ipten ipe sekerek yüksel
-    stairs_down(c, 37, 3, 5, FL)
-    ip(43, 48, 10)
-    ip(51, 56, 8)
-    ip(59, 64, 6)
-    house(c, 67, 75, 4)
-    c.put(61, 1, 'g')                            # altın 1: en yüksek ipin üstünde
-    c.row(3, range(68, 75, 2), 'b')
-    stairs_down(c, 76, 7, 4, FL)
+    # ---- TANIT: eşiğin önünde tek ip; altında virüs (ezilmez). ipe düş, sek, damın üstüne çık
+    ip(13, 19, 9)
+    c.row(4, range(14, 19, 2), 'b')
+    c.put(21, 11, 'v')
+    house(c, 22, 29, 6)
+    c.row(5, range(23, 29, 2), 'b')
 
-    # ---- TERS KÖŞE: balkonların altında ipler; sekip balkon altındaki kutulara alttan vur
-    c.put(86, FL - 1, 'Q')
-    for k, x in enumerate((92, 99, 106)):
-        ip(x, x + 4, 10)
-        c.text(x, 5, 'UKU' if k == 1 else 'UUU')
-    c.row(4, range(91, 112), '=')
-    c.put(97, FL - 1, 'e')
+    # ---- GELİŞTİR: inşaat çukurunun üstünde basamak basamak üç ip; ipten ipe tırman, karşı damda bug
+    c.rect(38, 11, 58, Hm - 1, '.')
+    ip(38, 43, 10)
+    ip(46, 51, 8)
+    ip(54, 58, 6)
+    c.row(4, (40, 48), 'b'); c.row(2, (56,), 'b')
+    c.put(52, 1, 'g')                            # altın 1: son ipten tam sekişin tepesinde
+    house(c, 59, 67, 4, 11)
+    c.row(2, range(61, 67, 2), 'b')
+    c.put(65, 3, 'e')
+    stairs_down(c, 68, 4, 4, 11)
 
-    # ---- kayıt noktası; gizli basamaklarla bacaların arasına (altın 2)
-    c.put(116, FL - 1, 'Q')
-    c.put(120, 6, 'b')
-    c.put(120, 8, 'x'); c.put(121, 5, 'x')
-    c.row(3, range(122, 128), '-')
-    c.put(125, 2, 'g')                           # altın 2
+    # ---- sakin ara: gece hamur yoğuran fırının camı; düşman yok. kayıt noktası burada.
+    #      kısa bir ip, üstündeki çay bloğuna sekip kafa atılır
+    # an: Balat'ta gece hamur yoğuran bir fırın camı (okra ışık, içeride fırıncı) @ 81,8
+    c.put(76, 10, 'Q')
+    c.row(9, range(78, 84, 2), 'b')
+    ip(85, 89, 9)
+    c.put(87, 4, 'U')
 
-    # ---- SINA: yokuşun tepesine çıkan ip merdiveni; arada bug'lar; ipten ipe, damdan dama
-    c.put(132, FL - 1, 'Q')
-    ip(136, 140, 10)
-    house(c, 143, 147, 7)
-    c.put(145, 6, 'e')
-    ip(150, 154, 9)
-    ip(157, 161, 7)
-    house(c, 164, 170, 4)
-    c.put(159, 1, 'g')                           # altın 3
-    c.row(5, range(151, 160, 2), 'b')
-    stairs_down(c, 171, 7, 4, FL)
-    c.put(184, FL - 1, 'G')
+    # ---- TERS KÖŞE: üst sokağa ip tek başına yetmez. önce yüksek dama çık, oradan avludaki ipe düş:
+    #      ne kadar yüksekten düşersen o kadar yükseğe; avlunun ipi seni istinat duvarının üstüne fırlatır
+    stairs(c, 93, 3, 10)
+    house(c, 96, 101, 3, 10)
+    c.put(102, 6, '-')                           # dar balkon: avludan dama geri dönüş
+    c.rect(103, 10, 109, 12, '.')
+    ip(103, 109, 12)
+    c.put(105, 1, 'g')                           # altın 2: damdan düşüp zıplamayı tutanın sekişinin tepesinde
+    c.rect(110, 4, 122, Hm - 1, '#')
+    c.put(114, 3, 'Q')                           # kayıt noktası: duvarın üstü, Haliç manzarası
+    c.row(1, range(116, 121, 2), 'b')
+    stairs_down(c, 123, 4, 4, 9)
+
+    # ---- SINA: çukurun üstünde üç ip ve damda virüs; ipten ipe, damdan dama
+    c.rect(130, 9, 152, Hm - 1, '.')
+    ip(130, 134, 8)
+    ip(138, 142, 6)
+    ip(146, 150, 8)
+    c.put(140, 0, 'g')                           # altın 3: ortadaki ipten tam sekişin tepesinde
+    c.row(3, (132, 148), 'b')
+    house(c, 153, 159, 4, 9)
+    c.put(158, 3, 'v')
+    c.row(2, range(154, 159, 2), 'b')
+    stairs_down(c, 160, 4, 4, 9)
+    c.put(166, 8, 'e')
+    c.put(171, 8, 'G')                           # yokuşun tepesindeki meydan; merdivensiz
     c.rect(W - 1, 0, W - 1, Hm - 1, '=')
     return {'map': c.rows(), 'objs': c.objs, 'blok': 'ev'}
 
 
 # ---------------------------------------------------------------- 8-2
 def pylon(c, x, arm):
-    """teleferik direği: kolu kabin tavanının iki üstünde (ayakta duranı düşürür)"""
+    """teleferik direği: kolu kabin tavanının iki üstünde (ayakta duranı düşürür; kolun üstüne basılır)"""
     c.rect(x, arm, x + 1, arm, '=')
     c.obj('direk', x=x, y=arm)
 
 
 def bolum_8_2():
-    W, Hm, FL = 200, 14, 12
+    """Dikey: 31 satır. Alt istasyon 29. satırda, Pierre Loti'nin tepesi 10. satırda; kamera ayakları izler."""
+    W, Hm = 166, 31
     c = Canvas(W, Hm)
-    c.rect(0, FL, W - 1, Hm - 1, '#')
-    gap = lambda x0, x1: c.rect(x0, FL, x1, Hm - 1, '.')
+    ground = lambda x0, x1, top: c.rect(x0, top, x1, Hm - 1, '#')
     hat = lambda x0, y0, x1, y1, **kw: c.obj('teleferik', x0=x0, y0=y0, x1=x1, y1=y1, **kw)
+    liney = lambda x0, y0, x1, y1, x: y0 + (y1 - y0) * (x - x0) / (x1 - x0)
 
-    c.put(2, FL - 1, 'P')
-    c.put(8, 8, 'K')
-    c.put(13, FL - 1, 'e')
+    # ---- açılış: alt istasyonun alçak saçağının altından çıkılır
+    ground(0, 21, 29)
+    opening(c, 'tavan', FL=29)
+    c.put(15, 28, 'v')
 
-    # ---- TANIT: alt istasyondan kabinin tavanına bin, yukarı istasyona in
-    gap(22, 43)
-    hat(19, 12, 45, 5, n=3, v=2.2)
-    c.rect(44, 5, 52, FL - 1, '=')
-    c.row(3, range(30, 42, 3), 'b')
+    # ---- TANIT: kabinin tavanına bin, yamaçtaki istasyona çık
+    hat(19, 29, 44, 23, n=3, v=2.2)
+    for x in range(26, 41, 4):
+        c.put(x, int(liney(19, 29, 44, 23, x)) - 3, 'b')
+    # mezarlık duvarının tepesi: kabinin tavanından zıplayınca (altın 2)
+    c.row(21, range(36, 39), '-')
+    c.put(37, 20, 'g')
+    ground(42, 52, 23)
+    c.put(48, 22, 'Q')
+    ground(53, 55, 23)
+    stairs(c, 53, 3, 23)
+    ground(56, 62, 20)
 
-    # ---- GELİŞTİR: inen hat, sonra çıkan hat
-    gap(53, 91)
-    hat(51, 5, 72, 10, n=3, v=2.4)
-    c.rect(72, 10, 75, FL - 1, '=')
-    hat(74, 10, 93, 4, n=3, v=2.4, s0=1)
-    c.rect(92, 4, 98, FL - 1, '=')
-    c.put(83, 2, 'g')                            # altın 1: çıkan hattın üstünde
-    c.row(6, range(57, 70, 3), 'b')
+    # ---- GELİŞTİR: daha dik ve hızlı hat; yukarıdaki ara istasyona
+    hat(61, 20, 87, 15, n=3, v=2.4)
+    c.put(75, 13, 'g')                           # altın 1: hattın ortasında, kabinden zıplayınca
+    for x in range(66, 85, 5):
+        c.put(x, int(liney(61, 20, 87, 15, x)) - 4, 'b')
+    ground(86, 97, 15)
 
-    # ---- hatıra parçası: yukarı istasyonda
-    c.row(1, range(94, 97), 'b')
-    c.put(97, 3, 'h')
-    stairs_down(c, 99, 8, 4, FL)
+    # ---- sakin ara: ara istasyonun sekisi; düşman yok, disket bloğu
+    c.put(90, 14, 'Q')
+    c.put(94, 10, 'L')
 
-    # ---- TERS KÖŞE: hattın ortasındaki direğin kolu tavandakini düşürür; koldan zıpla
-    c.put(110, FL - 1, 'Q')
-    gap(114, 141)
-    hat(112, 12, 143, 6, n=3, v=2.2)
-    pylon(c, 127, 7)
-    c.rect(142, 6, 148, FL - 1, '=')
-    c.row(4, range(118, 126, 2), 'b')
-    stairs_down(c, 149, 6, 6, FL)
+    # ---- TERS KÖŞE: vadinin üstünde düz hat; direğin kolu tavandakini düşürür. ama kolun tepesi de bir yer:
+    #      kabinden kolun üstüne zıpla (hatıra: çaycının son çayı), sonra arkadan gelen kabine in
+    hat(96, 15, 125, 15, n=3, v=2.2)
+    pylon(c, 110, 13)
+    c.put(110, 12, 'h')
+    c.row(11, range(100, 108, 2), 'b'); c.row(11, range(114, 122, 2), 'b')
+    ground(124, 130, 15)
 
-    # ---- kayıt noktası; gizli basamaklar (altın 2)
-    c.put(158, FL - 1, 'Q')
-    c.put(161, 6, 'b')
-    c.put(161, 8, 'x'); c.put(162, 5, 'x')
-    c.row(3, range(163, 168), '-')
-    c.put(166, 2, 'g')                           # altın 2
-
-    # ---- SINA: uzun hat, iki direk; tavanda bug
-    gap(173, 192)
-    hat(171, 12, 194, 7, n=2, v=2.4)
-    pylon(c, 178, 8)
-    pylon(c, 186, 6)
-    c.put(182, 3, 'g')                           # altın 3
-    c.rect(193, 7, 194, FL - 1, '=')
-    c.put(196, FL - 1, 'G')
+    # ---- SINA: uzun hat, iki direk; tepedeki istasyona
+    hat(129, 15, 158, 10, n=2, v=2.4)
+    pylon(c, 138, 11)
+    pylon(c, 148, 9)
+    c.put(153, 6, 'g')                           # altın 3: ikinci direğin ardında
+    c.row(8, range(141, 147, 2), 'b')
+    ground(157, W - 1, 10)
+    c.put(161, 9, 'e')
+    c.put(W - 6, 9, 'G')
     c.rect(W - 1, 0, W - 1, Hm - 1, '=')
-    return {'map': c.rows(), 'objs': c.objs, 'blok': 'celik'}
+    return {'map': c.rows(), 'vcam': [[0, 0, Hm - 14]], 'objs': c.objs, 'blok': 'celik'}
 
 
 # ---------------------------------------------------------------- 8-3
 def bolum_8_3():
-    """Sessiz tepe: düşman, süre, kayıt noktası ve DEPLOY yok; tepedeki bankta biter.
+    """Sessiz tepe: düşman, süre, kayıt noktası ve DEPLOY yok; tepedeki tek kişilik bankta biter.
     Yol yürüyerek ve küçük zıplamalarla çıkılır; altınlar yolun kenarındaki küçük sürprizlerde."""
     W, Hm, FL = 112, 14, 12
     c = Canvas(W, Hm)
@@ -167,11 +182,13 @@ def bolum_8_3():
     c.put(52, 2, 'g')                            # altın 2: kutunun üstünde
     stairs(c, 59, 3, FL)
     c.rect(62, 9, 74, FL - 1, '=')
-    c.put(68, 5, 'x')
-    c.put(68, 2, 'g')                            # altın 3: gizli bloğun üstünde
+    # bahçe duvarından taşan incir dalı: üstüne çıkılır
+    c.row(6, range(66, 69), '-')
+    c.put(67, 2, 'g')                            # altın 3: dalın üstünden zıplayınca
     c.rect(75, 8, 104, FL - 1, '=')
     c.row(5, (80, 82, 84), 'b')
-    c.put(96, 7, 'W')
+    # an: titreyen sokak lambası burada sabit yanıyor (8-1 ve 8-2'de titriyordu; değiştireni görmeyiz) @ 90,2
+    c.put(96, 7, 'W')                            # tek kişilik bank
     c.rect(W - 1, 0, W - 1, Hm - 1, '=')
     return {'map': c.rows(), 'objs': c.objs, 'blok': 'tas'}
 
