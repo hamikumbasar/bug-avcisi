@@ -286,7 +286,7 @@
     },
   };
 
-  // 1 — Maslak'tan sonra: dev bir cam cephe. Her camın ardında masasında biri; bir masa boş.
+  // 1 — Maslak'tan sonra: dev bir cam cephe. Camlar boş göğü yansıtır, birkaçının ardında loş biri; tek ışıklı oda, boş bir masa.
   // Aşağıda turnike kırmızı yanar, kapılar hemen açılmaz. Kahraman bakar, sonra yoluna devam eder.
   const PLAZA_H = 440;
   SCENES.ara1 = {
@@ -296,34 +296,39 @@
       const cols = 6, cw = 42.6, rows = 12, rh = 30, top = 8;
       const EMPTY = [8, 4];
       const base = layer('ara1', VW, PLAZA_H, (b) => {
-        rect(b, 0, 0, VW, PLAZA_H, '#bcd2e2');
-        rect(b, 0, top, VW, rows * rh + 4, '#34424f');
-        const r = A.rng(17);
+        rect(b, 0, 0, VW, PLAZA_H, '#d4dccf');
+        rect(b, 0, top, VW, rows * rh + 4, '#3a4a4a');
+        // camların çoğu boş gökyüzünü yansıtır; birkaçının ardında loş bir oda, tek birinde ışık
+        const DIM = [[1, 1], [4, 0], [6, 5], [10, 2]], SIL = [[4, 0], [10, 2]];
+        const has = (L, ry, cx) => L.some(([a, c]) => a === ry && c === cx);
         for (let ry = 0; ry < rows; ry++) for (let cx = 0; cx < cols; cx++) {
           const x = 2 + cx * cw, y = top + 2 + ry * rh, w = cw - 3, h = rh - 4;
-          const inside = r() < 0.32 || (ry === EMPTY[0] && cx === EMPTY[1]);
-          if (inside) {
-            rect(b, x, y, w, h, '#efe4c8');
-            rect(b, x, y + h * 0.66, w, h * 0.34, '#d8c8a2');
-            rect(b, x + 2, y + h * 0.55, w * 0.6, 1.6, '#8a7a62');
-            if (!(ry === EMPTY[0] && cx === EMPTY[1])) {
-              rect(b, x + 7, y + h * 0.32, 7, 5.4, '#2a2e38'); rect(b, x + 8, y + h * 0.36, 5, 3.4, '#9ad0f0');
-              figure(b, x + 22, y + h * 0.98, 17, { pose: 'desk', dir: -1, shirt: ['#5a6a8a', '#8a4a3a', '#6a7a5a', '#d8c8a0', '#3a3a48'][Math.floor(r() * 5)], hair: ['#2a2020', '#6a4a2a', '#1a1a1a'][Math.floor(r() * 3)] });
-            }
+          if (ry === EMPTY[0] && cx === EMPTY[1]) continue;
+          if (has(DIM, ry, cx)) {
+            rect(b, x, y, w, h, '#6e7c70'); rect(b, x, y + h * 0.66, w, h * 0.34, '#5e6658');
+            rect(b, x + 2, y + h * 0.55, w * 0.6, 1.2, '#4a5048');
+            if (has(SIL, ry, cx)) figure(b, x + 22, y + h * 0.98, 17, { pose: 'desk', dir: -1, shirt: '#4a5450', pants: '#3a403c', hair: '#2a2a28', skin: '#a89880' });
+            rect(b, x, y, w, h, 'rgba(190,206,200,0.35)');
           } else {
-            b.fillStyle = grad(b, x, y, x + w, y + h, [[0, '#8eaec6'], [0.5, '#6e90ac'], [1, '#56748e']]); b.fillRect(x, y, w, h);
-            b.fillStyle = 'rgba(255,255,255,0.18)'; b.beginPath(); b.moveTo(x + w * 0.2, y + h); b.lineTo(x + w * 0.45, y + h); b.lineTo(x + w * 0.85, y); b.lineTo(x + w * 0.6, y); b.closePath(); b.fill();
+            // gökyüzü yansıması: cam başına tek düz ton, cephe boyunca geniş bir çapraz bant
+            const k = Math.abs(((x + y * 0.8) % 300) / 150 - 1);
+            rect(b, x, y, w, h, ['#a2b4ae', '#acbcb5', '#b6c4bc', '#c0cdc4'][Math.min(3, Math.floor(k * 4))]);
           }
         }
-        // boş masa: sandalye ve yanık lamba
-        const ex = 2 + EMPTY[1] * cw, ey = top + 2 + EMPTY[0] * rh;
-        A.box(b, ex + 21, ey + 9, 5, 12, 1.2, '#4a4a58', null); rect(b, ex + 19, ey + 16, 10, 2, '#4a4a58'); A.lin(b, ex + 24, ey + 18, ex + 24, ey + 26, '#4a4a58', 1);
+        // komşu kulenin keskin kenarlı çapraz gölgesi cephenin altını kaplar (Hopper ışığı: havada değil, yüzeyde)
+        lightPatch(b, [0, 150, VW, 262, VW, top + rows * rh + 4, 0, top + rows * rh + 4], HOP.petrolD, 0.3);
+        // tek ışıklı oda: boş masa. Yeşil duvar, okra zemin, lambanın keskin kenarlı ışık lekesi; sandalye ve yanık lamba
+        const ex = 2 + EMPTY[1] * cw, ey = top + 2 + EMPTY[0] * rh, ew = cw - 3, eh = rh - 4;
+        rect(b, ex, ey, ew, eh, HOP.sage); rect(b, ex, ey + eh * 0.66, ew, eh * 0.34, HOP.ochre);
+        lightPatch(b, [ex + 4, ey + 3, ex + 20, ey + 3, ex + 26, ey + eh * 0.66, ex + 2, ey + eh * 0.66], HOP.cream, 1);
+        lightPatch(b, [ex + 2, ey + eh * 0.66, ex + 26, ey + eh * 0.66, ex + 32, ey + eh, ex, ey + eh], HOP.ochreL, 1);
+        rect(b, ex + 2, ey + eh * 0.55, ew * 0.6, 1.6, HOP.bordoD);
+        A.box(b, ex + 21, ey + 9, 5, 12, 1.2, '#3a3a40', null); rect(b, ex + 19, ey + 16, 10, 2, '#3a3a40'); A.lin(b, ex + 24, ey + 18, ex + 24, ey + 26, '#3a3a40', 1);
+        rect(b, ex + 26, ey + eh * 0.66, 6, eh * 0.34, 'rgba(60,40,30,0.25)');
         A.lin(b, ex + 8, ey + 15, ex + 10, ey + 7, '#3a3a44', 0.8); A.poly(b, [ex + 7, ey + 7, ex + 14, ey + 7, ex + 11, ey + 4], '#3a3a44', null);
-        // çapraz güneş şeridi (Hopper ışığı)
-        b.fillStyle = 'rgba(255,236,190,0.16)'; b.beginPath(); b.moveTo(0, 60); b.lineTo(120, 0); b.lineTo(256, 0); b.lineTo(256, 30); b.lineTo(0, 260); b.closePath(); b.fill();
         // giriş katı: cam lobi, turnikeler, güvenlik
         const gy = top + rows * rh + 4;
-        rect(b, 0, gy, VW, PLAZA_H - gy, '#2a3440');
+        rect(b, 0, gy, VW, PLAZA_H - gy, HOP.petrolD);
         rect(b, 20, gy + 4, 216, 34, '#e8eef2');
         b.fillStyle = grad(b, 20, gy + 4, 20, gy + 38, [[0, 'rgba(160,190,210,0.2)'], [1, 'rgba(120,150,170,0.45)']]); b.fillRect(20, gy + 4, 216, 34);
         for (let x = 20; x < 236; x += 36) rect(b, x, gy + 4, 1.6, 34, '#5a6a78');
@@ -335,7 +340,7 @@
       img(g, base, 0, 0);
       // boş masanın lambası titrer
       const ex = 2 + EMPTY[1] * cw, ey = top + 2 + EMPTY[0] * rh;
-      glow(g, ex + 10, ey + 9, 14, 'rgba(255,230,160,A)', 0.55 + Math.sin(t * 17) * 0.08);
+      glow(g, ex + 10, ey + 8, 5, 'rgba(255,230,160,A)', 0.6 + Math.sin(t * 17) * 0.1);
       // turnikeler
       const gy = top + rows * rh + 4;
       const alarm = t > 5.6 && t < 7 && Math.floor(t * 6) % 2;
@@ -742,58 +747,69 @@
     },
   };
 
-  // Şişli'den sonra — akşam: kahraman boşalmış ofiste tek başına. Cam cephenin ardında karşı plaza; pencerelerinde
-  // hâlâ çalışanlar var, ışıklar yanıp söner. Biri başını kaldırıp kahramana el sallar; kahraman da sallar.
+  // Şişli'den sonra — akşam: kahraman boşalmış ofiste tek başına. Cam cephenin ardında karşı plaza; ışıklar teker
+  // teker söner, sonunda koyu petrol cephede tek ışıklı pencere kalır. Oradaki kişi kahramana el sallar; o da sallar.
   SCENES.ara8 = {
     dur: 11.5, amb: 'mesai',
     draw(g, t) {
       const base = layer('ara8' + dayKey(), VW, VH, (b) => {
-        b.fillStyle = grad(b, 0, 0, 0, 120, [[0, '#1a2050'], [0.6, '#6a5a8a'], [1, '#e8907a']]); b.fillRect(0, 0, VW, 120);
-        moonIn(b, 'aksamustu', 222, 110, 14, 9);
-        // karşı plaza: cam cephe, akşamın son ışığı
-        rect(b, 18, 22, 222, 218, '#2a3456');
-        b.fillStyle = grad(b, 18, 22, 240, 22, [[0, 'rgba(255,170,120,0.25)'], [0.5, 'rgba(255,170,120,0)'], [1, 'rgba(90,120,200,0.15)']]); b.fillRect(18, 22, 222, 218);
-        rect(b, 14, 18, 230, 6, '#1e2644');
+        b.fillStyle = grad(b, 0, 0, 0, 120, [[0, HOP.petrolD], [0.6, HOP.petrol], [1, '#a08458']]); b.fillRect(0, 0, VW, 120);
+        rect(b, 0, 120, VW, 120, HOP.ink);
+        moonIn(b, 'aksamustu', 222, 110, 14, 6);
+        // karşı plaza: koyu petrol cephe; günün son ışığı yalnız tepesine keskin bir şerit olarak düşer
+        rect(b, 18, 22, 222, 218, '#1c3a40');
+        lightPatch(b, [18, 24, 240, 24, 240, 30, 18, 40], HOP.ochre, 0.3);
+        rect(b, 14, 18, 230, 6, HOP.petrolD);
       });
       img(g, base, 0, 0);
-      // karşı plazanın pencereleri: çoğunda masasında biri; ışıklar yanıp söner
-      const r = A.rng(31);
+      // karşı plazanın pencereleri: ışıklar teker teker söner; [satır, sütun, sönme anı]. Tek pencere hep yanık kalır.
+      const LIT = [[0, 0, 1.0], [2, 4, 1.6], [0, 3, 2.2], [3, 1, 2.8], [1, 0, 3.4], [2, 2, 4.0], [0, 4, 4.6], [1, 1, 5.3], [2, 0, 6.0], [3, 4, 6.8]];
+      const SP = [1, 3];
       for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
-        const x = 30 + col * 42, y = 34 + row * 40, on = (r() < 0.7) && !(Math.floor(t / 2.7 + row * 3 + col) % 7 === 0);
-        const w = 32, h = 28;
-        rect(g, x - 2, y - 2, w + 4, h + 4, '#1e2644');
-        rect(g, x, y, w, h, on ? '#f2e2b0' : '#18203c');
-        if (on) {
-          glow(g, x + 15, y + 14, 22, 'rgba(255,236,190,A)', 0.2);
-          const special = row === 1 && col === 3;
-          rect(g, x + 2, y + 19, 18, 1.6, '#6a6a72');
-          figure(g, x + 22, y + h, 20, { pose: special && t > 5.4 && t < 8.6 ? 'stand' : 'desk', dir: -1, shirt: ['#5a6a8a', '#8a4a3a', '#6a7a5a', '#d8c8a0'][(row + col) % 4], hair: ['#2a2020', '#6a4a2a', '#1a1a1a'][(row * 2 + col) % 3], wave: special && t > 5.4 && t < 8.6, phase: t, typing: true });
-          rect(g, x + 5, y + 14, 6, 5, '#2a2e38'); rect(g, x + 6, y + 15, 4, 3, '#9ad0f0');
+        const x = 30 + col * 42, y = 34 + row * 40, w = 32, h = 28;
+        const special = row === SP[0] && col === SP[1];
+        const L = LIT.find((l) => l[0] === row && l[1] === col);
+        const on = special || (L && t < L[2]);
+        rect(g, x - 2, y - 2, w + 4, h + 4, HOP.petrolD);
+        if (!on) { rect(g, x, y, w, h, '#18302f'); rect(g, x, y, w, 1.2, 'rgba(160,190,170,0.12)'); continue; }
+        // içerisi düz renk alanları: duvar, zemin, tavan lambasının duvara ve yere düşen keskin ışığı
+        rect(g, x, y, w, h, special ? HOP.sage : '#8a8462');
+        rect(g, x, y + h * 0.72, w, h * 0.28, special ? HOP.ochre : '#7a6a44');
+        lightPatch(g, [x + 6, y, x + 22, y, x + 26, y + h * 0.72, x + 2, y + h * 0.72], special ? HOP.cream : '#b0a274', 1);
+        lightPatch(g, [x + 2, y + h * 0.72, x + 26, y + h * 0.72, x + 30, y + h, x, y + h], special ? HOP.ochreL : '#9a8656', 1);
+        rect(g, x + 2, y + 19, 18, 1.6, special ? HOP.bordoD : '#4a4436');
+        if (special || (row === 1 && col === 1) || (row === 2 && col === 0)) {
+          rect(g, x + 5, y + 14, 6, 5, '#22282a'); rect(g, x + 6, y + 15, 4, 3, special ? '#bfe0d8' : '#8aa8a0');
+          figure(g, x + 22, y + h, 20, { pose: special && t > 5.4 && t < 8.6 ? 'stand' : 'desk', dir: -1, shirt: special ? HOP.bordo : '#5a6458', pants: '#2e3436', hair: special ? '#2a2020' : '#3a3430', wave: special && t > 5.4 && t < 8.6, phase: t, typing: true });
         }
+        // sönmeden hemen önce kısa bir titreme
+        if (L && t > L[2] - 0.25) rect(g, x, y, w, h, `rgba(20,40,40,${Math.floor(t * 30) % 2 ? 0.5 : 0})`);
       }
       // bu taraf: boşalmış ofis; cam cephenin dikmeleri, masa, kapanmış ekranlar, tek masa lambası
       const fl = layer('ara8on', VW, VH, (b) => {
-        for (const x of [0, 128, 252]) rect(b, x, 0, 6, 196, '#3a4050');
-        rect(b, 0, 0, VW, 10, '#4a5060'); rect(b, 0, 194, VW, 4, '#4a5060');
-        rect(b, 0, 198, VW, 42, '#5a5a66'); rect(b, 0, 198, VW, 1.4, '#7a7a86');
+        for (const x of [0, 128, 252]) rect(b, x, 0, 6, 196, '#203436');
+        rect(b, 0, 0, VW, 10, '#28403e'); rect(b, 0, 194, VW, 4, '#28403e');
+        rect(b, 0, 198, VW, 42, '#3a4640'); rect(b, 0, 198, VW, 1.4, '#56625a');
         // masa
-        rect(b, 20, 186, 150, 5, '#c8ccd4'); for (const x of [24, 164]) A.lin(b, x, 191, x, 230, '#8a909c', 2);
-        for (const x of [120, 146]) { A.box(b, x, 166, 18, 14, 1, '#141822', A.K, 0.5); rect(b, x + 7, 180, 3, 6, '#5a6070'); }
+        rect(b, 20, 186, 150, 5, HOP.creamD); for (const x of [24, 164]) A.lin(b, x, 191, x, 230, '#7a8278', 2);
+        for (const x of [120, 146]) { A.box(b, x, 166, 18, 14, 1, '#141a1a', A.K, 0.5); rect(b, x + 7, 180, 3, 6, '#4a5450'); }
         // boş sandalyeler, geri itilmiş
-        for (const x of [190, 226]) { A.box(b, x, 196, 16, 4, 1.4, '#2a2e38', A.K, 0.5); A.box(b, x + 12, 178, 4, 18, 1.4, '#2a2e38', A.K, 0.5); A.lin(b, x + 8, 200, x + 8, 222, '#2a2e38', 1.4); }
+        for (const x of [190, 226]) { A.box(b, x, 196, 16, 4, 1.4, '#22282a', A.K, 0.5); A.box(b, x + 12, 178, 4, 18, 1.4, '#22282a', A.K, 0.5); A.lin(b, x + 8, 200, x + 8, 222, '#22282a', 1.4); }
       });
       // camda odanın soluk yansıması
-      g.fillStyle = 'rgba(200,220,255,0.06)'; g.fillRect(0, 0, VW, 196);
+      g.fillStyle = 'rgba(200,220,200,0.05)'; g.fillRect(0, 0, VW, 196);
       img(g, fl, 0, 0);
-      // masa lambası
-      A.lin(g, 40, 186, 36, 172, '#2a2e38', 1.2); A.lin(g, 36, 172, 44, 166, '#2a2e38', 1.2); A.poly(g, [42, 162, 52, 165, 50, 170, 40, 167], '#2a3a5a', A.K, 0.4);
-      glow(g, 50, 178, 34, 'rgba(255,214,140,A)', 0.55);
+      // masa lambası: ışık havada değil, masaya ve yere keskin kenarlı leke olarak düşer
+      lightPatch(g, [26, 186, 78, 186, 78, 191, 26, 191], HOP.ochreL, 0.85);
+      lightPatch(g, [18, 199, 84, 199, 104, 240, 2, 240], HOP.ochre, 0.4);
+      A.lin(g, 40, 186, 36, 172, '#22282a', 1.2); A.lin(g, 36, 172, 44, 166, '#22282a', 1.2); A.poly(g, [42, 162, 52, 165, 50, 170, 40, 167], HOP.bordo, A.K, 0.4);
+      glow(g, 47, 169, 6, 'rgba(255,214,140,A)', 0.7);
       // kahraman laptopunun başında; el sallanınca o da sallar
       const waving = t > 7.4 && t < 9.6;
-      A.box(g, 52, 206, 22, 4, 1.4, '#2a2e38', A.K, 0.5); A.lin(g, 63, 210, 63, 230, '#2a2e38', 1.6);
+      A.box(g, 52, 206, 22, 4, 1.4, '#22282a', A.K, 0.5); A.lin(g, 63, 210, 63, 230, '#22282a', 1.6);
       hero(g, 62, 208, 46, { pose: 'desk', dir: 1, wave: waving, typing: !waving, phase: t });
-      A.box(g, 80, 184, 12, 2, 0.6, '#c9ccd4', A.K, 0.5); A.poly(g, [82, 184, 92, 184, 94, 175, 84, 175], '#2a2e38', A.K, 0.5);
-      glow(g, 86, 180, 14, 'rgba(160,220,255,A)', 0.5);
+      A.box(g, 80, 184, 12, 2, 0.6, '#c9ccd4', A.K, 0.5); A.poly(g, [82, 184, 92, 184, 94, 175, 84, 175], '#22282a', A.K, 0.5);
+      glow(g, 86, 180, 6, 'rgba(170,230,215,A)', 0.45);
     },
   };
 
