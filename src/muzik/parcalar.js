@@ -31,8 +31,8 @@
                kaynak: 'https://opengameart.org/content/hush-hamlet', ses: 0.6 },   // ana menü
     hikaye:   { dosya: f('hikaye'), ad: 'Emotional Piano', sanatci: 'Centurion_of_war', lisans: 'CC0',
                kaynak: 'https://opengameart.org/content/emotional-piano-0', ses: 0.6 },   // giriş sahnesi
-    hopper:   { dosya: f('hopper'), ad: 'Another August', sanatci: 'The Cynic Project (cynicmusic.com)', lisans: 'CC0',
-               kaynak: 'https://opengameart.org/content/another-august', ses: 0.45 },   // ara sahnelerin altı
+    hopper:   { dosya: f('hopper'), ad: 'Beton ve Çello', sanatci: 'Bug Avcısı (özgün)', lisans: 'MIT',
+               kaynak: 'claude/muzik-adaylar: beat/C2', ses: 0.5 },   // ara sahnelerin altı (özgün beat C2, Web Audio ile işlendi)
     maslak:   { dosya: f('maslak'), ad: 'Rainbow Rush', sanatci: 'Yubatake', lisans: 'CC-BY 4.0',
                kaynak: 'https://opengameart.org/content/rainbow-rush', ses: 0.6 },   // 1. dünya
     tunel:    { dosya: f('tunel'), ad: 'Clockwork Jester', sanatci: 'Arold Valda (aroldv)', lisans: 'CC-BY 4.0',
@@ -47,8 +47,8 @@
                kaynak: 'https://opengameart.org/content/heartbeat', ses: 0.65 },   // 6. dünya
     kopru:    { dosya: f('kopru'), ad: 'Touch The Sky', sanatci: 'Zodik', lisans: 'CC-BY 3.0',
                kaynak: 'https://opengameart.org/content/zodik-touch-the-sky', ses: 0.65 },   // 7. dünya
-    eyup:     { dosya: f('eyup'), ad: 'Contemplation', sanatci: 'Joth', lisans: 'CC0',
-               kaynak: 'https://opengameart.org/content/contemplation-0', ses: 0.55 },   // 8. dünya
+    eyup:     { dosya: f('eyup'), ad: 'Uşşak ney taksimi', sanatci: 'Bug Avcısı (özgün)', lisans: 'MIT',
+               kaynak: 'claude/muzik-adaylar: eyup/ney.js', ses: 0.55 },   // 8. dünya (özgün Uşşak taksimi, Sofyan usulü; sözsüz)
     sile:     { dosya: f('sile'), ad: 'Driving In The Rain', sanatci: 'İlker Yalçıner (onemansymphony)', lisans: 'CC-BY 4.0',
                kaynak: 'https://opengameart.org/content/driving-in-the-rain', ses: 0.6 },   // 9. dünya
     sanayi:   { dosya: f('sanayi'), ad: 'Factory on Mercury', sanatci: 'Eric Matyas (soundimage.org)', lisans: 'CC-BY 3.0',

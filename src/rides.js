@@ -292,6 +292,24 @@
       box(g, cx - 10, top - 1.2, 14, 1.8, 0.6, '#3a3e48', K, 0.4);
       if (moving && Math.floor(t * 9) % 7 === 0) circle(g, cx - 3, top - 1.5, 1.2, '#bfe8ff', null);
     }
+    // Tünel: öndeki pencerede operatörün okra lambası yanar; kalkarken tavandaki zil sallanır, vagon uzaklaştıkça durulur
+    if (rd.type === 'funicular') {
+      let lx = 6;
+      for (let xx = 6, i = 0; xx + 13 <= w - 5; xx += 17, i++) if (i !== 3) lx = xx;
+      const ox = x + lx - 2 + 6.5, oy = y + 14;
+      g.save(); g.beginPath(); g.rect(x + lx - 2 + 0.5, y + 5.4, 12, 13); g.clip();
+      g.fillStyle = 'rgba(255,190,90,0.55)'; g.fillRect(x + lx - 2, y + 5, 13, 14);
+      g.fillStyle = '#3a2a22'; g.beginPath(); g.arc(ox + 0.4, oy - 1.4, 2.2, 0, Math.PI * 2); g.fill(); g.fillRect(ox - 3.2, oy + 0.6, 7.2, 6);
+      g.restore();
+      g.fillStyle = 'rgba(255,176,80,0.16)'; g.beginPath(); g.arc(ox, oy, 13, 0, Math.PI * 2); g.fill();
+      const ring = pl.state === 'wait' ? (pl.wt > 0 ? 1 : 0) : pl.state === 'go' ? Math.max(0, 1 - dist / 90) : 0;
+      const bx = x + w - 9, ang = ring * Math.sin(t * 22) * 0.6;
+      g.save(); g.translate(bx, y - 1); g.rotate(ang);
+      g.strokeStyle = '#2a1e18'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 2); g.stroke();
+      g.fillStyle = '#c89a3a'; g.beginPath(); g.moveTo(-3.2, 7.6); g.lineTo(-2, 2.2); g.lineTo(2, 2.2); g.lineTo(3.2, 7.6); g.closePath(); g.fill();
+      g.fillStyle = '#8a6a22'; g.fillRect(-3.4, 7.2, 6.8, 1); g.fillStyle = '#6a5020'; g.beginPath(); g.arc(0, 9, 0.9, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
     const ly = { metrobus: 34, tram: 37.6, minibus: 25.6, taxi: 12.3, funicular: 27.5 + slope * w * 0.9 }[rd.type];
     lights(g, x + w - 3, y + ly, x + 2, y + ly + (rd.type === 'minibus' ? -0.6 : 0), t);
     if (moving && (rd.type === 'metrobus' || rd.type === 'minibus' || rd.type === 'taxi')) puffs(g, x - 1, y + H - 5, t);

@@ -232,7 +232,7 @@ Her `main` gönderiminde GitHub Actions üç testi çalıştırır ve siteyi Git
 
 Bu bölüm, işi başka bir sohbette ya da ajanla sürdürmek için yazıldı. Önce bütün bölümü oku; kararlar ve kısıtlar burada.
 
-### Durum özeti (2 Kasım 2026)
+### Durum özeti (3 Kasım 2026)
 
 - **Bu dal (`claude/degerlendirme`)** her şeyi bir arada içerir: hata düzeltmeleri, Hopper dilindeki hikâye sahneleri,
   Kapalıçarşı yerine **Tünel** dünyası, yeni hikâye ("Şehri ayakta tutanlar"), tekrarsız 36 bölüm ve alternatif müzik (17 parça).
@@ -242,6 +242,9 @@ Bu bölüm, işi başka bir sohbette ya da ajanla sürdürmek için yazıldı. �
   - `claude/alternatif-muzik`: alternatif müziğin eski temele göre hâli (bu dala birleştirildi; artık ayrıca kullanma).
   - `claude/muzik-adaylar`: kod yok; müzik **adaylarının** önizlemeleri, özgün beatlerin ve ney taksiminin kaynakları,
     kullanıcının geri bildirimleri (`README.md`). Müzik işine başlamadan önce onu oku.
+- **3 Kasım oturumu:** müzik kararları alındı (bölüm 1), Tünel yumuşatıldı, Eyüp'e özgün ney, ara sahnelere özgün beat C2; dokuz yeni
+  küçük an ve Tünel zili; görsel hatalar (bölüm 3). Testler yine yeşil (`core: 469`, `levels: 36 bölüm geçilebilir`, `ay: 30`).
+  **Yapılamayan:** yedi tur 2 parçasının indirilmesi (ağ izni yok), elle oyun testi, `main`'e birleştirme (kullanıcı onayı bekliyor).
 - `main`'e henüz hiçbir şey birleşmedi. Site (GitHub Pages) yalnız `main`'i yayınlar; APK da `main`'den derlenir.
 
 ### Değişmeyecek kararlar (kullanıcı verdi)
@@ -273,31 +276,32 @@ Dosyalar OGG + MP3 yedeği, stereo 44.1 kHz, `loudnorm I=-18:TP=-1.5`, OGG `-q:a
 
 | No | Şarkı adı (`parcalar.js`) | Şu an | Kullanıcı | Yapılacak |
 |---|---|---|---|---|
-| 01 | `title` | Hush Hamlet | beğenmedi | Tur 2'den seç: **Yoiyami Core Theme** (CC0) ya da **Beyond the Stars** (HitCtrl, CC-BY 3.0) |
+| 01 | `title` | Hush Hamlet | beğenmedi | **Karar (3 Kas): Yoiyami Core Theme** (CC0). Tam dosya henüz indirilmedi (ağ izni yok) → indir, dönüştür, `title.*`in yerine koy |
 | 02 | `hikaye` | Emotional Piano | **beğendi** | kalsın |
-| 03 | `hopper` | Another August | tiyatral buldu | Tur 2: **Contemplation** (Joth, CC0) ya da **Glass Forest** (tcarisland, CC-BY 4.0) |
-| 04 | `maslak` | Rainbow Rush | jenerik | Tur 2: **Peaks of Winter** (Aesaire) ya da **Providence** (symphony), ikisi CC-BY 4.0 |
-| 05 | `tunel` | Clockwork Jester | beğendi ama cızırtılı | Aynı parça, yumuşatılmış: `highshelf=f=4500:g=-7,lowpass=f=7500` sonra loudnorm (önizleme `claude/muzik-adaylar` → `tur2/05_…YUMUSAK.mp3`) |
-| 06 | `sisli` | Midnight Cruiser | fazla rock | Tur 2: **Neon Metropolis** (Eric Matyas) ya da **Atmospheric House II** (Bogart VGM), ikisi CC-BY 3.0 |
-| 07 | `uskudar` | Barque sur le lac | beğenmedi | Tur 2: **Eyes of the Ocean** (CC-BY 4.0) ya da **Lights at Night** (CC0), ikisi Tsorthan Grove |
+| 03 | `hopper` | **Beton ve Çello** (özgün beat C2) | Another August tiyatral | **Yapıldı:** C2 ara sahnelerin altında (kullanıcı kararı). **Karar (3 Kas): Glass Forest** (tcarisland, CC-BY 4.0) de istendi; tam dosyası indirilince ara sahnelerin bir kısmına ver (tam dosya yok) |
+| 04 | `maslak` | Rainbow Rush | jenerik | **Karar (3 Kas): Peaks of Winter** (Aesaire, CC-BY 4.0). Dosya indirilecek |
+| 05 | `tunel` | Clockwork Jester (**yumuşatıldı**) | beğendi ama cızırtılı | **Yapıldı (3 Kas):** `highshelf=f=4500:g=-7,lowpass=f=7500` + loudnorm; kaynak yalnız eski OGG olduğundan OGG'den yeniden kodlandı (özgün kaynak indirilirse ondan yap) |
+| 06 | `sisli` | Midnight Cruiser | fazla rock | **Karar (3 Kas): Atmospheric House II** (Bogart VGM, CC-BY 3.0; Facebook bağlantısı atıf sayfasına da). Dosya indirilecek |
+| 07 | `uskudar` | Barque sur le lac | beğenmedi | **Karar (3 Kas): Eyes of the Ocean** (Tsorthan Grove, CC-BY 4.0). Dosya indirilecek |
 | 08 | `atasehir` | Mist City | fena değil | kalsın (başta birkaç sn sessizlik var; kırpılabilir) |
 | 09 | `sarnic` | Heartbeat | **beğendi** | kalsın |
-| 10 | `kopru` | Touch The Sky | kötü | Tur 2: **Stratosphere** (Eric Matyas) ya da **Leave The World Tonight** (Kim Lightyear), ikisi CC-BY 3.0 |
-| 11 | `eyup` | Contemplation | Eyüp'e değil; **daha Anadolulu, İslami temalı** olsun | Önerilen: özgün **Uşşak ney taksimi + Sofyan usulü** (kaynak `claude/muzik-adaylar` → `eyup/ney.js`, `window.EYUP_NEY(ac, out, t0)`); ya `audio.js`'e sentez şarkısı olarak taşı ya da işleyip OGG yap. Yalnız enstrümantal; ezan, tilavet, ilahi sözü yok. OpenGameArt'ta gerçek makam/ney parçası bulunamadı. |
-| 12 | `sile` | Driving In The Rain | kötü | Tur 2: **Cyberpunk Streets in the Dead of Night** (Eric Matyas, CC-BY 3.0) ya da **Night City Lights** (Alexandr Zhelanov, CC-BY 4.0) |
+| 10 | `kopru` | Touch The Sky | kötü | **Karar (3 Kas): Leave The World Tonight** (Kim Lightyear, CC-BY 3.0). Dosya indirilecek |
+| 11 | `eyup` | **Uşşak ney taksimi** (özgün, 87 sn) | Eyüp'e değil; daha Anadolulu | **Yapıldı (3 Kas, kullanıcı: "ney'i OGG yap"):** `claude/muzik-adaylar` → `tur2/11_Eyup_Ney-Taksim-ozgun.mp3` loudnorm ile OGG+MP3 yapıldı. Sondaki 1,7 sn sessizlik döngüde nefes payı. Contemplation kaldırıldı |
+| 12 | `sile` | Driving In The Rain | kötü | **Karar (3 Kas): Cyberpunk Streets in the Dead of Night** (Eric Matyas, CC-BY 3.0). Dosya indirilecek |
 | 13 | `sanayi` | Factory on Mercury | **beğendi** | kalsın |
 | 14 | `camlica` | Planetrise | fena değil | kalsın |
-| 15 | `umraniye` | A Distant Sunrise | yorum yok | kullanıcıya sor |
-| 16 | `boss` | CPU Showdown | yorum yok | kullanıcıya sor |
-| 17 | `son` | Calm Piano 1 | yorum yok | eski hikâyeye göre seçildi; yeni sona (fırın, sabah sokağı) uyuyor mu, kullanıcıya sor |
+| 15 | `umraniye` | A Distant Sunrise | **Karar (3 Kas): kalsın** | kalsın |
+| 16 | `boss` | CPU Showdown | **Karar (3 Kas): kalsın** | kalsın |
+| 17 | `son` | Calm Piano 1 | **Karar (3 Kas): yeni sona uyuyor, kalsın** | kalsın |
 
-- **Kullanıcıya sorulacak:** tur 2'de her yer için hangisi (dinleme dosyaları `claude/muzik-adaylar` → `tur2/`).
-  İkisini de beğenmediği yerler için aynı zevk profiliyle yeni arama (opengameart.org; ortamın ağ izninde `opengameart.org` açık olmalı).
-- **Özgün beatler:** A (çok piyano), B (zil gibi) elendi. **C** beğenildi ama geliştirilecekti: **C2** (karanlık, çello) ve
-  **C3** (analog synth + boğuk Rhodes) hazır (`claude/muzik-adaylar` → `beat/C2`, `beat/C3`, önizlemeler `tur2/`).
-  Kullanıcı hangisini ve **nerede** (ana menü, hikâye sahneleri, bir dünya, alternatif müziğin teması) istediğini söylemedi; sor.
-  Seçileni ya `audio.js`'e sentez şarkısı olarak taşı (beat.js yalnız Web Audio düğümleri kullanır) ya da OfflineAudioContext ile
-  işleyip OGG yap (`beat/*/render.html` + `run.js`).
+- **Kullanıcı kararları 3 Kasım'da alındı** (yukarıdaki tablo). Ağ izni açık bir ortamda (`opengameart.org`) **yedi parça indirilecek:**
+  Yoiyami Core Theme, Glass Forest, Peaks of Winter, Atmospheric House II, Eyes of the Ocean, Leave The World Tonight,
+  Cyberpunk Streets in the Dead of Night. 3 Kasım oturumunda `opengameart.org` proxy'den 403 döndü, bu yüzden yapılamadı;
+  `claude/muzik-adaylar/tur2/` yalnız 20 sn'lik önizleme içerir, oyunda kullanma.
+- **Özgün beat:** kullanıcı **C2**'yi seçti, yeri **hikâye sahneleri**. C2 şu an `hopper` olarak ara sahnelerin altında çalar
+  (`src/muzik/hopper.*`, `claude/muzik-adaylar` → `tur2/Beat-C2_Beton-Cello.mp3`'ten loudnorm ile yapıldı). C3 kullanılmadı.
+  Glass Forest gelince ara sahnelerin bir kısmına verilebilir (`audio.js` `storyMusic`: şu an her ara sahne `hopper` çalar;
+  giriş sahnesi `hikaye` = Emotional Piano).
 - Tur 2 parçalarının **tam** dosyaları depoda yok; sayfa bağlantıları `claude/muzik-adaylar/README.md`'de. İndir, lisansı sayfadan
   yeniden doğrula, dönüştür, `parcalar.js` + `KAYNAKLAR.md` + atıf sayfasını güncelle, eski dosyayı sil.
 - **Boyut:** `src/muzik` ≈ 58 MB (OGG 26 + MP3 34). Küçültmek için OGG `-q:a 1.5`, MP3 `-q:a 7`; ya da MP3 yedeklerini kaldırıp
@@ -306,24 +310,33 @@ Dosyalar OGG + MP3 yedeği, stereo 44.1 kHz, `loudnorm I=-18:TP=-1.5`, OGG `-q:a
 - **Atıf açıkları:** Bogart VGM Facebook bağlantısı istiyor (KAYNAKLAR.md'de var, oyun içi sayfada yok); FoxSynergy kullanıldığı
   yeri öğrenmek istiyor. Gerçek bir Safari'de MP3 yedeği hiç denenmedi.
 
-### 2. Oyun içi "küçük anlar" (öncelik: orta)
+### 2. Oyun içi "küçük anlar" (öncelik: düşük; büyük kısmı bitti)
 
 Bölüm dosyalarında `# an: <ne> @ x,y` yorumları, şehri çalışır tutanların arka planda görünmesi için yer işaretidir
-(oynanışa dokunmaz, yalnız çizim). Çizimler `src/places.js`, `src/places2.js`, `src/scenes.js`, `src/rides.js`'te,
-mekânların `anim`/katman kancalarıyla yapılır. **Çizilmiş:** 1-1, 1-3, 2-1 (esnaf), 3-1, 4-1, 4-3, 5-3 (termoslu nöbetçi),
-6-1, 8-1, 9-2, 9-3, 10-1, 11-1, 12-3. Köprü'nün kafa lambalı bakımcısı 7-1 yerine 7-2'de çiziliyor.
-**Çizilecek:** 1-2, 2-2, 3-2, 3-3, 4-2, 5-1, 5-2, 5-3'teki şalter anı (teknisyen başparmağını kaldırır), 6-3, 7-3, 8-3,
-10-2, 10-3, 11-2, 12-1, 12-2; ayrıca Tünel binişi kalkarken kabindeki operatörün okra ışığı ve zil (`bell`).
-`grep -n "# an:" tools/*.py` ile hepsini listele; her dünyada en fazla iki an.
+(oynanışa dokunmaz, yalnız çizim). Anlar **mekâna** (`yer`) bağlıdır ve 512 px'lik yakın katmana çizilir (`src/places2.js` sonundaki
+`moment(...)` çağrıları; `x,y` işaretleri bölüm karosudur, çizimin konumu katman koordinatıdır). Dünya başına en fazla iki an kuralı
+korundu; **çizilmiş anlar:** 1-1, 1-3, 2-1, **2-2**, 3-1, **3-3**, 4-1, 4-3, **5-3 (iki an: termoslu nöbetçi + şalter inince
+gözlem camında başparmak)**, 6-1, **6-3**, 7-2, **7-3**, 8-1, **8-3**, 9-2, 9-3, 10-1, **10-3**, 11-1, **11-2**, **12-1**, 12-3.
+Kalın olanlar 3 Kasım'da eklendi. `moment()` artık dördüncü bağımsız değişken olarak oyun durumunu (`G`) verir; şalter (5-3) ve
+pompa (6-3) anları buna bağlı, önizlemede `&g=1` ile taklit edilir.
+- Önizleme: `tools/onizle.html?k=<yer>&t=<sn>` arka planı ve o saniyedeki anı çizer (örn. `?k=tunel&t=9.5&s=2`).
+- Bilerek **çizilmemiş** işaretler (dünya başına iki sınırı): 1-2, 3-2, 4-2, 5-1, 5-2, 7-1, 8-2, 10-2, 11-3, 12-2.
+  İstenirse eklenir, ama kural gereği eski bir anın yerine.
+- **Tünel binişi** (`rides.js`, `drawVehicle`): öndeki pencerede operatörün okra lambası yanar, kalkarken tavandaki zil sallanır
+  (ses efekti zaten vardı).
+- Sınırlamalar: 7-3'teki sepet "rüzgâr dinince" değil süreye bağlı gidip gelir; 6-3'teki yeşil lamba pompaya basıldıktan 8 sn
+  yanar; 3-3'te ışıklar tüm şeridi karartıp sona doğru geri yanar.
 
-### 3. Görsel hatalar (öncelik: orta)
+### 3. Görsel hatalar (3 Kasım'da hepsi ele alındı; yeni durum)
 
-- **9-2 benzin istasyonu:** kanopi (saçak) damı beton blok gibi çiziliyor; ince çelik saçak gibi görünmeli.
-- **9-3 fener:** uzaktaki fener kulesi ekranın kenarında kalıyor; kadraja al.
-- **5-1:** `grafik` nesnesinin `o.bot` değerinin çizimde kullanıldığı doğrulanmadı; kontrol et.
-- **2-2 Tünel:** makine (`sw`) vagonlar hattın ortasındayken durursa oyuncunun vagona yetişebildiğini elle dene (çözücü bu durumu
-  kesin yakalamıyor; bölüm buna göre tasarlandı ama elle oynanmadı).
-- `tools/onizle.html?m=pieces` sayfası geniş ekranda son iki parçayı kesiyor olabilir; kontrol et.
+- **9-2 benzin istasyonu:** arka plandaki saçak ince çelik kirişe çevrildi; oyundaki saçak sırası (`tools/sile.py`) kalın `=` blok
+  yerine ince platform `-` oldu (alttan zıplanıp geçilir, üstüne basılır). **Dikkat:** bu oynanışı değiştirir (kanopinin altından yukarı
+  geçilebiliyor, `S` yayı ve el feneri parçası kolaylaşmış olabilir). Üç test yeşil; elle oynarken kontrol et, istenmezse `'-'` → `'='`
+  yap ve çizimi yeniden düşün.
+- **9-3 fener:** kule ve burun 56 px sola alındı; kamera en sağdayken (fener kapısı) kule ekranın x≈190'ında.
+- **5-1 `grafik` `o.bot`:** doğrulandı, `core.js`'te `bot` platforma yazılıyor ve `hand.js` (`drawChartBack`, `drawChartBar`) kullanıyor.
+- **2-2 Tünel makine/vagon:** hâlâ elle denenmedi (bkz. bölüm 4).
+- `tools/onizle.html?m=pieces`: en çok 12 sütun, fazlası alt satıra iniyor.
 
 ### 4. Elle oyun testi (öncelik: yüksek, kullanıcıyla)
 

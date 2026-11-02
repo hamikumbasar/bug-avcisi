@@ -123,7 +123,7 @@ def bolum_9_2():
     # pompacı termosla bekler; kahve bloğu onun yanında. kanopinin ucundaki köpük hortumu damına çıkarır: el feneri orada
     # an: benzin istasyonunda termosla bekleyen pompacı (okra ışık, kanopinin altı) @ 97,10
     c.put(79, FL - 1, 'Q')
-    c.rect(86, 4, 102, 4, '=')                   # kanopi
+    c.rect(86, 4, 102, 4, '-')                   # kanopi (ince çelik saçak: alttan zıplanıp geçilir, üstüne basılır)
     c.row(FL - 1, (89, 90, 98, 99), '=')         # pompa adaları
     c.put(88, 7, 'S')
     kopuk(84, y=11, every=1.6, v=1.3, top=2)

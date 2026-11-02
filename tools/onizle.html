@@ -46,6 +46,11 @@
     const L = SC.layers(idx);
     draw(L.far, -off, 0); if (off) draw(L.far, 512 - off, 0);
     draw(L.near, -off, 0); if (off) draw(L.near, 512 - off, 0);
+    // ?t=<sn>: mekânın canlı anlarını da çiz (oyundaki gibi yakın katmanın üstüne); ?g=1: şalter indi, pompa çalıştı gibi durumları taklit eder
+    if (q.has('t')) {
+      const D = SC.placeDef(idx), tt = +q.get('t'), fake = q.get('g') ? { t: tt, power: { a: false }, pumps: [{ t: tt - 1 }] } : null;
+      if (D && D.anim) D.anim({ far: (fn) => { g.save(); fn(g); g.restore(); }, near: (fn) => { g.save(); fn(g); g.restore(); }, screen: g, vw: 512, vh: 240, t: tt, G: fake });
+    }
     if (A.placeWater(idx)) { g.fillStyle = A.placeWater(idx); g.fillRect(0, 214, 512, 26); }
     for (let x = 0; x < 512; x += 16) draw(A.tile(A.placeTiles(idx), 'surf'), x, 224);
   } else if (mode === 'ride') {
@@ -91,10 +96,14 @@
     ST.draw(g, q.get('k') || 'giris', +(q.get('t') || 5), { pieces: new Array(12).fill(true) });
   } else if (mode === 'pieces') {
     // hatıra parçaları: büyük ve oyundaki boyutta
-    const n = A.PIECES.length;
-    c.width = n * 40 * S; c.height = 60 * S; g.scale(S, S);
-    g.fillStyle = '#3a3048'; g.fillRect(0, 0, n * 40, 60);
-    for (let i = 0; i < n; i++) { A.drawPiece(g, i, 20 + i * 40, 22, 2, 0.5); A.drawPiece(g, i, 20 + i * 40, 50, 0.66, 0.5); }
+    // en çok 12 sütun: geniş şerit ekrandan taşıp son parçaları kesmesin, fazlası alt satıra iner
+    const n = A.PIECES.length, cols = Math.min(n, 12), rows = Math.ceil(n / cols);
+    c.width = cols * 40 * S; c.height = rows * 60 * S; g.scale(S, S);
+    g.fillStyle = '#3a3048'; g.fillRect(0, 0, cols * 40, rows * 60);
+    for (let i = 0; i < n; i++) {
+      const cx = 20 + (i % cols) * 40, oy = Math.floor(i / cols) * 60;
+      A.drawPiece(g, i, cx, oy + 22, 2, 0.5); A.drawPiece(g, i, cx, oy + 50, 0.66, 0.5);
+    }
   } else if (mode === 'title') {
     c.width = 256 * S; c.height = 240 * S; g.scale(S, S);
     draw(SC.title(256, 240), 0, 0);
