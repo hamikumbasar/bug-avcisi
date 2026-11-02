@@ -481,8 +481,6 @@
     for (let x = x0 + 2; x < x1; x += 8) rect(g, x, by - 12, 1.2, 12, '#3a3e44');
     B(g, x1 - 12, by - 8, 8, 8, 2.6, '#2e3236'); rect(g, x1 - 13, by - 9, 10, 2, '#3a3e44');
   }
-  // ahşap tabure: iki tabure olur, biri boş kalır
-  function stool(g, x, by) { B(g, x - 5, by - 9, 10, 2.4, 1, '#8a5a32'); lin(g, x - 4, by - 6.6, x - 5, by, '#5a3a20', 1); lin(g, x + 4, by - 6.6, x + 5, by, '#5a3a20', 1); lin(g, x - 4.5, by - 3, x + 4.5, by - 3, '#5a3a20', 0.6); }
 
   // 2-1 Tersane Caddesi: öğle; hırdavatçı hanları, yarı açık kepenkler, sarkan palangalar, kablo makaraları,
   // sokak ağızlarından Haliç: Galata Köprüsü ve vapur
@@ -523,11 +521,10 @@
       // teller: cepheden cepheye, sokak lambası telden sarkar
       wires(g, [[0, 96, 150, 120, 10], [70, 110, 206, 82, 14], [150, 120, 304, 102, 12], [206, 70, 412, 94, 18], [304, 104, 512, 92, 14], [364, 116, 512, 120, 8]]);
       lin(g, 178, 118, 178, 126, '#2a2e34', 0.6); B(g, 174, 126, 8, 3, 1.4, '#3a3e44'); C(g, 178, 130, 1.4, '#fff4d0');
-      // kaldırımda mal: kablo makaraları, halat kangalları, zincir kovası, tabure (öbürü boş)
+      // kaldırımda mal: kablo makaraları, halat kangalları, zincir kovası; kepenk rayını yağlayan esnaf küçük anlarda (places2.js)
       reel(g, 162, 214, 13, false, '#d86a2a'); reel(g, 190, 214, 8, true, '#2a2a30');
       ropeCoil(g, 48, 214, 8, '#c89a5a'); ropeCoil(g, 60, 214, 6, '#8a9a6a');
       chainPile(g, 120, 214);
-      stool(g, 276, 214); stool(g, 290, 214);
       van(g, 330, 214);
       reel(g, 430, 214, 10, false, '#2a2a30'); reel(g, 450, 214, 7, true, '#c8302a');
       for (let k = 0; k < 3; k++) B(g, 484 + k, 202 - k * 8, 16, 8, 1, '#a8743e');

@@ -668,6 +668,37 @@
     if (opt.bag) B(g, x + h * 0.15, by - h * 0.5, h * 0.18, h * 0.2, h * 0.03, opt.bag);
   }
 
+  // bakımcı: şehri çalışır tutanlardan biri; yüzsüz, düz renkli küçük silüet (oyun içi küçük anlar).
+  // o: { dir, body, legs, skin, cap, sit, step, lean (öne eğilme, radyan), arms: [a, b] (0 aşağı sarkık, π/2 ileri, π yukarı),
+  //      lamp: kafa lambası rengi }. Dönüş: { hands: [[x, y], [x, y]], head: [x, y], sh: [x, y] }
+  function keeper(g, x, by, h, o) {
+    o = o || {};
+    const d = o.dir || 1, body = o.body || '#e07a2a', legs = o.legs || mix(body, '#1a1a24', 0.55), skin = o.skin || '#c89a7a';
+    const lw = h * 0.1, st = o.step || 0, ln = o.lean || 0;
+    g.lineCap = 'round';
+    const hip = [x, by - h * (o.sit ? 0.24 : 0.44)];
+    if (o.sit) {
+      lin(g, hip[0], hip[1], hip[0] + d * h * 0.22, hip[1], legs, lw * 1.1);
+      lin(g, hip[0] + d * h * 0.22, hip[1], hip[0] + d * h * 0.24, by, legs, lw);
+    } else {
+      lin(g, hip[0], hip[1], x - st * h * 0.12, by, legs, lw);
+      lin(g, hip[0], hip[1], x + st * h * 0.12, by, legs, lw);
+    }
+    const sh = [hip[0] + d * Math.sin(ln) * h * 0.32, hip[1] - Math.cos(ln) * h * 0.32];
+    lin(g, hip[0], hip[1], sh[0], sh[1], body, h * 0.22);
+    const head = [sh[0] + d * Math.sin(ln) * h * 0.14, sh[1] - Math.cos(ln) * h * 0.14];
+    C(g, head[0], head[1], h * 0.1, skin);
+    if (o.cap) { g.fillStyle = o.cap; g.beginPath(); g.arc(head[0], head[1] - h * 0.01, h * 0.11, Math.PI, 0); g.fill(); rect(g, d > 0 ? head[0] : head[0] - h * 0.17, head[1] - h * 0.02, h * 0.17, h * 0.03, o.cap); }
+    if (o.lamp) { C(g, head[0] + d * h * 0.07, head[1] - h * 0.05, h * 0.035, o.lamp); }
+    const hands = (o.arms || [0.15, -0.1]).map((a) => {
+      const ex = sh[0] + d * Math.sin(a) * h * 0.34, ey = sh[1] + Math.cos(a) * h * 0.34;
+      lin(g, sh[0], sh[1] + h * 0.02, ex, ey, body, lw * 0.85);
+      C(g, ex, ey, h * 0.045, skin);
+      return [ex, ey];
+    });
+    return { hands, head, sh };
+  }
+
   function column(g, x, by, s, col, light, medusa) {
     const w = 10 * s, h = 150 * s;
     rect(g, x - w / 2, by - h, w, h, col);
@@ -908,7 +939,7 @@
     W, H, layers, sky, title, metroLine, drawMoon, SKY, pen, DRAW, placeDef, relit, tinted, at, skyOf, LIGHT, emit, h01, ferry, seagull, mix, galataTower, maidensTower, blueMosque, hagiaSophia, simitCart,
     // hikâye sahneleri de aynı parçaları kullanır
     kit: { B, C, E, P, rect, archWin, dome, minaret, hillMosque, star, bridge, camlicaTower, house, hillsY, hills, hillHouses,
-      cloud, glassTower, tree, pine, cinar, erguvan, erik, fistikCami, tulip, column, medusaHead, drawSky, person,
+      cloud, glassTower, tree, pine, cinar, erguvan, erik, fistikCami, tulip, column, medusaHead, drawSky, person, keeper,
       homeTower, lonelyWindow, windowsRow, hex },
   };
 })(window);
