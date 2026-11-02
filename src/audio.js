@@ -373,7 +373,7 @@
   }
 
   // ---------------- dosyadan müzik (OpenGameArt vb.) ----------------
-  // src/muzik/parcalar.js içindeki BA_MUZIK listesi: şarkı adı → { dosya, ad, sanatci, lisans, kaynak }.
+  // src/muzik/parcalar.js içindeki BA_MUZIK listesi: şarkı adı → { dosya, ad, sanatci, lisans, kaynak, ses }.
   // Alternatif müzik seçiliyken listede olan şarkı dosyadan döngüyle çalar; yoksa (ya da yüklenemezse) sentez çalar.
   const fileBufs = {};
   let fileSrc = null, fileTok = 0;
@@ -391,12 +391,28 @@
       s.connect(g).connect(musicBus); s.start();
       fileSrc = { s, g };
     };
-    if (fileBufs[tr.dosya]) { go(fileBufs[tr.dosya]); return; }
-    fetch(tr.dosya).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-      .then((b) => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
-      .then((buf) => { fileBufs[tr.dosya] = buf; go(buf); })
-      .catch(() => {   // dosya yoksa sentezle devam
-        if (tok !== fileTok || !cur || cur.name !== name) return;
+    // dosya tek adres ya da sırayla denenecek adresler olabilir: ['x.ogg', 'x.mp3'].
+    // Eski Safari OGG Vorbis çözemez; çözülemeyen adres atlanır, sıradaki denenir.
+    const urls = [].concat(tr.dosya);
+    const hit = urls.find((u) => fileBufs[u]);
+    if (hit) { const b = fileBufs[hit]; delete fileBufs[hit]; fileBufs[hit] = b; go(b); return; }   // en son kullanılan sona
+    const load = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      // eski Safari yalnız geri çağırmalı biçimi bilir; yenilerde dönen sözün hatası da yakalansın (konsola düşmesin)
+      .then((b) => new Promise((ok, no) => { const r = ac.decodeAudioData(b, ok, no); if (r && r.catch) r.catch(no); }))
+      .then((buf) => {
+        // çözülmüş 3 dakikalık parça ~60 MB bellek tutar: yalnız son iki parçayı sakla (telefonda bellek dolmasın)
+        fileBufs[u] = buf;
+        const ks = Object.keys(fileBufs);
+        while (ks.length > 2) delete fileBufs[ks.shift()];
+        return buf;
+      });
+    urls.slice(1).reduce((p, u) => p.catch(() => {
+      if (tok !== fileTok) throw new Error('eski');   // bu arada başka şarkıya geçildiyse boşuna indirme
+      return load(u);
+    }), load(urls[0]))
+      .then(go)
+      .catch(() => {   // hiçbiri yüklenemezse sentezle devam
+        if (tok !== fileTok || !cur || cur.name !== name || !songDef(name)) return;
         cur.song = compile(name); step = 0; nextT = ac.currentTime + 0.06; timer = setInterval(schedule, 25); schedule();
       });
   }

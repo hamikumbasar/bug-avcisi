@@ -15,6 +15,8 @@ function kopyala(kaynak, hedef) {
     fs.mkdirSync(hedef, { recursive: true });
     for (const ad of fs.readdirSync(kaynak)) {
       if (ad === '.DS_Store' || ad === '__pycache__') continue;
+      // alternatif müziğin MP3 kopyaları yalnız OGG çözemeyen eski Safari için; Android WebView OGG çalar, APK'ya girmesin
+      if (path.basename(kaynak) === 'muzik' && ad.endsWith('.mp3')) continue;
       kopyala(path.join(kaynak, ad), path.join(hedef, ad));
     }
   } else fs.copyFileSync(kaynak, hedef);
