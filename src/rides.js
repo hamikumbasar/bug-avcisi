@@ -575,20 +575,34 @@
     return P;
   }
 
-  // ---------------- özel sokak sahnesi: Divanyolu (Beyazıt → Çemberlitaş) ----------------
-  // tramvayın geçtiği tarihi cadde: arkada Beyazıt Kulesi ve pus içinde binalar; önde taş hanlar,
-  // Çemberlitaş sütunu ve kubbeli türbe
+  // ---------------- özel sokak sahneleri ----------------
+  // bölümün kendi arka planı binişin sokağına uymadığında (rd.scene): gökyüzü, uzak ve yakın katman.
+  // divanyolu: Beyazıt → Çemberlitaş (6-1 gecesi de bunu kullanır); karakoy: T1, Tophane → Karaköy (Kemeraltı)
   const sceneCache = A.cache();
+  const SCENES = {
+    // tramvayın geçtiği tarihi cadde: arkada Beyazıt Kulesi ve pus içinde binalar; önde taş hanlar,
+    // Çemberlitaş sütunu ve kubbeli türbe
+    divanyolu: {
+      sky: { stops: [[0, '#58a8e6'], [0.62, '#b6ddf6'], [1, '#f6ead0']], sun: [200, 56, 12, '#fffbe6'] },
+      far: (g, kit) => divanFar(g, kit), near: (g, kit, night) => divanNear(g, kit, night), lamps: [40, 172, 322, 470],
+    },
+    // öğle; Tophane'den Karaköy'e Kemeraltı: arkada Cihangir sırtında apartmanlar ve limandaki vinçler,
+    // önde hırdavatçı hanları, yarı açık kepenkler, kablo makaraları, teller
+    karakoy: {
+      sky: SC.skyOf('ogle', { clouds: [[70, 44, 0.9, 'rgba(255,255,255,0.8)'], [330, 34, 0.7, 'rgba(255,255,255,0.7)']] }),
+      far: (g, kit) => karakoyFar(g, kit), near: (g, kit) => karakoyNear(g, kit), lamps: [96, 352],
+    },
+  };
   // night: gece hâli (o gecenin ayıyla); gündüz çizimi gece ışığına taşınır, hanların bazı pencereleri ve fenerler yanar
   function scene(name, vw, vh, night, mo) {
     const k = name + ':' + vw + ':' + (night ? 'n' : 'd') + ':' + (mo ? `${mo.fraction.toFixed(3)}:${mo.tilt.toFixed(2)}:${mo.altitudeDeg.toFixed(1)}` : '-');
     let L = sceneCache.get(k);
     if (L) return L;
-    const kit = SC.kit, NL = SC.LIGHT.gece;
-    const skyD = night ? SC.skyOf('gece') : { stops: [[0, '#58a8e6'], [0.62, '#b6ddf6'], [1, '#f6ead0']], sun: [200, 56, 12, '#fffbe6'] };
-    const far = (g) => { SC.pen(null); divanFar(g, kit); };
-    const near = (g) => { SC.pen(null); divanNear(g, kit, night); };
-    const lamps = (g) => { for (const x of [40, 172, 322, 470]) SC.pk.lamp(g, x, 200, 30); };
+    const kit = SC.kit, NL = SC.LIGHT.gece, D = SCENES[name] || SCENES.divanyolu;
+    const skyD = night ? SC.skyOf('gece') : D.sky;
+    const far = (g) => { SC.pen(null); D.far(g, kit); };
+    const near = (g) => { SC.pen(null); D.near(g, kit, night); };
+    const lamps = (g) => { for (const x of D.lamps) SC.pk.lamp(g, x, 200, 30); };
     L = {
       sky: mk(vw, vh, (g) => kit.drawSky(g, skyD, vw, vh, 9, mo), bg()),
       far: mk(512, 240, night ? SC.tinted(far, NL.mul, { night: NL.night }) : far, bg()),
@@ -651,6 +665,41 @@
     han(440, 72, 62, '#e8d2a6');
     kit.cinar(g, 92, by, 1.15); kit.cinar(g, 248, by, 1.05); kit.cinar(g, 506, by, 1.15); kit.cinar(g, 506 - 512, by, 1.15);
     rect(g, 0, by, 512, 40, '#d4ccba');
+  }
+
+  function karakoyFar(g, kit) {
+    // Cihangir-Tophane sırtı: puslu apartmanlar; aşağıda liman vinçleri (kubbesiz)
+    const base = kit.hillsY(150, 30, 511);
+    kit.hills(g, base, '#bccad6');
+    const R = rngOf(512);
+    for (let x = -4; x < 512; x += 9 + R() * 6) {
+      const y = base(x + 4) + 4, w = 8 + R() * 7, h = 10 + R() * 18;
+      rect(g, x, y - h, w, h + 80, ['#cdd6de', '#d6d8da', '#c6d0da', '#dcd6ce'][Math.floor(R() * 4)]);
+      for (let wy = y - h + 3; wy < y + 30; wy += 5) for (let wx = x + 1.6; wx < x + w - 2; wx += 3.4) rect(g, wx, wy, 1.6, 2.2, '#aebccb');
+    }
+    rect(g, 0, 182, 512, 58, '#c2ccd6');
+    for (const [cx, h] of [[150, 64], [196, 52], [420, 70]]) {
+      // liman vinci: kafes kule, eğik bom
+      const top = 182 - h;
+      kit.P(g, [cx - 5, 182, cx + 5, 182, cx + 2, top, cx - 2, top], '#a8b4c0');
+      lin(g, cx, top + 4, cx + 46, top - 18, '#a8b4c0', 2); lin(g, cx, top, cx - 12, top + 6, '#a8b4c0', 2.4);
+      lin(g, cx + 40, top - 15, cx + 40, top + 24, '#a8b4c0', 0.5);
+    }
+  }
+  function karakoyNear(g, kit) {
+    const by = 200, pk = SC.pk;
+    SC.pen('rgba(40,34,30,0.6)', 0.5);
+    pk.hanFacade(g, 0, by, 82, 120, '#d2b07c', { signs: ['#2a4a7a', '#e8e0c8'] });
+    pk.hanFacade(g, 84, by, 70, 98, '#b4ae9e', { hoist: true, crate: true, hook: 118 });
+    pk.hanFacade(g, 196, by, 92, 132, '#cf9c86');
+    pk.hanFacade(g, 290, by, 66, 108, '#c4c0a4', { signs: ['#7a2a24', '#2a5a3a'] });
+    pk.hanFacade(g, 400, by, 112, 116, '#a6b2b8', { hoist: true, hook: 132 });
+    pk.wires(g, [[0, 90, 154, 112, 12], [84, 104, 288, 76, 16], [196, 74, 400, 92, 18], [290, 98, 512, 90, 14]]);
+    // aradaki sokak ağzında çınar
+    SC.pen(K, 0.5); kit.cinar(g, 176, by, 1.1); kit.cinar(g, 378, by, 0.95); SC.pen('rgba(40,34,30,0.6)', 0.5);
+    pk.reel(g, 160, by, 11, false, '#d86a2a'); pk.ropeCoil(g, 60, by, 7, '#c89a5a'); pk.reel(g, 470, by, 8, true, '#2a2a30');
+    rect(g, 0, by, 512, 40, '#d4ccba');
+    SC.pen(null);
   }
 
   // ---------------- Tünel (füniküler): tarihi istasyon, tuğla tünel, rampa ----------------

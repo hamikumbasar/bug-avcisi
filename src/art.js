@@ -371,6 +371,23 @@
     circle(g, -7.6, -11.8, 0.8, '#e2483a', null); circle(g, -3.6, -12, 0.8, '#e2483a', null);
     g.restore();
   }
+  // yük bug'ı: sırtında rulman sandığı taşıyan bug (kefede ve vagonda 1,5 sayılır); ezilince sandık yanına düşer
+  function drawYuk(g, cx, by, t, dir, flat) {
+    drawBug(g, cx + (flat ? -3 : 0), by, t, dir, flat);
+    g.save(); g.translate(cx, by); g.scale(dir > 0 ? -1 : 1, 1);
+    const bob = flat ? 0 : Math.abs(Math.sin(t * 14)) * 0.6;
+    const x0 = flat ? 3 : -2.6, y0 = flat ? -6.4 : -16.4 - bob, w = 10, h = 6.6;
+    if (!flat) { lin(g, -1, -8.6, x0 + 1.4, y0 + h, '#6a4a2a', 0.8); lin(g, 5, -8.6, x0 + w - 1.4, y0 + h, '#6a4a2a', 0.8); }
+    box(g, x0, y0, w, h, 0.8, '#c08a4e', K, 0.7);
+    g.fillStyle = '#9a6a36'; g.fillRect(x0 + 0.6, y0 + h / 2 - 0.3, w - 1.2, 0.6);
+    // içinde rulmanlar: çelik halka, ortası delik
+    for (const [rx, ry] of [[x0 + 2.6, y0 + 0.4], [x0 + 5.4, y0 - 0.2], [x0 + 8, y0 + 0.5]]) {
+      g.fillStyle = '#c9ced8'; g.beginPath(); g.arc(rx, ry, 1.5, 0, Math.PI * 2); g.arc(rx, ry, 0.6, 0, Math.PI * 2, true); g.fill('evenodd');
+      g.strokeStyle = K; g.lineWidth = 0.4; g.beginPath(); g.arc(rx, ry, 1.5, 0, Math.PI * 2); g.stroke();
+    }
+    if (flat) for (const rx of [-7, 12]) { g.fillStyle = '#c9ced8'; g.beginPath(); g.arc(rx, -1.2, 1.2, 0, Math.PI * 2); g.arc(rx, -1.2, 0.5, 0, Math.PI * 2, true); g.fill('evenodd'); }
+    g.restore();
+  }
   function drawVirus(g, cx, by, t) {
     const cy = by - 7, rot = t * 2;
     g.save(); g.translate(cx, cy);
@@ -442,13 +459,70 @@
     circle(g, x + w * 0.5, y + h * 0.7, w * 0.08, '#e2483a', null);
     circle(g, x + w * 0.2, y + h * 0.78, w * 0.06, '#3d7be0', null); circle(g, x + w * 0.8, y + h * 0.78, w * 0.06, '#3d7be0', null);
   }
+  // Kilitlenme'nin bir gövdesi: (x, by) alt orta, d: kilide (ortaya) bakış yönü, k: kilidin açıklığı 0..1
+  function kilitBody(g, x, by, d, t, k, angry, white, down) {
+    const iron = white ? '#f4f6fa' : '#7c848e', ironD = white ? '#d8dce4' : '#4a5058', ironL = white ? '#ffffff' : '#9aa2ac';
+    const brass = white ? '#fff6dc' : '#d8a838', bob = down ? 0 : Math.sin(t * 5 + x) * 0.6;
+    g.save(); g.translate(x, by); g.scale(d, 1);
+    if (down) { g.translate(-4, 0); g.rotate(-0.22); }
+    // tekerlekler: parmaklı dökme demir
+    for (const wx of [-9, 6]) {
+      circle(g, wx, -4.4, 4.4, '#2a2e36', K, 0.8); circle(g, wx, -4.4, 1.2, ironL, null);
+      for (let s = 0; s < 4; s++) { const a = s * Math.PI / 4 + t * (down ? 0 : 2); lin(g, wx - Math.cos(a) * 3.4, -4.4 - Math.sin(a) * 3.4, wx + Math.cos(a) * 3.4, -4.4 + Math.sin(a) * 3.4, '#5a606a', 0.5); }
+    }
+    // şasi ve gövde
+    box(g, -15, -12 + bob, 27, 6, 1.4, ironD, K, 0.9);
+    for (let rx = -12; rx < 11; rx += 4.6) circle(g, rx, -9 + bob, 0.55, ironL, null);
+    box(g, -14, -33 + bob, 22, 22, 6, grad(g, 0, -33, 0, -11, [[0, ironL], [1, iron]]), K, 0.9);
+    g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(-11, -31 + bob, 12, 1);
+    lin(g, -14, -20 + bob, 8, -20 + bob, ironD, 1.2);
+    for (let rx = -11; rx < 7; rx += 4.4) circle(g, rx, -18.4 + bob, 0.5, ironD, null);
+    // gözler: kilide dikilmiş
+    eye(g, -0.2, -27 + bob, 1.9, 1, 0.2, true, 1); eye(g, 4.4, -27.2 + bob, 1.7, 1, 0.2, true, -1);
+    if (angry) { g.fillStyle = 'rgba(255,90,60,0.85)'; g.fillRect(-2, -25.6 + bob, 1.2, 0.8); g.fillRect(2.6, -25.6 + bob, 1.2, 0.8); }
+    // asma kilit: pirinç gövde, çelik kulp (açıldıkça kalkar, bir bacağı dışarı çıkar)
+    const lx = 15, ly = -20 + bob, lift = k * 5;
+    g.strokeStyle = K; g.lineWidth = 3.4; g.beginPath(); g.moveTo(lx - 3.6, ly - lift * 0.2); g.lineTo(lx - 3.6, ly - 3 - lift); g.arc(lx, ly - 3 - lift, 3.6, Math.PI, 0); g.lineTo(lx + 3.6, ly - (k > 0.5 ? lift + 1 : 0)); g.stroke();
+    g.strokeStyle = white ? '#ffffff' : '#c9ced8'; g.lineWidth = 1.8; g.stroke();
+    box(g, lx - 6.4, ly, 12.8, 11, 2.4, grad(g, lx - 6, 0, lx + 6, 0, [[0, shade(brass, -0.25)], [0.5, brass], [1, shade(brass, -0.35)]]), K, 0.9);
+    circle(g, lx, ly + 4.4, 1.3, '#3a2a10', null); poly(g, [lx - 0.7, ly + 4.6, lx + 0.7, ly + 4.6, lx + 1, ly + 8, lx - 1, ly + 8], '#3a2a10', null);
+    // kilidi saran kollar
+    limb(g, -9, -24 + bob, lx - 4, ly + 2, 3.2, iron); limb(g, -6, -15 + bob, lx - 3, ly + 8.4, 3.2, iron);
+    circle(g, lx - 4, ly + 2.4, 1.9, ironL, K, 0.7); circle(g, lx - 3, ly + 8.6, 1.9, ironL, K, 0.7);
+    // halatın bağlandığı kanca (şasinin önü)
+    circle(g, 12.6, -8 + bob, 1.4, null, K, 0.9);
+    g.restore();
+  }
+  // L/R: { x, y } alt orta (karo) ya da { x, y, w, h } kutu → (cx, by)'ye göre piksel
+  function kilitPos(B, cx, by, dflt) {
+    if (!B || !isFinite(B.x)) return [dflt, 0];
+    const x = B.w !== undefined ? B.x + B.w / 2 : B.x, y = B.h !== undefined ? B.y + B.h : B.y;
+    return [x * 16 - cx, isFinite(y) ? y * 16 - by : 0];
+  }
+  function drawKilit(g, cx, by, t, o) {
+    o = o || {};
+    const [lx, ly] = kilitPos(o.L, cx, by, -44), [rx, ry] = kilitPos(o.R, cx, by, 44);
+    const k = Math.max(0, Math.min(1, o.lockOpen || 0)), ph2 = o.phase === 2;
+    const dead = (B) => !!(B && (B.dead || B.hp === 0));
+    g.save(); g.translate(cx, by);
+    // iki gövdeyi bağlayan tek halat: çukurun üstünde sarkar; 2. evrede gerilir ve titrer
+    const ax = lx + 12.6 * Math.sign(rx - lx || 1), bx = rx - 12.6 * Math.sign(rx - lx || 1), ay = ly - 8, byy = ry - 8;
+    const sag = ph2 ? 3 + Math.sin(t * 40) * 1.2 : 16 - k * 8;
+    g.strokeStyle = K; g.lineWidth = 2.4; g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + bx) / 2, (ay + byy) / 2 + sag, bx, byy); g.stroke();
+    g.strokeStyle = o.hurt ? '#ffffff' : '#8a7a5a'; g.lineWidth = 1.2; g.stroke();
+    g.setLineDash([1.2, 1.6]); g.strokeStyle = 'rgba(40,30,20,0.6)'; g.lineWidth = 0.6; g.stroke(); g.setLineDash([]);
+    const L = o.L || {}, R = o.R || {};
+    kilitBody(g, lx, ly, rx >= lx ? 1 : -1, t, dead(L) ? 1 : k, ph2, o.hurt || L.hurt, dead(L));
+    kilitBody(g, rx, ry, rx >= lx ? -1 : 1, t + 0.7, dead(R) ? 1 : k, ph2, o.hurt || R.hurt, dead(R));
+    g.restore();
+  }
   // b: patron nesnesi; (cx, by) alt orta
   function drawBoss(g, kind, cx, by, t, o) {
     o = o || {};
     const flash = o.hurt;
     g.save();
     g.translate(cx, by);
-    if (o.face < 0 && (kind === 'truva' || kind === 'marti')) g.scale(-1, 1);
+    if (o.face < 0 && kind === 'marti') g.scale(-1, 1);
     switch (kind) {
       case 'kralbug': {
         const d = o.face > 0 ? 1 : -1;
@@ -467,26 +541,12 @@
         g.save(); g.scale(2.3, 2.3); drawMarti(g, 0, 0, t, 1, o.dive); g.restore();
         break;
       }
-      case 'truva': {
-        // tekerlekli tahta at
-        g.scale(0.84, 0.84);
-        const wood = '#b77a3c', dark = '#7a4a1e';
-        box(g, -17, -9, 34, 4, 1.5, dark);
-        for (const x of [-12, 0, 12]) { circle(g, x, -3.2, 3.2, '#3a2e28'); circle(g, x, -3.2, 1.2, '#c9ccd4', null); }
-        for (const x of [-11, -6, 5, 10]) box(g, x - 1.6, -19, 3.4, 11, 1, wood);
-        box(g, -15, -28, 28, 11, 4, wood);
-        for (let y = -25; y < -18; y += 2.6) lin(g, -13.5, y, 11.5, y, dark, 0.5);
-        const open = o.open;
-        box(g, -5, -22, 9, 5, 1, open ? '#7cff6a' : '#5a3a1a');
-        if (!open) { g.fillStyle = '#7cff6a'; g.font = '600 3.4px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText('</>', -0.5, -18.6); }
-        // boyun ve baş
-        poly(g, [6, -27, 13, -38, 18, -34, 13, -24], wood, K, 0.9);
-        box(g, 12, -42, 10, 8, 3, wood);
-        poly(g, [13, -42, 14.5, -46, 16, -42], wood, K, 0.7); poly(g, [17, -42, 18.5, -46, 20, -42], wood, K, 0.7);
-        eye(g, 17.5, -38.6, 1.5, 1, 0, true, 1);
-        circle(g, 21, -36, 0.6, K, null);
-        for (let k = 0; k < 5; k++) lin(g, 8 + k * 1.2, -29 - k * 2, 5.6 + k * 1.2, -27.5 - k * 2, '#5a3412', 1.1);
-        lin(g, -15, -24, -19, -18, '#5a3412', 1.6);
+      case 'kilit': {
+        // Kilitlenme: çukurun iki yanında iki dökme demir gövde (füniküler bojisi gibi); her biri öbürünün
+        // beklediği asma kilidi kucaklar, ikisini tek halat bağlar. o.L, o.R: { x, y } gövdenin alt ortası (karo;
+        // { x, y, w, h } kutu da olur), o.lockOpen 0..1, o.phase 1|2, o.hurt; gövdede hp/dead/hurt varsa ona da bakılır.
+        g.restore(); g.save();
+        drawKilit(g, cx, by, t, o);
         break;
       }
       case 'sizinti': {
@@ -658,7 +718,7 @@
     { key: 'maslak', sky: ['#7cc8f5', '#dff3ff'], water: false },
     { key: 'kadikoy', sky: ['#f6a96c', '#ffe7c2'], water: '#2f7fa8' },
     { key: 'vapur', sky: ['#5fbcf2', '#d4f0ff'], water: '#2a86c8' },
-    { key: 'carsi', sky: ['#3a2216', '#6a3e24'], water: false },
+    { key: 'karakoy', sky: ['#7ab4e4', '#e6ecea'], water: false },   // 3: Karaköy: aşınmış granit parke, demir bordür
     { key: 'sarnic', sky: ['#0a1216', '#1a2a30'], water: '#0f4a50' },
     { key: 'galata', sky: ['#e8735a', '#ffd08f'], water: false },
     { key: 'kopru', sky: ['#4a3a8a', '#f4937a'], water: '#24387a' },
@@ -669,7 +729,7 @@
     { key: 'ofis', sky: ['#cfe4f2', '#f2f6fa'], water: false },
     { key: 'sunucu', sky: ['#0c1220', '#18223a'], water: false },
     { key: 'iskele', sky: ['#f6c8a8', '#fde8d0'], water: false },
-    { key: 'bedesten', sky: ['#2a2018', '#4a3a2a'], water: false },
+    { key: 'tunel', sky: ['#140c0a', '#2e1c14'], water: false },     // 13: Tünel: bakım yolunun taş döşemesi, isli tuğla
     { key: 'celik', sky: ['#7ab8e8', '#e8d0b0'], water: false },
     { key: 'ahsap', sky: ['#1a1428', '#3a2a3a'], water: false },
     { key: 'kaldirim', sky: ['#9ac8ec', '#f0e4c8'], water: false },
@@ -681,10 +741,10 @@
   const METRO = 9;
   // mekân çizimi ('yer') → karo teması ve su rengi (yoksa false); bölüm 'zemin' / 'su' ile değiştirebilir
   const TILE_OF = {
-    asansor: 8, balatGece: 5, bedesten: 13, benzin: 16, camlica: 8, carsi: 3, carsiAksam: 1, cati: 7, des: 17,
-    fener: 4, finans: 18, halatlarGece: 14, han: 3, imes: 17, iskeleAksam: 12, kadosan: 17, karanlikSu: 4, kontrol: 20,
+    asansor: 8, balatGece: 5, benzin: 16, camlica: 8, carsiAksam: 1, cati: 7, des: 17,
+    fener: 4, finans: 18, halatlarGece: 14, imes: 17, iskeleAksam: 12, istiklal: 3, kadosan: 17, karakoy: 3, karanlikSu: 4, kontrol: 20,
     kopruGece: 6, kopruTepe: 14, maslak: 0, mecidiyekoy: 0, medusa: 4, mesaiSonu: 10, plazaLobi: 10, sahil: 1,
-    sarnic: 4, sileYol: 6, sunucu: 11, teleferik: 5, tepe: 5, toplanti: 10, umraniyeCarsi: 16, umraniyeSafak: 16, veri: 19, yayin: 8,
+    sarnic: 4, sileYol: 6, sunucu: 11, teleferik: 5, tunel: 13, tepe: 5, toplanti: 10, umraniyeCarsi: 16, umraniyeSafak: 16, veri: 19, yayin: 8,
     yeniPlazalar: 0,
   };
   const WATER_OF = {
@@ -697,7 +757,7 @@
     { top: '#7cc84e', topD: '#5aa63a', fill: '#c7ccd6', fillD: '#a8aeba', line: '#8e95a4' },   // Maslak: çim + granit
     { top: '#cfc3ad', topD: '#a99a82', fill: '#9a8b76', fillD: '#7c6e5c', line: '#5e5446' },   // Kadıköy: parke taşı
     { top: '#f4f2ea', topD: '#c8302a', fill: '#c48a52', fillD: '#a06c3a', line: '#7a4e26' },   // vapur güvertesi
-    { top: '#f0dcb4', topD: '#c8a878', fill: '#e2c99c', fillD: '#c8ad80', line: '#a88c5e' },   // çarşı mermeri
+    { top: '#b4b0a8', topD: '#454a54', fill: '#8c8780', fillD: '#77726b', line: '#55514b' },   // Karaköy: granit parke + demir bordür
     { top: '#7a8592', topD: '#5a636e', fill: '#4e5762', fillD: '#3c444e', line: '#2c323a' },   // sarnıç taşı
     { top: '#c4b496', topD: '#9a8a6e', fill: '#8e7e66', fillD: '#73654f', line: '#54493a' },   // Galata parke
     { top: '#8a909c', topD: '#f4c531', fill: '#555a66', fillD: '#454a55', line: '#33373f' },   // köprü asfaltı
@@ -707,7 +767,7 @@
     { top: '#56688c', topD: '#3e4c6a', fill: '#b9bdc6', fillD: '#a4a9b3', line: '#8a909c' },   // ofis halısı + beton
     { top: '#a4acba', topD: '#6e7686', fill: '#20242c', fillD: '#2c323c', line: '#12151a' },   // sunucu odası yükseltilmiş taban
     { top: '#b8783e', topD: '#7a4a22', fill: '#3a2a20', fillD: '#55402c', line: '#20160e' },   // iskele tahtası + ahşap kazıklar
-    { top: '#b0a28c', topD: '#8a7c68', fill: '#8a7c6a', fillD: '#7a6c5a', line: '#5a4e40' },   // Bedesten taşı
+    { top: '#8a7a68', topD: '#3a3430', fill: '#5a3426', fillD: '#4a2a1e', line: '#2a1810' },   // Tünel: taş döşeme + isli tuğla
     { top: '#c2cad6', topD: '#7a8496', fill: '#353c4a', fillD: '#4a5466', line: '#20252e' },   // çelik kiriş
     { top: '#a87244', topD: '#6a4424', fill: '#4a3020', fillD: '#5a3c28', line: '#2a1a10' },   // ahşap döşeme
     { top: '#c8c4bc', topD: '#8a8680', fill: '#9a948c', fillD: '#8a847c', line: '#6a645c' },   // mahalle kaldırımı + alt taş
@@ -731,8 +791,8 @@
       case 'solid': solidTile(g, w, false); break;
       case 'crack': solidTile(g, w, true); break;
       case 'oneway': {
-        const cols = [['#9aa6b8', '#6a7488'], ['#b98a52', '#7a5428'], ['#f4f2ea', '#8a96a8'], ['#d8b884', '#8a6a3a'], ['#7a6a5a', '#4a3e34'], ['#a07a52', '#6a4a2a'], ['#d0603a', '#7a2e18'], ['#8a6a4a', '#4e3a26'], ['#5a6270', '#3ae0ff'], ['#c9ced8', '#6a7080'],
-          ['#eef1f5', '#8a909c'], ['#6e7686', '#3a4250'], ['#b8783e', '#5a3818'], ['#a89a86', '#6a5e50'], ['#b8c0cc', '#5a6474'], ['#a87244', '#5a3818'], ['#c8c4bc', '#6a6660'], ['#8a8a90', '#f4c531'],
+        const cols = [['#9aa6b8', '#6a7488'], ['#b98a52', '#7a5428'], ['#f4f2ea', '#8a96a8'], ['#6e7680', '#2e333a'], ['#7a6a5a', '#4a3e34'], ['#a07a52', '#6a4a2a'], ['#d0603a', '#7a2e18'], ['#8a6a4a', '#4e3a26'], ['#5a6270', '#3ae0ff'], ['#c9ced8', '#6a7080'],
+          ['#eef1f5', '#8a909c'], ['#6e7686', '#3a4250'], ['#b8783e', '#5a3818'], ['#8a6a4a', '#3a2a1e'], ['#b8c0cc', '#5a6474'], ['#a87244', '#5a3818'], ['#c8c4bc', '#6a6660'], ['#8a8a90', '#f4c531'],
           ['#4a5468', '#3ae0ff'], ['#eef1f5', '#6a7484'], ['#3a4a6a', '#3ae0ff']][w];
         box(g, 0.2, 0.3, 15.6, 4.4, 1.6, cols[0], K, 0.8);
         g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(1.4, 1, 13, 0.8);
@@ -797,10 +857,10 @@
     } else if (key === 'iskele') {
       for (const x of [2, 10]) { box(g, x, -1, 4.4, 18, 1.2, C.fillD, null); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x + 3, 0, 1.4, 16); }
       g.fillStyle = C.line; g.fillRect(0, 7, 16, 1.2);
-    } else if (key === 'bedesten') {
-      g.strokeStyle = C.line; g.lineWidth = 0.6;
-      g.strokeRect(0.3, 0.3, 15.4, 7.4); g.strokeRect(-8, 8.3, 16, 7.4); g.strokeRect(8, 8.3, 16, 7.4);
-      g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(0.6, 0.6, 15, 1); g.fillRect(0, 8.6, 16, 1);
+    } else if (key === 'tunel') {
+      // isli tuğla: yarım kaydırılmış sıralar, üstte kurum
+      for (let y = 0; y < 16; y += 4) for (let x = (y % 8 ? -4 : 0); x < 16; x += 8) box(g, x + 0.4, y + 0.4, 7.2, 3.2, 0.5, (x + y) % 3 ? '#6a3e2c' : '#5e3626', null);
+      g.fillStyle = 'rgba(10,6,4,0.18)'; g.fillRect(0, 0, 16, 16);
     } else if (key === 'celik') {
       g.strokeStyle = C.fillD; g.lineWidth = 1.4; g.beginPath(); g.moveTo(0, 0); g.lineTo(16, 16); g.moveTo(16, 0); g.lineTo(0, 16); g.stroke();
       g.fillStyle = C.fillD; g.fillRect(0, 0, 1.6, 16); g.fillRect(14.4, 0, 1.6, 16);
@@ -829,9 +889,13 @@
     } else if (key === 'kontrol') {
       g.fillStyle = C.fillD; g.fillRect(0, 0, 8, 8); g.fillRect(8, 8, 8, 8);
       g.fillStyle = 'rgba(58,224,255,0.08)'; g.fillRect(0, 7.6, 16, 0.8); g.fillRect(7.6, 0, 0.8, 16);
-    } else if (key === 'carsi') {
-      g.fillStyle = C.fillD; g.fillRect(0, 0, 8, 8); g.fillRect(8, 8, 8, 8);
-      g.strokeStyle = C.line; g.lineWidth = 0.4; g.strokeRect(0, 0, 16, 16); g.strokeRect(0, 0, 8, 8); g.strokeRect(8, 8, 8, 8);
+    } else if (key === 'karakoy') {
+      // Belçika taşı: küçük kesme granit, sıra sıra kaydırılmış; aşınmış yüzeyler
+      const R = rng(43);
+      for (let y = 0, r = 0; y < 16; y += 4, r++) for (let x = (r % 2) * -2.5; x < 16; x += 5) {
+        box(g, x + 0.4, y + 0.4, 4.2, 3.2, 1, R() < 0.5 ? C.fillD : '#827d76', C.line, 0.4);
+        g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(x + 1, y + 0.9, 2.4, 0.5);
+      }
     } else {
       g.strokeStyle = C.line; g.lineWidth = 0.5; g.strokeRect(0.25, 0.25, 15.5, 15.5);
       g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(0.5, 0.5, 15, 1);
@@ -853,9 +917,14 @@
       case 'vapur':
         g.fillStyle = '#ffffff'; g.fillRect(0, 0, 16, 2); g.fillStyle = C.topD; g.fillRect(0, 2, 16, 2.2); g.fillStyle = '#7a1e16'; g.fillRect(0, 4.2, 16, 0.6);
         break;
-      case 'carsi':
-        g.fillStyle = C.top; g.fillRect(0, 0, 16, 3); for (let x = 1; x < 16; x += 5) { g.fillStyle = '#2f6fb0'; g.fillRect(x, 0.8, 3, 1.4); }
-        g.fillStyle = C.topD; g.fillRect(0, 3, 16, 0.6);
+      case 'karakoy':
+        // aşınmış granit yüz (parlak orta, kırık kenar), altında perçinli demir bordür
+        g.fillStyle = C.top; g.fillRect(0, 0, 16, 3.8);
+        g.fillStyle = 'rgba(255,255,255,0.32)'; g.fillRect(0, 0, 16, 0.7); g.fillRect(3, 1.6, 6, 0.5);
+        g.fillStyle = C.line; g.fillRect(7.6, 0, 0.5, 3.8); g.fillRect(15.6, 0, 0.4, 3.8);
+        g.fillStyle = C.topD; g.fillRect(0, 3.8, 16, 2);
+        g.fillStyle = 'rgba(160,80,40,0.4)'; g.fillRect(0, 5.2, 16, 0.6);
+        for (const x of [3, 11]) circle(g, x, 4.8, 0.55, '#8a909a', null);
         break;
       case 'sarnic':
         g.fillStyle = C.top; g.fillRect(0, 0, 16, 2.6); g.fillStyle = 'rgba(160,200,220,0.5)'; g.fillRect(2, 0.4, 5, 0.6); g.fillRect(10, 0.4, 3, 0.6);
@@ -888,9 +957,13 @@
         g.fillStyle = C.topD; g.fillRect(5.2, 0, 0.6, 4.6); g.fillRect(10.6, 0, 0.6, 4.6); g.fillRect(0, 4.6, 16, 1);
         g.fillStyle = '#3a2410'; for (const x of [2.6, 8, 13.4]) g.fillRect(x, 2, 0.7, 0.7);
         break;
-      case 'bedesten':
-        g.fillStyle = C.top; g.fillRect(0, 0, 16, 3.4); g.fillStyle = C.topD; g.fillRect(0, 3.4, 16, 0.8); g.fillRect(9.6, 0, 0.5, 3.4);
-        g.fillStyle = 'rgba(255,240,210,0.3)'; g.fillRect(0, 0, 16, 0.7);
+      case 'tunel':
+        // bakım yolu: kalın taş döşeme, kenarda demir köşebent
+        g.fillStyle = C.top; g.fillRect(0, 0, 16, 4.4);
+        g.fillStyle = 'rgba(255,230,190,0.22)'; g.fillRect(0, 0, 16, 0.6);
+        g.fillStyle = 'rgba(30,20,14,0.5)'; g.fillRect(9.4, 0, 0.5, 4.4); g.fillRect(2, 2.6, 3, 0.5);
+        g.fillStyle = C.topD; g.fillRect(0, 4.4, 16, 1.4);
+        circle(g, 5, 5.1, 0.45, '#7a7068', null); circle(g, 13, 5.1, 0.45, '#7a7068', null);
         break;
       case 'celik':
         g.fillStyle = C.top; g.fillRect(0, 0, 16, 3.6); g.fillStyle = C.topD; g.fillRect(0, 3.6, 16, 1); g.fillRect(0, 0, 16, 0.5);
@@ -965,14 +1038,15 @@
         circle(g, 8, 6, 3.2, '#2a4a6a', '#5a6270', 0.9); circle(g, 7, 5, 0.9, 'rgba(255,255,255,0.7)', null);
         break;
       }
-      case 'carsi': {
-        box(g, 0.4, 0.4, 15.2, 15.2, 0.8, '#f6f2e8', '#1a3a6a', 0.8);
-        g.strokeStyle = '#2f6fb0'; g.lineWidth = 1; g.strokeRect(1.6, 1.6, 12.8, 12.8);
-        // lale
-        lin(g, 8, 13, 8, 7.5, '#2a8a5a', 0.9);
-        ellipse(g, 6.2, 10.6, 1.8, 0.8, '#2a8a5a', null, 0, -0.6); ellipse(g, 9.8, 10.6, 1.8, 0.8, '#2a8a5a', null, 0, 0.6);
-        g.beginPath(); g.moveTo(5.8, 5); g.quadraticCurveTo(5.8, 8.4, 8, 8.4); g.quadraticCurveTo(10.2, 8.4, 10.2, 5); g.lineTo(9.1, 6.2); g.lineTo(8, 4.2); g.lineTo(6.9, 6.2); g.closePath(); fs(g, '#d2302a', K, 0.5);
-        for (const [x, y] of [[3.4, 3.4], [12.6, 3.4], [3.4, 12.6], [12.6, 12.6]]) circle(g, x, y, 0.9, '#3aa0c8', null);
+      case 'karakoy': {
+        // hanın kaba yontu granit kesme taşı: koyu derz, yontu izi
+        g.fillStyle = '#4e4a46'; g.fillRect(0, 0, 16, 16);
+        for (const [x, y, ww, h] of [[0.5, 0.5, 9.2, 7], [10.3, 0.5, 5.2, 7], [0.5, 8.1, 5.2, 7.4], [6.3, 8.1, 9.2, 7.4]]) {
+          box(g, x, y, ww, h, 1.2, '#9a948a', null);
+          g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(x + 0.8, y + 0.7, ww - 1.6, 0.7);
+          g.fillStyle = 'rgba(40,36,30,0.25)'; g.fillRect(x + 1.4, y + h - 1.4, ww - 2.4, 0.6);
+        }
+        g.strokeStyle = K; g.lineWidth = 0.8; g.strokeRect(0.4, 0.4, 15.2, 15.2);
         break;
       }
       case 'sarnic': {
@@ -1038,11 +1112,12 @@
         g.fillStyle = 'rgba(255,230,190,0.35)'; g.fillRect(1.2, 1.2, 13.6, 0.8);
         break;
       }
-      case 'bedesten': {
-        box(g, 0.4, 0.4, 15.2, 15.2, 1.2, '#b8aa92', '#4e4436', 0.8);
-        g.fillStyle = 'rgba(255,245,220,0.35)'; g.fillRect(1.4, 1.2, 13, 1); g.fillRect(1.2, 1.2, 1, 13);
-        g.fillStyle = 'rgba(60,40,20,0.25)'; g.fillRect(1.4, 13.6, 13.4, 1); g.fillRect(13.8, 1.4, 1, 13);
-        g.fillStyle = 'rgba(80,60,40,0.3)'; g.fillRect(5, 6, 3, 0.6); g.fillRect(9, 9.6, 2.4, 0.6);
+      case 'tunel': {
+        // tünel duvarı: isli tuğla, ortada kemer taşı bandı
+        g.fillStyle = '#2a1810'; g.fillRect(0, 0, 16, 16);
+        for (let y = 0; y < 16; y += 4) for (let x = (y % 8 ? -4 : 0); x < 16; x += 8) box(g, x + 0.5, y + 0.5, 7, 3, 0.5, (x + y) % 3 ? '#7a4632' : '#6a3c2a', null);
+        g.fillStyle = 'rgba(255,200,150,0.12)'; g.fillRect(0, 0, 16, 0.8);
+        g.strokeStyle = K; g.lineWidth = 0.8; g.strokeRect(0.4, 0.4, 15.2, 15.2);
         break;
       }
       case 'celik': {
@@ -1385,7 +1460,7 @@
         g.restore();
         break;
       case 'keski':
-        // keski: ahşap sap, pirinç bilezik, çelik ağız (Han'daki ustanın uzattığı)
+        // keski: ahşap sap, pirinç bilezik, çelik ağız (Karaköy'deki bileyicinin uzattığı)
         g.save(); g.rotate(0.7);
         box(g, -1.7, -9, 3.4, 7.6, 1.3, grad(g, -1.7, 0, 1.7, 0, [[0, '#c88a4a'], [1, '#8a5a2a']]), K, 0.7);
         box(g, -2, -1.8, 4, 1.7, 0.4, '#d8b050', K, 0.5);
@@ -1493,7 +1568,7 @@
   root.BA_ART = {
     PIECES, drawPiece,
     get K() { return K; }, setLine, setScale, get S() { return S; }, mk, rr, box, circle, ellipse, poly, lin, limb, grad, rng, shade, eye, fs,
-    WORLD, GROUND, tile, drawHero, drawHead, drawSimit, drawCark, drawItem, drawShot, drawBug, drawVirus, drawSpam, drawMarti, drawSpark,
-    drawBoss, crown, drawCheckpoint, drawDeploy, drawLift, drawCabin, drawGondola, drawTeleferik, drawBench, drawTrain, cache, clearAll, drawAntenna, drawMetroGate, drawEscalator, METRO, placeTiles, placeWater,
+    WORLD, GROUND, tile, drawHero, drawHead, drawSimit, drawCark, drawItem, drawShot, drawBug, drawYuk, drawVirus, drawSpam, drawMarti, drawSpark,
+    drawBoss, drawKilit, crown, drawCheckpoint, drawDeploy, drawLift, drawCabin, drawGondola, drawTeleferik, drawBench, drawTrain, cache, clearAll, drawAntenna, drawMetroGate, drawEscalator, METRO, placeTiles, placeWater,
   };
 })(window);
