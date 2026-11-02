@@ -245,7 +245,7 @@ Bu bölüm, işi başka bir sohbette ya da ajanla sürdürmek için yazıldı. �
 - **3 Kasım oturumu:** müzik kararları alındı (bölüm 1), Tünel yumuşatıldı, Eyüp'e özgün ney, ara sahnelere özgün beat C2; dokuz yeni
   küçük an ve Tünel zili; görsel hatalar (bölüm 3). Testler yine yeşil (`core: 469`, `levels: 36 bölüm geçilebilir`, `ay: 30`).
   **Yapılamayan:** yedi tur 2 parçasının indirilmesi (ağ izni yok), elle oyun testi, `main`'e birleştirme (kullanıcı onayı bekliyor).
-- `main`'e henüz hiçbir şey birleşmedi. Site (GitHub Pages) yalnız `main`'i yayınlar; APK da `main`'den derlenir.
+- Bu dal 3 Kasım'da `main`'e birleşti (PR #2, `df5ad58`). Site (GitHub Pages) yalnız `main`'i yayınlar; APK da `main`'den derlenir.
 
 ### Değişmeyecek kararlar (kullanıcı verdi)
 
@@ -377,13 +377,13 @@ oynamak için zip'ini indirip yerelde aç (`python3 -m http.server`).
 
 | Sürüm | Tarih | İçerik | Kaynak |
 |---|---|---|---|
-| v2.3 | 2 Kasım 2026 | Yeni hikâye "Şehri ayakta tutanlar" (fırının üstündeki yazılımcı, her dünyanın sonunda şehri çalışır tutan biri); 12 yeni hatıra parçası (kayıt sürümü 6: toplanan parçalar sıfırlanır, ilerleme ve altın çarklar kalır); bölümlerde şehri çalışır tutanların küçük anları; 36 bölüm tekrarsız yeniden tasarlandı (görünmez basamak yok, farklı açılışlar, dikey bölümler, palindromlar, ortada arena, her patrona kendi arenası); Sanayi'nin kızgın demiri çıktı | bu dal (henüz sürüm commit'i yok) |
+| v2.3 | 2 Kasım 2026 | Yeni hikâye "Şehri ayakta tutanlar" (fırının üstündeki yazılımcı, her dünyanın sonunda şehri çalışır tutan biri); 12 yeni hatıra parçası (kayıt sürümü 6: toplanan parçalar sıfırlanır, ilerleme ve altın çarklar kalır); bölümlerde şehri çalışır tutanların küçük anları; 36 bölüm tekrarsız yeniden tasarlandı (görünmez basamak yok, farklı açılışlar, dikey bölümler, palindromlar, ortada arena, her patrona kendi arenası); Sanayi'nin kızgın demiri çıktı | [`df5ad58`](https://github.com/hamiKumbasae/bug-avcisi/tree/df5ad58b0492df399fc99ac4d12943d88de5305d) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/df5ad58b0492df399fc99ac4d12943d88de5305d.zip) |
 | v2.2 | 30 Ekim 2026 | Elle tasarlanmış 36 bölüm: her dünyanın kendi düzeneği (terazi, trafik, vapur, borsa panoları, sandal ve Medusa, rüzgâr, çamaşır ipi, dolmuş durağı, presler, sis, vinç), her bölümde gizli yer, 3 altın simit ve kayıt noktaları; canlar sonsuz (oyun bitmez) | [`ef9a3df`](https://github.com/hamiKumbasae/bug-avcisi/tree/ef9a3df7067d2a691ab086680b6b356098524a50) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/ef9a3df7067d2a691ab086680b6b356098524a50.zip) |
 | v2.1 | 29 Ekim 2026 | Yeni son, 12-3 Çatı, Kadosan'ın dükkân sırası, İMES'te CNC; İstanbul ağaçları (çınar, erguvan, erik, fıstık çamı); Eyüp'te ve Şile'de görünmeyen ay düzeldi, 12-1 şafakta | [`bad79db`](https://github.com/hamiKumbasae/bug-avcisi/tree/bad79dbe653d6926ca00d016f02082529b5a2061) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/bad79dbe653d6926ca00d016f02082529b5a2061.zip) |
 | v2.0 | 29 Ekim 2026 | Yeni hikâye ve yapı: iki katmanlı İstanbul, tek gün ve gece, 12 dünya yeni sırayla (Şişli, Üsküdar, Eyüp, Şile, Sanayi yeni), Eyüp'ün sessiz tepesi, 11 patron, 11 biniş (Marmaray, gece dolmuşları), o günün gerçek ayı, yeni sahneler ve 12 yeni hatıra parçası; kedi, bayrak ve gereksiz camiler çıktı | [`6509f80`](https://github.com/hamiKumbasae/bug-avcisi/tree/6509f80dbdbe385ec1f642c11827f887f3562bee) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/6509f80dbdbe385ec1f642c11827f887f3562bee.zip) |
 | v1.0 | 29 Ekim 2026 | 12 dünya, 36 bölüm, 12 patron; 10 bonus binişi (metro, metrobüs, tramvay, minibüs, taksi, Tünel füniküleri); Ataşehir dünyası; yazısız hikâye ve 12 hatıra parçası | [`2a82261`](https://github.com/hamiKumbasae/bug-avcisi/tree/2a822611a7d55d2daf7f049f5052164add01e3b4) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/2a822611a7d55d2daf7f049f5052164add01e3b4.zip) |
 
-Git ile bir sürüme dönmek için: `git checkout ef9a3df` (v2.2), `git checkout bad79db` (v2.1), `git checkout 6509f80` (v2.0) ya da `git checkout 2a82261` (v1.0).
+Git ile bir sürüme dönmek için: `git checkout df5ad58` (v2.3), `git checkout ef9a3df` (v2.2), `git checkout bad79db` (v2.1), `git checkout 6509f80` (v2.0) ya da `git checkout 2a82261` (v1.0).
 
 ## Lisans
 
