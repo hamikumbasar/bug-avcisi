@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>render A</title></head><body>
+<script src="beat.js"></script>
+<script>
+// 18 ölçü render eder, son 2 ölçünün kuyruğunu başa katlar -> kusursuz döngü (16 ölçü)
+window.renderBeat = async function () {
+  const sr = 44100, bars = 16, extra = 2, BAR = BEAT_A.BAR;
+  const loopN = Math.round(sr * BAR * bars);
+  const ctx = new OfflineAudioContext(2, Math.round(sr * BAR * (bars + extra)), sr);
+  BEAT_A(ctx, ctx.destination, 0, bars);
+  const buf = await ctx.startRendering();
+  const ch = [0, 1].map(c => { const d = buf.getChannelData(c), o = new Float32Array(loopN);
+    o.set(d.subarray(0, loopN)); for (let i = loopN; i < d.length; i++) o[i - loopN] += d[i]; return o; });
+  let peak = 0; for (const o of ch) for (let i = 0; i < o.length; i++) peak = Math.max(peak, Math.abs(o[i]));
+  const g = peak > 0.89 ? 0.89 / peak : 1;   // ham tepe > -1 dB ise indir
+  const ab = new ArrayBuffer(44 + loopN * 4), v = new DataView(ab);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + loopN * 4, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 4, true);
+  v.setUint16(32, 4, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, loopN * 4, true);
+  let p = 44; for (let i = 0; i < loopN; i++) for (let c = 0; c < 2; c++) { const x = Math.max(-1, Math.min(1, ch[c][i] * g)); v.setInt16(p, x * 32767, true); p += 2; }
+  const u8 = new Uint8Array(ab); let bin = ''; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return { peakDb: 20 * Math.log10(peak), b64: btoa(bin) };
+};
+</script></body></html>
