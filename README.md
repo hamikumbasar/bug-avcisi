@@ -228,16 +228,16 @@ sayfasına `BugAvcisi.apk` olarak koyar. Telefondan indirip açmak kurmaya yeter
 
 ## Arduino oyun kolu
 
-Arduino Uno + joystick + 4 butonla yapılmış oyun koluyla da oynanabilir (Chrome veya Edge, USB üzerinden Web Serial). Oyunun altındaki **Arduino kumanda** düğmesine basıp portu seçmen yeterli; sonraki açılışlarda kendiliğinden bağlanır. Arduino kodu: [blok-kirma/arduino/kumanda](https://github.com/hamiKumbasae/blok-kirma/tree/main/arduino/kumanda).
+Arduino Uno + iki joystick ile yapılmış oyun koluyla da oynanabilir (Chrome veya Edge, USB üzerinden Web Serial). Oyunun altındaki **Arduino kumanda** düğmesine basıp portu seçmen yeterli; sonraki açılışlarda kendiliğinden bağlanır. Arduino kodu ve bağlantı: [blok-kirma/arduino/kumanda](https://github.com/hamiKumbasae/blok-kirma/tree/main/arduino/kumanda).
 
 | Kumanda | Oyunda |
 |---|---|
-| Joystick ◀ ▶ | Yürü |
-| Joystick ▼ | İnce platformdan in |
-| Joystick ▲ ▼ ◀ ▶ (menüde) | Gezin |
-| 1. buton | Koş / kod at (menüde geri) |
-| 2. buton veya joystick topuzu | Zıpla / seç |
-| 3. buton | Duraklat |
-| 4. buton | Geri |
+| Sol joystick ◀ ▶ | Yürü |
+| Sol joystick ▼ | İnce platformdan in |
+| Sol joystick (menüde) | Gezin |
+| Sağ joystick ▲ | Zıpla / seç |
+| Sağ joystick ◀ ▶ | Koş / kod at |
+| Sağ joystick topuzu | Duraklat |
+| Sol joystick topuzu | Geri |
 
-İlk bağlantıda joystick bir kez sağa ve yukarı itilerek ayarlanır; bu ayar aynı sitedeki diğer oyunlarla ortaktır.
+İlk bağlantıda iki joystick de bir kez sağa ve yukarı itilerek ayarlanır; bu ayar aynı sitedeki diğer oyunlarla ortaktır.
