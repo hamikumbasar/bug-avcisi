@@ -38,12 +38,14 @@
   // Arduino her değişimde "lx,ly,rx,ry,maske\n" gönderir (115200 baud), eksenler -100..100.
   // maske: bit0 sol joystick topuzu, bit1 sağ joystick topuzu.
   // Joystick'ler hangi yöne takılırsa takılsın ilk bağlantıda bir kez öğrenilir (aynı sitedeki oyunlarla ortak).
-  const CAL_KEY = 'arduino-kumanda.iki-joystick';
+  // Arduino yönleri sabitlenmiş gönderir (X: sağa +, Y: aşağı +); ayar yalnız istenirse yapılır.
+  const CAL_KEY = 'arduino-kumanda.iki-joystick.v2';
+  const DEFAULT_CAL = { L: { hAxis: 'x', hSign: 1, vSign: 1 }, R: { hAxis: 'x', hSign: 1, vSign: 1 } };
   let port = null;
   const raw = { L: { x: 0, y: 0 }, R: { x: 0, y: 0 } };
   let mask = 0, prevMask = 0;
   let prevRUp = false;
-  let cal = (() => { try { const c = JSON.parse(localStorage.getItem(CAL_KEY)); return c && c.L && c.R ? c : null; } catch (e) { return null; } })();
+  let cal = (() => { try { const c = JSON.parse(localStorage.getItem(CAL_KEY)); return c && c.L && c.R ? c : DEFAULT_CAL; } catch (e) { return DEFAULT_CAL; } })();
   const CAL_STEPS = [['L', 'right', 'SOL joystick\'i SAĞA it ve tut'], ['L', 'up', 'SOL joystick\'i YUKARI it ve tut'],
     ['R', 'right', 'SAĞ joystick\'i SAĞA it ve tut'], ['R', 'up', 'SAĞ joystick\'i YUKARI it ve tut']];
   let calIdx = -1, calWait = false, calNew = null;
@@ -71,7 +73,7 @@
     } else {
       const vAxis = calNew[side].hAxis === 'x' ? 'y' : 'x';
       if (Math.abs(r[vAxis]) < 70) return;
-      calNew[side].vSign = -Math.sign(r[vAxis]);
+      calNew[side].vSign = -Math.sign(r[vAxis]); // yukarı = -1
     }
     calWait = true; say('Tamam, bırak...', 0);
   }
