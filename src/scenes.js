@@ -340,6 +340,8 @@
   // saatlere göre ışık: gökyüzü, çarpma rengi ve gece pencereleri
   const LIGHT = {
     sabah: { stops: [[0, '#5fb0ec'], [0.7, '#bfe4fb'], [1, '#fff1d8']], sun: [96, 64, 11, '#fffbe6'], mul: '#fffaf2' },
+    // öğle: güneş tepede, gölgeler kısa; gök parlak ama ufukta İstanbul'un pusu (sıcak beyaz)
+    ogle: { stops: [[0, '#4f9ee6'], [0.5, '#9ccbee'], [0.82, '#d6e6ee'], [1, '#efece2']], sun: [250, 22, 11, '#fffef4'], mul: '#fffdf8' },
     ogledenSonra: { stops: [[0, '#4f9ee0'], [0.6, '#a6d2f0'], [1, '#ffe4b4']], sun: [430, 84, 12, '#fff2cc'], mul: '#fff0d8' },
     aksamustu: { stops: [[0, '#4a72b8'], [0.5, '#9ab4d8'], [0.82, '#f4c69a'], [1, '#ffb27c']], sun: [452, 148, 14, '#ffe2a0'], mul: '#ffd8b8' },
     gunbatimi: { stops: [[0, '#3a3a7a'], [0.4, '#a8688c'], [0.75, '#f2986c'], [1, '#ffcf8a']], sun: [392, 186, 20, '#ffd890'], mul: '#f4bca4' },
@@ -361,7 +363,6 @@
   // dünyaların ilk çizimlerinin gökyüzü (anahtar: çizim adı; diğer mekânlar places.js ve places2.js'te)
   const SKY = {
     maslak: { stops: [[0, '#5fb4ec'], [0.7, '#bfe6fb'], [1, '#e8f7ff']] },
-    carsi: { stops: [[0, '#1c0f0a'], [0.6, '#3e2416'], [1, '#5a3420']] },
     sarnic: { stops: [[0, '#05090c'], [0.6, '#0e1a1e'], [1, '#14262a']] },
     kopru: { stops: [[0, '#26245e'], [0.45, '#6a4a9a'], [0.8, '#e2807a'], [1, '#f6a07a']], stars: 30 },
     camlica: { stops: [[0, '#04061a'], [0.6, '#141a4a'], [1, '#2a2462']], moon: [60, 40, 10], stars: 110 },
@@ -466,21 +467,6 @@
         // caddede genç çınarlar ve aralarında erguvanlar
         for (let x = 4, k = 0; x < W - 8; x += 22 + r() * 18, k++) { const s = 0.8 + r() * 0.4; if (k % 3 === 1) erguvan(g, x, 214, 0.6 * s); else cinar(g, x, 214, 0.44 * s); }
         for (let x = 0; x < W; x += 5) { const c = ['#e2483a', '#f4c531', '#ff7aa8', '#ffffff'][Math.floor(x / 5) % 4]; tulip(g, x + 2, 214, c); }
-      },
-    },
-    // Kapalıçarşı (2-1 Kuyumcular): çizgili kemerler; altında kuyumcu vitrinleri, floresan ışık,
-    // altın fiyatı panoları, güvenlik kameraları ve öğle kalabalığı
-    carsi: {
-      far(g) {
-        pen(null);
-        for (let i = 0; i < 8; i++) bazaarArch(g, i * 64, 0.62);
-        const gl = g.createRadialGradient(256, 150, 10, 256, 150, 220); gl.addColorStop(0, 'rgba(255,236,200,0.18)'); gl.addColorStop(1, 'rgba(255,236,200,0)');
-        g.fillStyle = gl; g.fillRect(0, 0, W, H);
-      },
-      near(g) {
-        pen('rgba(40,20,10,0.6)', 0.5);
-        for (let i = 0; i < 4; i++) jeweller(g, i * 128, i);
-        crowd(g, 214, 41, ['#3a4a6a', '#8a3a3a', '#2a2a30', '#5a6a4a', '#c8a070', '#4a3a5a']);
       },
     },
     // Yerebatan (6-1): sıra sıra sütunlar, Medusa başı, turuncu ışık, karanlık su
@@ -670,60 +656,7 @@
     lin(g, x, by, x, by - 5, '#3a8a3a', 0.6);
     g.fillStyle = col; g.beginPath(); g.moveTo(x - 1.4, by - 7.4); g.quadraticCurveTo(x - 1.4, by - 4.6, x, by - 4.6); g.quadraticCurveTo(x + 1.4, by - 4.6, x + 1.4, by - 7.4); g.lineTo(x + 0.7, by - 6.6); g.lineTo(x, by - 7.8); g.lineTo(x - 0.7, by - 6.6); g.closePath(); g.fill();
   }
-  function bazaarArch(g, x, k) {
-    const d = (c) => mix(c, '#2a160c', 1 - k);
-    rect(g, x, 0, 64, H, d('#6a4028'));
-    // tavan süslemesi
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { g.fillStyle = d(j % 2 ? '#2f6fb0' : '#e8d4a8'); g.beginPath(); g.arc(x + 8 + i * 16, 10 + j * 12, 3, 0, TAU); g.fill(); }
-    // çizgili kemer
-    const cx = x + 32, cy = 70, r = 30;
-    for (let i = 0; i < 12; i++) {
-      const a0 = Math.PI + i * Math.PI / 12, a1 = a0 + Math.PI / 12;
-      g.fillStyle = d(i % 2 ? '#e8d8b8' : '#b03a2a');
-      g.beginPath(); g.arc(cx, cy, r, a0, a1); g.arc(cx, cy, r - 7, a1, a0, true); g.closePath(); g.fill();
-    }
-    rect(g, x + 2, cy, 5, H - cy, d('#d8c49a')); rect(g, x + 57, cy, 5, H - cy, d('#d8c49a'));
-    g.fillStyle = d('#f2c66a'); g.globalAlpha = 0.55; g.beginPath(); g.arc(cx, cy, r - 7, Math.PI, 0); g.lineTo(cx + r - 7, H); g.lineTo(cx - r + 7, H); g.closePath(); g.fill(); g.globalAlpha = 1;
-    // uzak floresan
-    lin(g, cx - 8, cy - 23, cx - 8, cy - 6, d('#3a2416'), 0.4); lin(g, cx + 8, cy - 23, cx + 8, cy - 6, d('#3a2416'), 0.4);
-    g.fillStyle = d('#f4f8fa'); g.fillRect(cx - 11, cy - 6, 22, 2);
-  }
-  // kuyumcu: pirinç kenarlı koyu çerçeve, yazısız tabela, floresan, beyaz ışıklı cam vitrin;
-  // kadife basamaklarda bilezikler, kolyeler, çeyrek altınlar; iki dükkânda bir altın fiyatı panosu, köşede kamera
-  function jeweller(g, x, i) {
-    B(g, x + 4, 66, 120, 150, 2, '#4a2e1c'); rect(g, x + 4, 66, 120, 2, '#d8b050');
-    B(g, x + 18, 70, 92, 12, 2, '#1e1a1e'); rect(g, x + 22, 75.4, 84, 0.8, '#d8b050');
-    // floresan
-    const gl = g.createLinearGradient(0, 86, 0, 130); gl.addColorStop(0, 'rgba(235,248,255,0.55)'); gl.addColorStop(1, 'rgba(235,248,255,0)');
-    g.fillStyle = gl; g.fillRect(x + 12, 86, 104, 44);
-    B(g, x + 20, 85, 88, 2.4, 1, '#f6fcff');
-    // vitrin
-    const vel = ['#5a1a2a', '#1e2a4a', '#2a1a2e', '#3a1a1a'][i % 4];
-    B(g, x + 12, 92, 104, 84, 1, '#e8ecf0'); B(g, x + 15, 95, 98, 78, 0.5, vel);
-    for (let r2 = 0; r2 < 3; r2++) rect(g, x + 15, 118 + r2 * 22, 98, 2, mix(vel, '#000000', 0.35));
-    const price = i % 2 === 1;
-    for (let r2 = 0; r2 < 3; r2++) for (let j = 0; j < 5; j++) {
-      const cx = x + 26 + j * 19, cy = 108 + r2 * 22;
-      if (price && r2 === 0 && j < 3) continue;
-      if ((r2 + j) % 3 === 0) { for (let k = 0; k < 4; k++) { g.strokeStyle = k % 2 ? '#ffe07a' : '#e8b830'; g.lineWidth = 1.1; g.beginPath(); g.ellipse(cx, cy + k * 1.6, 5.4, 2.2, 0, 0, TAU); g.stroke(); } }
-      else if ((r2 + j) % 3 === 1) { g.strokeStyle = '#f4c531'; g.lineWidth = 0.7; g.beginPath(); g.arc(cx, cy - 2, 6, 0.25, Math.PI - 0.25); g.stroke(); C(g, cx, cy + 4, 1.4, '#ffe07a'); }
-      else for (let k = 0; k < 3; k++) C(g, cx - 4 + k * 4, cy + 2, 1.7, '#f4c531');
-    }
-    if (price) {
-      // altın fiyatı panosu: siyah LED ekran, satır satır yanan rakamlar
-      B(g, x + 17, 97, 56, 18, 1, '#0a0a0e');
-      for (let r2 = 0; r2 < 2; r2++) { rect(g, x + 20, 100 + r2 * 7, 14, 4, '#f4c531'); for (let d = 0; d < 4; d++) rect(g, x + 40 + d * 7.4, 100 + r2 * 7, 5, 4, d < 2 ? '#ff4a3a' : '#5aff7a'); }
-    }
-    g.fillStyle = 'rgba(255,255,255,0.3)'; P(g, [x + 22, 172, x + 30, 172, x + 54, 96, x + 46, 96], 'rgba(255,255,255,0.22)');
-    for (let j = 0; j < 5; j++) star(g, x + 30 + j * 18, 104 + (j % 3) * 22, 1.3, '#ffffff');
-    // tezgâh
-    B(g, x + 12, 178, 104, 36, 1, '#3a2418'); rect(g, x + 12, 178, 104, 2, '#d8b050');
-    B(g, x + 50, 184, 28, 22, 1, '#e8ecf0'); B(g, x + 52, 186, 24, 18, 0.5, vel); for (let k = 0; k < 3; k++) C(g, x + 58 + k * 6, 196, 2, '#f4c531');
-    // güvenlik kamerası
-    const camX = x + (i % 2 ? 112 : 16);
-    rect(g, camX - 0.6, 88, 1.2, 4, '#2a2a30'); B(g, camX - 4, 91, 8, 4, 1.2, '#e8e8ec'); C(g, camX + (i % 2 ? -3.4 : 3.4), 93, 1.2, '#1a1a20'); C(g, camX, 90.6, 0.6, '#ff3a3a');
-  }
-  // sıradan kalabalık: yürüyen, vitrine bakan insanlar (yüzsüz silüetler)
+  // sıradan insan: yürüyen ya da duran (yüzsüz silüet)
   function person(g, x, by, h, body, opt) {
     opt = opt || {};
     const leg = mix(body, '#1a1a24', 0.5), st = opt.step || 0;
@@ -733,13 +666,37 @@
     C(g, x, by - h * 0.88, h * 0.115, opt.skin || '#c89a7a');
     if (opt.hair) { g.fillStyle = opt.hair; g.beginPath(); g.arc(x, by - h * 0.9, h * 0.12, Math.PI, 0); g.fill(); }
     if (opt.bag) B(g, x + h * 0.15, by - h * 0.5, h * 0.18, h * 0.2, h * 0.03, opt.bag);
-    if (opt.load) B(g, x - h * 0.32, by - h * 1.12, h * 0.5, h * 0.62, h * 0.04, opt.load);   // sırtında yük (hamal)
   }
-  function crowd(g, by, seed, cols) {
-    const r = rng(seed), skins = ['#c89a7a', '#a87a5a', '#e0b896', '#8a6a4a'], hair = ['#2a1a14', '#5a3a24', '#1a1a1a', '#8a8a8a', null];
-    for (let x = 10 + r() * 30; x < W - 10; x += 34 + r() * 50) {
-      person(g, x, by, 24 + r() * 8, cols[Math.floor(r() * cols.length)], { step: r() < 0.5 ? 0 : 1, skin: skins[Math.floor(r() * 4)], hair: hair[Math.floor(r() * 5)], bag: r() < 0.25 ? '#e8e0d0' : null });
+
+  // bakımcı: şehri çalışır tutanlardan biri; yüzsüz, düz renkli küçük silüet (oyun içi küçük anlar).
+  // o: { dir, body, legs, skin, cap, sit, step, lean (öne eğilme, radyan), arms: [a, b] (0 aşağı sarkık, π/2 ileri, π yukarı),
+  //      lamp: kafa lambası rengi }. Dönüş: { hands: [[x, y], [x, y]], head: [x, y], sh: [x, y] }
+  function keeper(g, x, by, h, o) {
+    o = o || {};
+    const d = o.dir || 1, body = o.body || '#e07a2a', legs = o.legs || mix(body, '#1a1a24', 0.55), skin = o.skin || '#c89a7a';
+    const lw = h * 0.1, st = o.step || 0, ln = o.lean || 0;
+    g.lineCap = 'round';
+    const hip = [x, by - h * (o.sit ? 0.24 : 0.44)];
+    if (o.sit) {
+      lin(g, hip[0], hip[1], hip[0] + d * h * 0.22, hip[1], legs, lw * 1.1);
+      lin(g, hip[0] + d * h * 0.22, hip[1], hip[0] + d * h * 0.24, by, legs, lw);
+    } else {
+      lin(g, hip[0], hip[1], x - st * h * 0.12, by, legs, lw);
+      lin(g, hip[0], hip[1], x + st * h * 0.12, by, legs, lw);
     }
+    const sh = [hip[0] + d * Math.sin(ln) * h * 0.32, hip[1] - Math.cos(ln) * h * 0.32];
+    lin(g, hip[0], hip[1], sh[0], sh[1], body, h * 0.22);
+    const head = [sh[0] + d * Math.sin(ln) * h * 0.14, sh[1] - Math.cos(ln) * h * 0.14];
+    C(g, head[0], head[1], h * 0.1, skin);
+    if (o.cap) { g.fillStyle = o.cap; g.beginPath(); g.arc(head[0], head[1] - h * 0.01, h * 0.11, Math.PI, 0); g.fill(); rect(g, d > 0 ? head[0] : head[0] - h * 0.17, head[1] - h * 0.02, h * 0.17, h * 0.03, o.cap); }
+    if (o.lamp) { C(g, head[0] + d * h * 0.07, head[1] - h * 0.05, h * 0.035, o.lamp); }
+    const hands = (o.arms || [0.15, -0.1]).map((a) => {
+      const ex = sh[0] + d * Math.sin(a) * h * 0.34, ey = sh[1] + Math.cos(a) * h * 0.34;
+      lin(g, sh[0], sh[1] + h * 0.02, ex, ey, body, lw * 0.85);
+      C(g, ex, ey, h * 0.045, skin);
+      return [ex, ey];
+    });
+    return { hands, head, sh };
   }
 
   function column(g, x, by, s, col, light, medusa) {
@@ -982,7 +939,7 @@
     W, H, layers, sky, title, metroLine, drawMoon, SKY, pen, DRAW, placeDef, relit, tinted, at, skyOf, LIGHT, emit, h01, ferry, seagull, mix, galataTower, maidensTower, blueMosque, hagiaSophia, simitCart,
     // hikâye sahneleri de aynı parçaları kullanır
     kit: { B, C, E, P, rect, archWin, dome, minaret, hillMosque, star, bridge, camlicaTower, house, hillsY, hills, hillHouses,
-      cloud, glassTower, tree, pine, cinar, erguvan, erik, fistikCami, tulip, column, medusaHead, drawSky, person, crowd, jeweller,
+      cloud, glassTower, tree, pine, cinar, erguvan, erik, fistikCami, tulip, column, medusaHead, drawSky, person, keeper,
       homeTower, lonelyWindow, windowsRow, hex },
   };
 })(window);

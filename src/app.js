@@ -23,8 +23,9 @@
   if (App && App.addListener) {
     // Geri tuşu: ana menüdeyken uygulamadan çıkar; oyundayken duraklatır, menülerde bir geri gider.
     App.addListener('backButton', () => {
-      const s = screen();
-      if (s === 'title' && App.exitApp) App.exitApp();
+      const s = screen(), B = window.__ba && window.__ba.bridge;
+      if (B && B.isOpen && B.isOpen()) B.close();          // önce telefon kumandası paneli kapansın
+      else if (s === 'title' && App.exitApp) App.exitApp();
       else press('Escape');
     });
     // Uygulama arka plana atılınca oyun main.js'teki visibilitychange ile zaten duraklıyor.

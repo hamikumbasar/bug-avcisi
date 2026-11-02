@@ -1,6 +1,6 @@
 // Bug Avcısı: İstanbul — v2.0 mekânları. Yeni dünyalar eski çizimlerin başka ışıktaki hâlleriyle kurulur
 // (SC.at: aynı çizim başka bir saatte); yalnız gerekenler yeni çizilir: plaza lobisi, Eyüp'ün teleferiği ve tepesi,
-// Şile yolu, benzin istasyonu, Şile Feneri, DES'in depo rafları, Kadosan'ın atölye sırası ve Ümraniye'de çatılar.
+// Şile yolu, benzin istasyonu, Şile Feneri, DES'in depo rafları, Kadosan'ın dükkân sırası ve Ümraniye'de çatılar.
 // Katmanlar 512 mantıksal piksel genişliğinde, kenarlardan kesintisiz tekrarlanır; zemin çizgisi y=214.
 (function (root) {
   'use strict';
@@ -52,30 +52,6 @@
     glow(g, x + w / 2, y + 2, w * 0.9, 'rgb(220,240,255)', 0.35);
     B(g, x, y, w, 2.4, 1, '#f4fbff');
   }
-  // dövme ocağı: tuğla gövde, ağzında kor
-  function forge(g, x, by, w) {
-    B(g, x, by - 40, w, 40, 3, '#4a3a34'); rect(g, x + 2, by - 44, w - 4, 5, '#3a2e2a');
-    rect(g, x + w / 2 - 4, by - 90, 8, 46, '#3a2e2a');
-    glow(g, x + w / 2, by - 22, w * 0.9, 'rgb(255,130,40)', 0.85);
-    E(g, x + w / 2, by - 22, w * 0.3, 6, '#ffcc4a');
-    for (let k = 0; k < 4; k++) rect(g, x + 2, by - 36 + k * 9, w - 4, 0.6, 'rgba(20,10,10,0.35)');
-  }
-  // örs
-  function anvil(g, cx, by, s) {
-    P(g, [cx - 14 * s, by - 18 * s, cx + 10 * s, by - 18 * s, cx + 16 * s, by - 21 * s, cx + 14 * s, by - 15 * s, cx + 6 * s, by - 14 * s, cx + 5 * s, by - 9 * s,
-      cx - 5 * s, by - 9 * s, cx - 6 * s, by - 14 * s, cx - 14 * s, by - 15 * s], '#3a3a44');
-    rect(g, cx - 4 * s, by - 9 * s, 8 * s, 9 * s, '#2a2a32');
-    rect(g, cx - 13 * s, by - 18 * s, 22 * s, 1 * s, 'rgba(255,255,255,0.25)');
-  }
-  // duvarda asılı çekiçler ve maşalar
-  function tools(g, x, y, n) {
-    for (let k = 0; k < n; k++) {
-      const tx = x + k * 10;
-      lin(g, tx, y, tx, y + 24, '#6a4a2a', 1.4);
-      if (k % 2) B(g, tx - 3.4, y - 2, 6.8, 4, 1, '#5a5e68'); else { lin(g, tx - 2, y + 24, tx - 3, y + 30, '#5a5e68', 1); lin(g, tx + 2, y + 24, tx + 3, y + 30, '#5a5e68', 1); }
-    }
-  }
-
   // ================= 3 ŞİŞLİ (öğleden sonra → akşamüstü) =================
   // 3-1 Mecidiyeköy Meydanı: Büyükdere Caddesi öğleden sonra ışığında; kuleler arasında şehir ekranı, ekranda sahnenin saati
   DR.mecidiyekoy = SC.at(DR.maslak, 'ogledenSonra', {
@@ -274,7 +250,7 @@
     },
   };
 
-  // 8-3 Tepe: gece yarısı, sade; aşağıda Haliç ve köprünün ışıkları. Tepede (oyunda) iki kişilik bank
+  // 8-3 Tepe: gece yarısı, sade; aşağıda Haliç ve köprünün ışıkları. Tepede (oyunda) bir bank
   DR.tepe = {
     sky: SC.skyOf('geceyarisi', { stars: 150, moon: [380, 40, 12] }),
     far: halicNight,
@@ -330,10 +306,10 @@
     near(g) {
       pen('rgba(0,0,10,0.65)', 0.5);
       // saçak
-      for (const px of [130, 300]) rect(g, px - 3, 112, 6, 102, '#c8ccd4');
-      B(g, 100, 98, 236, 16, 2, '#e8ecf0'); rect(g, 100, 108, 236, 3, '#2a8a5a');
-      g.fillStyle = 'rgba(230,245,255,0.16)'; P(g, [104, 114, 332, 114, 360, 214, 76, 214], 'rgba(230,245,255,0.14)');
-      for (let x = 112; x < 330; x += 36) tube(g, x, 114, 22);
+      for (const px of [130, 300]) { rect(g, px - 2, 106, 4, 108, '#aeb4be'); rect(g, px + 0.6, 106, 1.4, 108, '#8a909c'); }
+      B(g, 96, 100, 244, 5, 1, '#dfe4ea'); rect(g, 96, 105, 244, 1.6, '#2a8a5a'); rect(g, 100, 106.6, 236, 1.6, '#7a8494');
+      g.fillStyle = 'rgba(230,245,255,0.16)'; P(g, [104, 108, 332, 108, 360, 214, 76, 214], 'rgba(230,245,255,0.14)');
+      for (let x = 112; x < 330; x += 36) tube(g, x, 108, 22);
       // pompalar
       for (const px of [170, 260]) {
         B(g, px - 20, 206, 40, 8, 1, '#9aa0aa');
@@ -375,12 +351,14 @@
     near(g) {
       pen('rgba(0,0,10,0.7)', 0.6);
       // kayalık burun
-      g.beginPath(); g.moveTo(300, 240); g.lineTo(310, 200); g.lineTo(330, 176); g.lineTo(372, 160); g.lineTo(450, 156); g.lineTo(490, 168); g.lineTo(512, 190); g.lineTo(512, 240); g.closePath(); g.fillStyle = '#1a1e2c'; g.fill();
+      g.save(); g.translate(-56, 0);   // kule ve burun ekrana otursun (bölüm sonunda x≈190)
+      g.beginPath(); g.moveTo(300, 240); g.lineTo(310, 200); g.lineTo(330, 176); g.lineTo(372, 160); g.lineTo(450, 156); g.lineTo(490, 168); g.lineTo(500, 200); g.lineTo(512, 240); g.closePath(); g.fillStyle = '#1a1e2c'; g.fill();
       g.fillStyle = '#242a3c'; P(g, [330, 176, 372, 160, 400, 172, 360, 196], '#242a3c'); P(g, [450, 156, 490, 168, 470, 190, 440, 176], '#242a3c');
       // bekçi evi
       B(g, 432, 134, 40, 24, 1, '#d8d4c8'); P(g, [428, 134, 476, 134, 452, 122], '#8a3a2a'); rect(g, 440, 142, 8, 8, '#ffd88a'); glow(g, 444, 146, 12, 'rgb(255,214,140)', 0.4);
+      g.restore();
       // fener kulesi: beyaz sekizgen gövde, siyah fener odası
-      const fx = 400, fb = 166, top = 70;
+      const fx = 344, fb = 166, top = 70;
       P(g, [fx - 13, fb, fx + 13, fb, fx + 9, top, fx - 9, top], '#eeeae0');
       g.fillStyle = 'rgba(160,160,170,0.35)'; P(g, [fx + 3, fb, fx + 13, fb, fx + 9, top, fx + 2, top], 'rgba(150,150,165,0.3)');
       for (const y of [100, 132]) archWin(g, fx - 2, y, 4, 7, '#3a3a48');
@@ -397,7 +375,7 @@
     // fenerin dönen ışığı
     anim: (L) => {
       L.near((g) => {
-        const fx = 400, fy = 59, a = (L.t * 0.9) % TAU, len = 320, side = Math.cos(a), sp = 0.12;
+        const fx = 344, fy = 59, a = (L.t * 0.9) % TAU, len = 320, side = Math.cos(a), sp = 0.12;
         if (Math.abs(side) < 0.08) return;
         const dir = side > 0 ? 1 : -1, k = Math.abs(side);
         const gr = g.createLinearGradient(fx, fy, fx + dir * len * k, fy);
@@ -484,28 +462,17 @@
     // düğümler
     for (let k = 0; k < 6; k++) { const x = 30 + r() * 450, y = 60 + r() * 40; C(g, x, y, 3 + r() * 3, '#1a1a20'); }
   }
-  // 10-3 Kadosan: şafak öncesi; sanayi sitesinin bir sırası: tornacı, kalıpçı, tek bir dövmeci ve motor sarımcısı.
-  // Üstte dolaşık kablolar. Dövmecinin kepengi yarıya kadar inik, içeride ocağın közü.
+  // 10-3 Kadosan: şafak öncesi; sanayi sitesinin bir sırası: tornacı, kalıpçı, CNC atölyesi ve motor sarımcısı.
+  // Üstte dolaşık kablolar. Gece vardiyası sürer: CNC'nin camında soğuk ışık, tezgâhta termos.
   DR.kadosan = {
     sky: SC.skyOf('safakOncesi', { moon: [120, 40, 9] }),
     far: SC.tinted(DR.sanayi.far, SC.LIGHT.safakOncesi.mul, { night: SC.LIGHT.safakOncesi.night }),
     near(g) {
       pen('rgba(10,5,0,0.65)', 0.5);
-      const shops = [['TORNA', '#2a6ab0'], ['KALIP', '#2a8a8a'], [null, null], ['MOTOR', '#c8902a']];
+      const shops = [['TORNA', '#2a6ab0'], ['KALIP', '#2a8a8a'], ['CNC', '#3a7a5a'], ['MOTOR', '#c8902a']];
       for (let i = 0; i < 4; i++) {
         const x = 2 + i * 128, w = 120, [label, col] = shops[i];
         B(g, x, 120, w, 94, 0, '#4a4650'); rect(g, x - 2, 116, w + 4, 6, '#2e2a32');
-        if (!label) {
-          // tek dövmeci: tabela yerine örs işareti; içeride ocak, örs, asılı aletler
-          B(g, x + 44, 102, 32, 14, 2, '#2a2430'); anvil(g, x + 60, 114, 0.4);
-          rect(g, x + 12, 132, w - 24, 82, '#2a1e1a');
-          g.fillStyle = grad(g, 0, 150, 0, 214, [[0, 'rgba(255,140,60,0.05)'], [1, 'rgba(255,120,40,0.3)']]); g.fillRect(x + 12, 150, w - 24, 64);
-          forge(g, x + 20, 214, 30);
-          anvil(g, x + 82, 214, 1);
-          tools(g, x + 56, 140, 3);
-          shutter(g, x + 12, 132, w - 24, 50);
-          continue;
-        }
         B(g, x + 30, 102, 60, 14, 2, col);
         g.fillStyle = '#ffffff'; g.font = '600 9px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x + 60, 109.4);
         // içerisi: soğuk floresan, tezgâh ve makineler
@@ -515,6 +482,13 @@
           B(g, x + 22, 186, 70, 9, 2, '#4a5a6a'); B(g, x + 22, 170, 18, 25, 2, '#3a4a5a');
           C(g, x + 44, 180, 5.4, '#9aa0aa'); rect(g, x + 49, 178.8, 28, 2.6, '#c8ccd4'); B(g, x + 78, 173, 11, 14, 2, '#3a4a5a');
           for (const lx of [x + 26, x + 84]) rect(g, lx, 195, 4, 19, '#2a3440');
+        } else if (label === 'CNC') {
+          // CNC tezgâhı: kapalı kabin, camında soğuk yeşil ışık, yanında kumanda panosu; tezgâhta termos
+          B(g, x + 18, 158, 62, 56, 3, '#8a948e'); rect(g, x + 18, 204, 62, 10, '#3a4440');
+          B(g, x + 24, 164, 34, 30, 2, '#16302a'); glow(g, x + 41, 180, 30, 'rgb(150,240,200)', 0.35);
+          rect(g, x + 39, 166, 4, 14, '#9aa0aa'); rect(g, x + 36, 186, 10, 4, '#c8ccd4');
+          B(g, x + 62, 164, 13, 20, 1.4, '#2a3430'); rect(g, x + 64, 166, 9, 6, '#7ad8b0'); for (const [dx, c] of [[66, '#e84a3a'], [71, '#f4c531']]) C(g, x + dx, 177, 1.3, c);
+          B(g, x + 84, 196, 14, 18, 1, '#5a5048'); B(g, x + 87, 186, 5, 10, 1.4, '#c84a3a'); rect(g, x + 87, 185, 5, 1.6, '#2a2a30');
         } else if (label === 'KALIP') {
           for (let row = 0; row < 3; row++) for (let c = 0; c < 3 - (row === 2 ? 1 : 0); c++) {
             const bx = x + 22 + c * 22 + row * 5, byy = 214 - (row + 1) * 13;
@@ -612,4 +586,355 @@
       }
     },
   };
+
+  // ================= oyun içi küçük anlar =================
+  // Şehri çalışır tutanlar arka planda, kimse bakmasa da işini yapar: her dünyada en fazla iki küçük an.
+  // Hepsi yakın katmanın üstüne çizilen canlı dekordur (anim); dokunulmaz, engel olmaz, oynanışı değiştirmez.
+  // Bakımcılar yüzsüz düz silüetlerdir; her biri tek bir renk ya da ışık imzasıyla seçilir (turuncu yelek,
+  // kafa lambası, beyaz önlük). anim karartılmış katmanın üstüne çizildiği için renkler o yerin saatine göre elle seçilir.
+  // Bütün anlar burada, bütün çizimler kurulduktan sonra bağlanır; böylece SC.at ile türetilen mekânlara sızmaz.
+  const { keeper } = SC.kit;
+  const { glowRaw } = SC.pk;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const ease = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
+  // fn(g, t, lt, G): t gerçek zaman, lt bölümün saati (önizlemede gerçek zaman), G oyun durumu (önizlemede null; şalter, pompa gibi
+  // olaylara bağlı anlar için). under: mekânın kendi canlı parçasının altında
+  function moment(key, fn, under) {
+    const D = DR[key], prev = D && D.anim;
+    if (!D) return;
+    D.anim = (L) => {
+      const lt = L.G && L.G.t !== undefined ? L.G.t : L.t;
+      const run = () => L.near((g) => { g.save(); pen(null); fn(g, L.t, lt, L.G); g.restore(); pen(null); });
+      if (under) run();
+      if (prev) prev(L);
+      if (!under) run();
+    };
+  }
+  const strokeQ = (g, x0, y0, cx, cy, x1, y1, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke(); };
+  // keskin kenarlı düz ışık lekesi (Hopper): yere ya da duvara düşen ışık
+  const lightPatch = (g, pts, col, a) => { g.save(); g.globalAlpha *= a; P(g, pts, col); g.restore(); };
+
+  // 1-1 Maslak: cephe temizlik sepeti kat kat iner; üstünde silinmiş camın parlak şeridi kalır
+  moment('maslak', (g, t) => {
+    const x0 = 126, x1 = 148, T = t / 3.2, k = Math.floor(T) % 22, f = ease((T % 1) / 0.3), gy = 50 + (k + f) * 6;
+    g.fillStyle = 'rgba(255,255,255,0.13)'; g.fillRect(x0 + 1, 33, x1 - x0 - 2, gy - 41);
+    for (const cx of [x0 + 2, x1 - 2]) lin(g, cx, 31, cx, gy - 7, 'rgba(40,52,70,0.85)', 0.45);
+    lin(g, x0 - 1, 31, x1 + 1, 31, '#5a6474', 1.2);
+    const wipe = f >= 1 ? Math.sin(t * 5) * 0.45 : 0;
+    const w = keeper(g, 137, gy, 11, { dir: 1, body: '#e8742a', legs: '#3a4a62', skin: '#d8a888', cap: '#f4f4f0', arms: [2.2 + wipe, 0.4] });
+    const [hx, hy] = w.hands[0];
+    lin(g, hx, hy - 2, hx, hy + 2, '#2a2e38', 0.8);
+    B(g, x0, gy - 4, x1 - x0, 4, 0.6, '#d8dce2'); rect(g, x0, gy - 4, x1 - x0, 0.8, '#9aa2ae');
+    lin(g, x0, gy - 7, x1, gy - 7, '#8a94a4', 0.6); for (const px of [x0, x1]) lin(g, px, gy - 7, px, gy - 4, '#8a94a4', 0.6);
+  });
+  // 1-3 Sunucu Katı: teknisyen arızalı diski değiştirir; rafın ışığı kırmızıdan yeşile döner
+  moment('sunucu', (g, t) => {
+    const ph = t % 16, rx = 20, sy = 190, lx = rx + 54, ly = sy + 4.5;
+    const reach = ph > 5.4 && ph < 10.6, out = ph > 6.2 && ph < 9.8;
+    C(g, lx, ly, 2.4, '#0c121c');
+    if (out) rect(g, rx + 6, sy + 1, 52, 7, '#04070b');
+    const col = ph < 5.4 ? (Math.floor(t * 2.5) % 2 ? 'rgb(255,58,58)' : null) : ph >= 10.6 ? 'rgb(58,255,122)' : null;
+    if (col) { glowRaw(g, lx, ly, 6, col, 0.7); C(g, lx, ly, 1.1, col); }
+    const w = keeper(g, 90, 214, 34, { dir: -1, body: '#34425e', legs: '#1e2638', skin: '#9aa6c0', arms: [reach ? 1.58 : 0.25, reach ? 1.2 : 0.5] });
+    const [ax, ay] = w.hands[0], [bx, by] = w.hands[1];
+    if (out) B(g, ax - 6, ay - 1.6, 7, 3.2, 0.6, '#5a6274');                 // eski disk elde
+    if (ph < 10.2) B(g, bx - 3, by - 1.4, 6, 2.8, 0.6, '#9aa6bc');           // yeni disk
+  });
+  // 2-1 Tersane Caddesi: esnaf kepenginin rayını yağlar
+  moment('karakoy', (g, t) => {
+    const rail = 298.3, a = 2.3 + Math.sin(t * 0.8) * 0.28;
+    lin(g, rail - 0.1, 183, rail - 0.1, 213, 'rgba(60,44,20,0.45)', 0.7);
+    const w = keeper(g, 289, 214, 20, { dir: 1, body: '#2e3a52', legs: '#2a2a30', skin: '#c89a7a', cap: '#2a2a30', arms: [a, 0.45] });
+    const [hx, hy] = w.hands[0];
+    B(g, hx - 2.2, hy - 1, 4, 3.6, 1, '#e0b840'); lin(g, hx + 1.4, hy - 0.4, rail - 0.6, hy - 3.4, '#7a6428', 0.5);
+    const dp = (t * 0.6) % 1;
+    if (dp < 0.6) C(g, rail - 0.3, hy - 2.6 + Math.pow(dp / 0.6, 2) * (213 - hy), 0.55, '#6a5020');
+    const [cx, cy] = w.hands[1]; B(g, cx - 1.4, cy, 2.8, 3.4, 0.6, '#e8e0c8');   // öbür elde bez
+  });
+  // 3-1 Mecidiyeköy: ekip merdivende trafik lambasını değiştirir; bölümün ortasında lamba yanar
+  moment('mecidiyekoy', (g, t, lt) => {
+    const px = 178, done = lt > 45;
+    lin(g, px, 214, px, 172, '#3a3e48', 1.8);
+    B(g, px - 4, 154, 8, 20, 1.4, '#2a2e36');
+    const on = done ? Math.floor((lt * 0.2) % 3) : -1;
+    [['rgb(255,70,60)', 159], ['rgb(255,190,60)', 164], ['rgb(80,230,120)', 169]].forEach(([c, y], i) => {
+      if (on === 2 - i) { glowRaw(g, px, y, 6, c, 0.55); C(g, px, y, 1.9, c); } else C(g, px, y, 1.9, '#4a4e58');
+    });
+    if (done) { B(g, px + 13, 206, 5, 8, 1, '#e8742a'); rect(g, px + 13, 209, 5, 1.2, '#f4f4f0'); return; }
+    for (const dx of [0, 4]) lin(g, px + 13 + dx, 214, px + 4 + dx, 166, '#a8aeb8', 0.8);
+    for (let k = 1; k < 8; k++) { const f = k / 8, y = 214 - 48 * f, x = px + 13 - 9 * f; lin(g, x, y, x + 4, y, '#a8aeb8', 0.6); }
+    const busy = Math.sin(t * 3) * 0.2;
+    const w = keeper(g, px + 9, 190, 18, { dir: -1, body: '#e8742a', legs: '#3a4a62', skin: '#c8987a', cap: '#f4f4f0', arms: [2.5 + busy, 2.2 - busy] });
+    if (Math.floor(t / 4) % 2) { const [hx, hy] = w.hands[0]; C(g, hx, hy - 1, 1.6, '#e8e4d8'); }   // eski ampul elde
+    B(g, px + 22, 206, 5, 8, 1, '#e8742a'); rect(g, px + 22, 209, 5, 1.2, '#f4f4f0');
+  });
+  // 4-1 İskele: gemici palamarı babaya atar; halat bir süre bağlı kalır, sonra toplanır (her yanaşmada)
+  moment('iskeleAksam', (g, t) => {
+    const ph = t % 18, cx = 425, cy = 200.6, bx = 460, by = 206.5, rope = '#ecd09a';
+    const throwing = ph > 1.5 && ph < 2.4;
+    const arm = ph < 1.5 ? 0.6 + Math.sin(ph * 4) * 0.2 : throwing ? 0.6 + (ph - 1.5) / 0.9 * 1.9 : ph > 15 ? 1.2 : 0.2;
+    const w = keeper(g, 416, 200.6, 15, { dir: 1, body: '#2e3458', legs: '#22263e', skin: '#c08a74', cap: '#f0e6dc', arms: [arm, 0.5] });
+    const [hx, hy] = w.hands[0];
+    g.lineCap = 'round';
+    if (ph < 1.5) { g.strokeStyle = rope; g.lineWidth = 0.6; g.beginPath(); g.arc(hx, hy + 1, 2.2, 0, TAU); g.stroke(); strokeQ(g, cx, cy, cx, cy + 2, hx, hy + 1, rope, 0.6); }
+    else if (ph < 2.4) {
+      const s = (ph - 1.5) / 0.9, tx = hx + (bx - hx) * s, ty = hy + (by - hy) * s - 18 * 4 * s * (1 - s);
+      strokeQ(g, cx, cy, (cx + tx) / 2, Math.max(cy, ty) + 4, tx, ty, rope, 0.6);
+    } else if (ph < 15) {
+      strokeQ(g, cx, cy, (cx + bx) / 2, by + 5, bx - 2, by - 1, rope, 0.7);
+      g.strokeStyle = rope; g.lineWidth = 0.7; g.beginPath(); g.ellipse(bx, by, 3.6, 1.4, 0, 0, TAU); g.stroke();
+    } else {
+      const s = (ph - 15) / 3, tx = bx + (hx - bx) * s, ty = by + (hy - by) * s;
+      strokeQ(g, cx, cy, (cx + tx) / 2, Math.max(cy, ty) + 5 * (1 - s), tx, ty, rope, 0.7);
+    }
+  });
+  // 4-3 Sahil: korkuluğa serdiği ağı onaran balıkçı
+  moment('sahil', (g, t) => {
+    B(g, 180, 208.6, 10, 5.4, 0.8, '#5a3e3a');
+    const st = Math.sin(t * 2.2);
+    const w = keeper(g, 185, 214, 20, { dir: -1, sit: true, body: '#3a2e4a', legs: '#262036', skin: '#b08070', cap: '#2a2238', lean: 0.28, arms: [1.25 + st * 0.25, 0.95] });
+    const [hx, hy] = w.hands[0], [kx, ky] = w.hands[1];
+    // ağ: korkuluktan dizlere sarkan gözler
+    g.save(); g.beginPath(); g.moveTo(150, 199.4); g.lineTo(172, 199.4); g.quadraticCurveTo(174, 206, kx, ky + 1); g.lineTo(kx + 3, 212); g.quadraticCurveTo(160, 214, 152, 208); g.closePath(); g.clip();
+    g.strokeStyle = 'rgba(236,200,160,0.75)'; g.lineWidth = 0.3; g.beginPath();
+    for (let x = 130; x < 200; x += 2.4) { g.moveTo(x, 196); g.lineTo(x + 20, 216); g.moveTo(x + 20, 196); g.lineTo(x, 216); }
+    g.stroke(); g.restore();
+    for (let x = 152; x < 172; x += 4) C(g, x, 199.8, 0.8, '#e88a4a');
+    lin(g, hx, hy, hx - 1.6, hy - 2 - st, '#ecd8b0', 0.4);
+  });
+  // 5-3 Kontrol Odası: vardiya şefinin masasında termoslu gece nöbeti; yüzüne ekranların soğuk ışığı düşer
+  moment('kontrol', (g, t) => {
+    const ph = t % 9, sip = ph > 5.6 && ph < 7.6;
+    const w = keeper(g, 268, 203, 30, { dir: -1, sit: true, body: '#2a3348', legs: '#1a2030', skin: '#8a9ab8', lean: sip ? 0.05 : 0.18, arms: [sip ? 2.5 : 1.35, 1.2] });
+    const [hx, hy] = w.hands[0];
+    // masa önden yeniden: oturan nöbetçinin bacakları arkasında kalır
+    pen('rgba(0,0,0,0.7)', 0.6);
+    B(g, 236, 196, 40, 18, 2, '#2a3248'); rect(g, 236, 196, 40, 2, '#4a5a7a');
+    pen(null);
+    C(g, 256, 188, 3, '#ff4a4a'); rect(g, 254.6, 190, 2.8, 6, '#3a3e48');
+    B(g, 241, 185, 4.4, 11, 1.2, '#9aa4b4'); rect(g, 241, 185, 4.4, 2.4, '#c8402a');
+    const ux = sip ? hx : 249, uy = sip ? hy : 194;
+    B(g, ux - 1.5, uy - 2.6, 3, 3.2, 0.5, '#e8e4dc');
+    if (!sip) for (let i = 0; i < 3; i++) { const p = (t * 0.5 + i / 3) % 1; g.fillStyle = `rgba(220,230,250,${(1 - p) * 0.45})`; g.beginPath(); g.arc(ux + Math.sin(p * 6 + i) * 1.2, uy - 4 - p * 10, 0.6 + p * 1.2, 0, TAU); g.fill(); }
+  });
+  // 6-1 Sütunlar: sandaldaki görevli kepçeyle su yüzünü temizler
+  moment('sarnic', (g, t) => {
+    const u = t * 0.07, bx = 256 + Math.sin(u) * 150, d = Math.cos(u) >= 0 ? 1 : -1, bob = Math.sin(t * 1.3) * 0.5, sk = Math.sin(t * 1.4) * 3;
+    glowRaw(g, bx, 206, 22, 'rgb(255,150,60)', 0.18);
+    const w = keeper(g, bx - d * 4, 208 + bob, 18, { dir: d, body: '#3a3632', legs: '#26241f', skin: '#c08860', cap: '#2a2826', lean: 0.32, arms: [1.25, 0.95] });
+    const [hx, hy] = w.hands[0], tx = bx + d * (30 + sk), ty = 214;
+    lin(g, hx - d * 4, hy - 3, tx, ty, '#8a6a40', 0.7);
+    g.strokeStyle = 'rgba(220,200,170,0.7)'; g.lineWidth = 0.5; g.beginPath(); g.ellipse(tx, ty - 0.6, 3, 1.2, 0, 0, TAU); g.stroke();
+    P(g, [bx - 16, 207 + bob, bx + 16, 207 + bob, bx + 12, 214 + bob, bx - 12, 214 + bob], '#4a3020');
+    rect(g, bx - 16, 207 + bob, 32, 1.2, '#8a5a34');
+    g.strokeStyle = 'rgba(255,200,140,0.35)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(tx - 6, 213.6); g.lineTo(tx - 2, 213.6); g.moveTo(tx + 2, 213.8); g.lineTo(tx + 7, 213.8); g.stroke();
+  });
+  // 7-2 Halatlar: kafa lambalı bakımcı ana halatın üstünde yürür, durup kelepçelere bakar
+  moment('halatlarGece', (g, t) => {
+    const y = (x) => 96 - Math.pow((x - 256) / 256, 2) * 66;
+    const T = t / 8, k = Math.floor(T), f = T % 1, walk = f < 0.5, x = ((k * 20 + 20 * ease(f / 0.5)) % 560) - 24, fy = y(x) - 4.2;
+    const w = keeper(g, x, fy, 13, { dir: 1, body: '#2a3450', legs: '#1c2236', skin: '#a08a8a', cap: '#e8e8e0', lean: walk ? 0.1 : 0.45, step: walk ? Math.sin(t * 6) : 0, arms: walk ? [0.3 + Math.sin(t * 6) * 0.3, -0.3 - Math.sin(t * 6) * 0.3] : [0.9, 0.5] });
+    const [lx, ly] = w.head, ex = x + 24, ey = y(ex) - 2;
+    const gr = g.createLinearGradient(lx, ly, ex, ey); gr.addColorStop(0, 'rgba(255,246,200,0.5)'); gr.addColorStop(1, 'rgba(255,246,200,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(lx + 1, ly - 0.6); g.lineTo(ex, ey - 6); g.lineTo(ex, ey + 4); g.closePath(); g.fill();
+    glowRaw(g, lx + 1, ly - 0.6, 4, 'rgb(255,246,200)', 0.8);
+    rect(g, w.sh[0] - 1.4, w.sh[1] + 2, 2.8, 0.8, '#e8f0a0');
+  });
+  // 8-1 Balat: gece yarısı bir fırının camında hamur yoğuran fırıncı
+  moment('balatGece', (g, t) => {
+    const wx = 303, wy = 180, ww = 22, wh = 14, kn = Math.max(0, Math.sin(t * 2.6));
+    glowRaw(g, wx + ww / 2, wy + wh, 26, 'rgb(255,200,120)', 0.3);
+    B(g, wx - 1.4, wy - 1.4, ww + 2.8, wh + 2.8, 0.6, '#2a2228');
+    rect(g, wx, wy, ww, wh, '#f2c87a');
+    g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
+    keeper(g, wx + 12, wy + wh + 10 + kn * 0.8, 20, { dir: -1, body: '#f4ecdc', legs: '#f4ecdc', skin: '#c8906a', cap: '#ffffff', lean: 0.35 + kn * 0.12, arms: [1.0 + kn * 0.3, 1.1 + kn * 0.3] });
+    E(g, wx + 5, wy + wh - 1.4, 4 + kn * 0.6, 1.8 - kn * 0.4, '#ead8b0');
+    rect(g, wx, wy + wh - 0.6, ww, 0.6, '#8a5a3a');
+    g.restore();
+    rect(g, wx + ww / 2 - 0.4, wy, 0.8, wh, '#2a2228');
+    lightPatch(g, [wx - 2, 199, wx + ww + 2, 199, wx + ww + 8, 206, wx - 6, 206], '#f2c87a', 0.18);
+  });
+  // 9-2 Benzin İstasyonu: pompacı termosundan çay içerek bekler
+  moment('benzin', (g, t) => {
+    B(g, 224, 203, 4.4, 11, 1.2, '#b8c0c8'); rect(g, 224, 203, 4.4, 2.4, '#d2302a');
+    const ph = t % 10, sip = ph > 7 && ph < 9;
+    const ux = sip ? 216.4 : 220.4, uy = sip ? 188.4 : 198;
+    g.lineCap = 'round'; lin(g, 217, 192.4, ux - 0.6, uy + 0.6, '#2a6a4a', 2.4); C(g, ux - 0.6, uy + 0.6, 1, '#c89a7a');
+    B(g, ux - 1.4, uy - 2.2, 2.8, 3, 0.5, '#f2f2ee');
+    if (!sip) for (let i = 0; i < 3; i++) { const p = (t * 0.55 + i / 3) % 1; g.fillStyle = `rgba(230,240,255,${(1 - p) * 0.5})`; g.beginPath(); g.arc(ux + Math.sin(p * 6 + i) * 1.4, uy - 3 - p * 11, 0.7 + p * 1.3, 0, TAU); g.fill(); }
+  });
+  // 9-3 Fener: fırtınada fener odasında bir görevlinin silüeti dolaşır; ışık hiç sönmez
+  moment('fener', (g, t) => {
+    const fx = 344, top = 70, px = fx + Math.sin(t * 0.35) * 5;
+    g.save(); g.beginPath(); g.rect(fx - 8, top - 18, 16, 14); g.clip();
+    C(g, px, top - 12.6, 1.7, '#1c1c28'); B(g, px - 3, top - 10.6, 6, 8, 1.6, '#1c1c28');
+    g.restore();
+    for (const dx of [-8, -2.6, 2.6, 8]) rect(g, fx + dx - 0.6, top - 18, 1.2, 14, '#2a2a32');
+  }, true);
+  // 10-1 İMES: gece vardiyasında tornacı; ayna döner, talaş kıvrılır
+  moment('imes', (g, t) => {
+    const x = 2, cx = x + 40, cy = 186;
+    lightPatch(g, [x + 44, 132, x + 66, 132, x + 96, 206, x + 24, 206], '#ffd890', 0.12);
+    for (let k = 0; k < 3; k++) { const a = t * 14 + k * TAU / 3; lin(g, cx, cy, cx + Math.cos(a) * 5, cy + Math.sin(a) * 5, '#8a94a8', 0.8); }
+    for (let i = 0; i < 4; i++) { const p = (t * 1.6 + i / 4) % 1; C(g, x + 74 - p * 7, 186 + p * p * 18, 0.6, `rgba(255,190,90,${1 - p})`); }
+    keeper(g, x + 97, 214, 30, { dir: -1, body: '#2c3454', legs: '#1c2236', skin: '#b08878', cap: '#1c2236', lean: 0.22, arms: [1.25 + Math.sin(t * 0.7) * 0.12, 0.95] });
+  });
+  // 11-1 Tepe Yolu: turuncu tepe lambalı belediye aracı gece yolunda ağır ağır ilerler
+  const camHill = hillsY(206, 14, 95);
+  moment('camlica', (g, t) => {
+    // kulenin önünden geçmesin: yalnız kuleden sonraki yamaçta, uçlarda yavaşça belirip kaybolur
+    const s = ((t * 9) % 330) / 330, vx = 196 + s * 290, y0 = camHill(vx), y1 = camHill(vx + 20), a = Math.atan2(y1 - y0, 20);
+    g.save(); g.globalAlpha = clamp01(Math.min(s, 1 - s) * 10); g.translate(vx, y0 + 1); g.rotate(a);
+    const gr = g.createLinearGradient(20, -4, 60, -4); gr.addColorStop(0, 'rgba(255,244,208,0.3)'); gr.addColorStop(1, 'rgba(255,244,208,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(20, -5); g.lineTo(60, -10); g.lineTo(60, 1); g.closePath(); g.fill();
+    B(g, 0, -8, 14, 6, 1, '#6a7092'); B(g, 13, -10, 7, 8, 1.4, '#7a80a2'); rect(g, 15.4, -8.6, 3.4, 2.6, '#2a3458');
+    rect(g, 0, -5, 20, 0.8, '#e8742a');
+    for (const wx of [4, 16]) C(g, wx, -1.6, 1.8, '#0a0c18');
+    const p = 0.5 + 0.5 * Math.sin(t * 9);
+    glowRaw(g, 8, -9.6, 10, 'rgb(255,160,40)', 0.25 + 0.45 * p); B(g, 7, -10.4, 2.4, 1.6, 0.6, p > 0.5 ? '#ffc040' : '#c87a20');
+    g.restore();
+  });
+  // 12-3 Çatı: kapıcı merdivene çıkıp su deposunun kapağını açar, içine bakar
+  moment('cati', (g, t) => {
+    const ph = t % 12, peek = ph > 5 && ph < 10.5, knock = ph > 1 && ph < 3;
+    for (const dx of [0, 4]) lin(g, 318 + dx, 203, 312 + dx, 165, '#8a6a44', 0.9);
+    for (let k = 1; k < 7; k++) { const f = k / 7, y = 203 - 38 * f, x = 318 - 6 * f; lin(g, x, y, x + 4, y, '#8a6a44', 0.6); }
+    if (peek) lin(g, 311, 167.6, 309, 159.6, '#c8ccd2', 1.6); else B(g, 302, 166.4, 9, 2, 0.8, '#c8ccd2');
+    const w = keeper(g, 318, 191, 18, { dir: -1, body: '#6a6458', legs: '#3a3a44', skin: '#d8a888', cap: '#4a4e58', lean: peek ? 0.55 : 0.12, arms: [peek ? 2.0 : knock ? 1.5 + Math.abs(Math.sin(t * 9)) * 0.25 : 0.9, 1.7] });
+    if (peek) { const [hx, hy] = w.hands[0]; B(g, hx - 1.8, hy - 1, 3.6, 2, 0.6, '#3a3a44'); }
+  });
+  // 2-2 Tünel: kumanda kabininde okra ışıkta operatör kolu çeker, kalkıştan önce zil çalar
+  moment('tunel', (g, t) => {
+    const bx = 141, by = 150, bw = 36, bh = 46, ph = t % 14, pull = ph > 6.5 && ph < 8.5, ring = ph > 8.5 && ph < 11.5;
+    glowRaw(g, bx + bw / 2, by + 24, 34, 'rgb(255,176,80)', 0.2);
+    B(g, bx, by + 10, bw, bh - 10, 1, '#3a2c22'); rect(g, bx, by + 10, bw, 1.2, '#5a4434');
+    P(g, [bx - 3, by + 10, bx + bw + 3, by + 10, bx + bw - 2, by + 3, bx + 2, by + 3], '#2a1e18');
+    const wx = bx + 4, wy = by + 15, ww = bw - 8, wh = 18;
+    rect(g, wx, wy, ww, wh, '#f0b45a');
+    g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
+    const w = keeper(g, wx + 10, wy + wh + 10, 26, { dir: 1, body: '#3a4660', legs: '#262c3e', skin: '#c89a7a', cap: '#2a2a30', lean: pull ? 0.25 : 0.08, arms: [pull ? 2.0 : 1.15, 0.9] });
+    const lvx = wx + ww - 7, lvy = wy + wh - 1, la = pull ? 0.9 : -0.35;
+    lin(g, lvx, lvy, lvx + Math.sin(la) * 9, lvy - Math.cos(la) * 9, '#2a2a30', 1.1); C(g, lvx + Math.sin(la) * 9, lvy - Math.cos(la) * 9, 1.1, '#c8402a');
+    rect(g, wx, wy + wh - 2.4, ww, 2.4, '#5a4434');
+    g.restore();
+    rect(g, wx + ww / 2 - 0.4, wy, 0.8, wh, '#2a1e18');
+    // zil: kabinin köşesindeki kolda sallanır
+    const bxm = bx + bw + 5, a = ring ? Math.sin(t * 16) * 0.55 * (1 - (ph - 8.5) / 3) : 0;
+    lin(g, bx + bw - 2, by + 6, bxm, by + 6, '#2a1e18', 1.2);
+    g.save(); g.translate(bxm, by + 6); g.rotate(a);
+    lin(g, 0, 0, 0, 2, '#2a1e18', 0.8); P(g, [-3.4, 8.4, -2.2, 3, 2.2, 3, 3.4, 8.4], '#c89a3a'); rect(g, -3.6, 8, 7.2, 1, '#8a6a22'); C(g, 0, 10, 0.9, '#6a5020');
+    g.restore();
+    lightPatch(g, [wx - 2, 196, wx + ww + 2, 196, wx + ww + 9, 204, wx - 9, 204], '#f0b45a', 0.16);
+  });
+
+  // 3-3 Mesai Sonu: temizlik görevlisi arabasını iter; geçtiği yerde ışıklar söner, sabaha doğru geri yanar
+  moment('mesaiSonu', (g, t) => {
+    const x = ((t * 7) % 600) - 40, back = 1 - clamp01((x - 500) / 60), fwd = clamp01((x + 40) / 60);
+    g.save(); g.beginPath(); g.rect(0, 0, 512, 214); g.clip();
+    const gr = g.createLinearGradient(x - 90, 0, x - 20, 0); gr.addColorStop(0, 'rgba(34,28,54,0.5)'); gr.addColorStop(1, 'rgba(34,28,54,0)');
+    g.globalAlpha = back * fwd;
+    g.fillStyle = 'rgba(34,28,54,0.5)'; g.fillRect(0, 0, Math.max(0, x - 90), 214);
+    g.fillStyle = gr; g.fillRect(Math.max(0, x - 90), 0, 70, 214);
+    g.globalAlpha = 1; g.restore();
+    const step = Math.sin(t * 5);
+    B(g, x + 12, 199, 17, 13, 1.2, '#3a6a8a'); rect(g, x + 12, 199, 17, 2, '#8ab8d0');
+    C(g, x + 15, 213, 1.5, '#1a1a24'); C(g, x + 26, 213, 1.5, '#1a1a24'); lin(g, x + 12, 198, x + 12, 192, '#7a808a', 0.8);
+    keeper(g, x, 214, 24, { dir: 1, body: '#4a7a6a', legs: '#2a3040', skin: '#c89a7a', cap: '#2a3040', lean: 0.14, step, arms: [1.35, 1.2] });
+    glowRaw(g, x + 22, 192, 8, 'rgb(255,214,120)', 0.3); C(g, x + 22, 193, 1.1, '#ffe08a');
+  });
+
+  // 5-3 Kontrol Odası (şalter): şalter inince kenardaki gözlem camının ardında teknisyen başparmağını kaldırır
+  moment('kontrol', (g, t, lt, G) => {
+    const off = G ? G.power && G.power.a === false : (t % 10) > 5, ph = G ? 1 : (t % 10 - 5);
+    const lift = off ? ease(ph / 0.8) : 0, x0 = 495, y0 = 57;
+    B(g, x0, y0, 16, 48, 1.2, '#1a2236'); rect(g, x0 + 2, y0 + 3, 12, 42, off ? '#6a8aa8' : '#3a4a60');
+    g.save(); g.beginPath(); g.rect(x0 + 2, y0 + 3, 12, 42); g.clip();
+    rect(g, x0 + 3, y0 + 31, 10, 14, '#d8dde8'); C(g, x0 + 8, y0 + 27, 3.3, '#c89a7a'); rect(g, x0 + 4.6, y0 + 22.8, 6.8, 2.4, '#e8d84a');
+    const hx = x0 + 12.5, hy = y0 + 38 - lift * 14;
+    lin(g, x0 + 11.5, y0 + 36, hx, hy, '#d8dde8', 2.6); C(g, hx, hy - 0.6, 1.9, '#c89a7a');
+    if (lift > 0.6) rect(g, hx - 0.6, hy - 4.6, 1.3, 3.6, '#c89a7a');
+    g.restore();
+    lightPatch(g, [x0 + 3, y0 + 4, x0 + 8, y0 + 4, x0 + 3, y0 + 30], '#ffffff', 0.18);
+    if (off) glowRaw(g, x0 + 8, y0 + 24, 14, 'rgb(150,190,230)', 0.22);
+  });
+
+  // 6-3 Karanlık Su: duvardaki seviye cetvelinde pompa çalışınca yeşil lamba yanar
+  moment('karanlikSu', (g, t, lt, G) => {
+    const on = G ? !!(G.pumps && G.pumps.some((q) => G.t - q.t < 8)) : (t % 12) < 6;
+    const x0 = 405, y0 = 126;
+    B(g, x0, y0, 12, 72, 1.2, '#2a3a40'); rect(g, x0, y0, 12, 1.2, '#4a5c64');
+    for (let k = 0; k < 9; k++) rect(g, x0 + (k % 2 ? 4 : 2), y0 + 14 + k * 6.4, k % 2 ? 6 : 8, 0.8, '#9ab4b4');
+    const lv = y0 + 36 + Math.sin(t * 0.7) * 1.2 + (on ? 9 : 0);
+    rect(g, x0 + 1, lv, 10, 1.6, on ? '#7cffb0' : '#e8a45a');
+    C(g, x0 + 6, y0 + 7, 2.6, '#10181c');
+    const col = on ? 'rgb(90,255,150)' : (Math.floor(t * 1.5) % 2 ? 'rgb(255,150,60)' : null);
+    if (col) { glowRaw(g, x0 + 6, y0 + 7, on ? 14 : 8, col, on ? 0.55 : 0.4); C(g, x0 + 6, y0 + 7, 1.7, col); }
+  });
+
+  // 7-3 Tepe: yelekli iki işçi çalışma sepetinde kule kirişine çıkıp iner; turuncu ışık yanıp söner
+  moment('kopruTepe', (g, t) => {
+    const x0 = 106, y = 62 + (0.5 + 0.5 * Math.sin(t * 0.32)) * 62, w = 30;
+    for (const rx of [x0 + 3, x0 + w - 3]) lin(g, rx, 38, rx, y, 'rgba(210,214,230,0.75)', 0.5);
+    lin(g, x0 + 3, y, x0 + w / 2, y - 8, 'rgba(210,214,230,0.6)', 0.4); lin(g, x0 + w - 3, y, x0 + w / 2, y - 8, 'rgba(210,214,230,0.6)', 0.4);
+    const ham = Math.max(0, Math.sin(t * 3.2));
+    keeper(g, x0 + 9, y + 11, 15, { dir: 1, body: '#e8742a', legs: '#2a3450', skin: '#c89a7a', cap: '#f4f4f0', arms: [1.5 + ham * 0.6, 0.5] });
+    keeper(g, x0 + w - 8, y + 11, 15, { dir: -1, body: '#e8742a', legs: '#2a3450', skin: '#c89a7a', cap: '#f4f4f0', lean: 0.15, arms: [1.0, 0.6] });
+    B(g, x0, y + 3, w, 9, 1, '#8a909c'); rect(g, x0, y + 3, w, 1, '#c8ccd6');
+    for (let k = 1; k < 6; k++) rect(g, x0 + k * 5 - 0.3, y + 4, 0.6, 7, '#5a606c');
+    const p = 0.5 + 0.5 * Math.sin(t * 7);
+    glowRaw(g, x0 + w / 2, y - 9, 9, 'rgb(255,150,40)', 0.2 + 0.45 * p); C(g, x0 + w / 2, y - 8.6, 1.4, p > 0.5 ? '#ffc040' : '#b8741c');
+  });
+
+  // 8-3 Tepe: eskiden titreyen sokak lambası sabit yanıyor; değiştiren yok, dayalı merdiven ve alet çantası kalmış
+  moment('tepe', (g, t) => {
+    const lx = 140;
+    for (const dx of [0, 5]) lin(g, lx + 6 + dx, 214, lx + 2 + dx, 178, '#6a5a44', 0.9);
+    for (let k = 1; k < 6; k++) { const f = k / 6, y = 214 - 36 * f, x = lx + 6 - 4 * f; lin(g, x, y, x + 5, y, '#6a5a44', 0.6); }
+    B(g, lx - 12, 210, 9, 4.4, 0.8, '#7a2a24'); rect(g, lx - 12, 211.4, 9, 0.8, '#c8a44a'); lin(g, lx - 9, 210, lx - 5, 210, '#2a2a30', 0.8);
+    const a = t * 2.4;
+    glowRaw(g, lx, 171, 16, 'rgb(255,214,140)', 0.22);
+    C(g, lx + Math.cos(a) * 7, 168 + Math.sin(a * 1.3) * 5, 0.5, 'rgba(255,240,210,0.85)');
+  });
+
+  // 10-3 Kadosan: şafakta vardiya değişimi; gece dükkânlarının kepengi iner, sabahçılarınki kalkar
+  moment('kadosan', (g, t) => {
+    const u = t % 40, k = ease((u - 6) / 6) * (u < 24 ? 1 : 0) + ease(1 - (u - 24) / 6) * (u >= 24 ? 1 : 0);
+    [[14, 1], [142, 0], [270, 0], [398, 1]].forEach(([x0, night]) => {
+      const c = night ? k : 1 - k, yb = 150 + c * 64;
+      g.save(); g.beginPath(); g.rect(x0, 132, 96, 82); g.clip();
+      rect(g, x0, 132, 96, yb - 132, '#b4b8c0');
+      g.fillStyle = 'rgba(70,76,92,0.55)'; for (let y = 134; y < yb; y += 4) g.fillRect(x0, y, 96, 1);
+      rect(g, x0 - 1, yb - 2.6, 98, 3, '#6a7080');
+      g.restore();
+      if (c > 0.05 && c < 0.95) C(g, x0 + 48, yb + 1, 1.2, '#2a2e38');
+    });
+  });
+
+  // 11-2 Asansör: Çamlıca Kulesi'nin servis kapısı açılır, görevli tutanakla çıkıp bir şey yazar, geri girer
+  moment('asansor', (g, t) => {
+    const ph = t % 24, open = ease(ph / 3) * (ph < 16 ? 1 : 0) + ease(1 - (ph - 16) / 3) * (ph >= 16 ? 1 : 0);
+    const out = ph < 3 || ph > 19 ? 0 : ph < 7 ? ease((ph - 3) / 4) : ph < 12 ? 1 : ease(1 - (ph - 12) / 4);
+    const dx = 60, dy = 176, dw = 24, dh = 46;
+    B(g, dx - 2, dy - 2, dw + 4, dh + 2, 1, '#10182a');
+    if (open > 0.02) { rect(g, dx, dy, dw, dh, '#f4c878'); glowRaw(g, dx + dw / 2, dy + dh - 8, 26, 'rgb(255,200,110)', 0.2 * open); lightPatch(g, [dx, 222, dx + dw, 222, dx + dw + 22, 230, dx - 4, 230], '#f4c878', 0.2 * open); }
+    if (open > 0.05) {
+      const px = dx + 4 + out * 24, a = ph > 7.5 && ph < 11.5 ? Math.sin(t * 6) * 0.15 : 0;
+      keeper(g, px, 222, 22, { dir: 1, body: '#e8e8e0', legs: '#3a4258', skin: '#c89a7a', cap: '#f0d83a', arms: [1.3 + a, 0.7] });
+      B(g, px + 6, 207, 4.4, 5.4, 0.5, '#6a4a2a');
+    }
+    const lw = dw * (1 - open * 0.82);
+    rect(g, dx, dy, lw, dh, '#2a3248'); rect(g, dx + lw - 2.4, dy + 22, 1.4, 4, '#8a94a8'); rect(g, dx, dy, lw, 1.2, '#4a5470');
+    C(g, dx + dw / 2, dy - 5, 1, open > 0.1 ? '#7cff9a' : '#ff5a4a');
+  });
+
+  // 12-1 Çarşı (şafak): fırının camında fırıncı tepsiyi sürer, sıcak ışık kaldırıma düşer
+  moment('umraniyeSafak', (g, t) => {
+    const T = (t % 18) / 18, s = T < 0.5 ? T * 2 : 2 - T * 2, tx = 150 + ease(s) * 56, bx = tx + (T < 0.5 ? -8 : 28);
+    lightPatch(g, [142, 214, 230, 214, 240, 224, 132, 224], '#ffd28a', 0.16);
+    g.save(); g.beginPath(); g.rect(142, 185, 88, 12); g.clip();
+    rect(g, 142, 185, 88, 12, 'rgba(255,214,150,0.5)');
+    rect(g, bx - 5, 192, 10, 7, '#f4ecdc'); C(g, bx, 189.4, 3, '#c8906a'); rect(g, bx - 3.4, 185.4, 6.8, 2.6, '#ffffff');
+    g.restore();
+    B(g, tx - 1, 195.6, 22, 2, 0.6, '#8a8f98'); for (let k = 0; k < 3; k++) E(g, tx + 3 + k * 7, 194.4, 3, 1.6, '#d89a4a');
+  });
 })(window);

@@ -14,6 +14,7 @@ Harita işaretleri (14 satır):
   C  çatlak blok (kırılır)   ^  kısa devre (diken)   b  simit
   M  yatay hareketli platform   N  dikey hareketli platform   o  döngü (dönen kıvılcım)
   e  bug   s  spam   v  virüs   m  martı   j  raylardan sıçrayan bug
+  a  yük bug'ı (sırtında rulman sandığı; kefede ve füniküler vagonunda 1,5 ağırlık; el yapımı bölümler)
   T  bonus binişinin aracı (metro, metrobüs, tramvay, minibüs, taksi, füniküler; tavanına binilir)
   Y  füniküler varış noktası (aracın eğik rayda vardığı sol üst köşe)
   P  başlangıç   G  DEPLOY noktası   A  arena girişi   B  patron   W  tepedeki bank (sessiz bölümün sonu)
@@ -34,7 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import maslak   # noqa: E402  Maslak'ın elle tasarlanmış üç bölümü
-import carsi    # noqa: E402  Kapalıçarşı
+import karakoy  # noqa: E402  Tünel (Karaköy, 1875)
 import sisli    # noqa: E402  Şişli
 import uskudar  # noqa: E402  Üsküdar
 import atasehir  # noqa: E402  Ataşehir
@@ -45,21 +46,21 @@ import sile  # noqa: E402  Şile
 import sanayi  # noqa: E402  Sanayi
 import camlica  # noqa: E402  Çamlıca
 import umraniye  # noqa: E402  Ümraniye
-HAND = {0: maslak, 1: carsi, 2: sisli, 3: uskudar, 4: atasehir, 5: yerebatan, 6: kopru, 7: eyup, 8: sile, 9: sanayi, 10: camlica,
+HAND = {0: maslak, 1: karakoy, 2: sisli, 3: uskudar, 4: atasehir, 5: yerebatan, 6: kopru, 7: eyup, 8: sile, 9: sanayi, 10: camlica,
         11: umraniye}   # elle tasarlanan dünyalar; öteki dünyalar üretilir
 
 H = 14
 # v2.0: iki katmanlı İstanbul. Yukarısı bugünün şehri (Maslak, Şişli, Ataşehir, Köprü, Çamlıca), aşağısı eski İstanbul
-# (Kapalıçarşı, Üsküdar, Yerebatan, Eyüp, Şile). Bütün oyun tek bir gün ve gecede geçer: saat her bölümün sahne saati.
+# (Karaköy ve Tünel, Üsküdar, Yerebatan, Eyüp, Şile). Bütün oyun tek bir gün ve gecede geçer: saat her bölümün sahne saati.
 # seed: bölüm üretiminin tohumu (eski dünyalardan gelenler eski tohumunu korur), dpos: zorluk sırası (Eyüp sakin).
 # yer: bölümün çizimi (scenes.js / places.js'teki DRAW anahtarı)
 WORLDS = [
     {'name': 'Maslak', 'sub': 'Plazalar', 'enemies': 'e', 'boss': 'kralbug', 'boss_name': 'Kral Bug', 'seed': 0, 'dpos': 0,
      'saat': ['sabah', 'sabah', 'sabah'], 'yer': ['maslak', 'toplanti', 'sunucu'],
      'sections': ['Büyükdere Caddesi', 'Toplantı Katı', 'Sunucu Katı']},
-    {'name': 'Kapalıçarşı', 'sub': 'Kubbeler', 'enemies': 'esv', 'boss': 'truva', 'boss_name': 'Truva Atı', 'seed': 3, 'dpos': 1,
-     'saat': ['ogle', 'ogle', 'ogle'], 'yer': ['carsi', 'han', 'bedesten'],
-     'sections': ['Kuyumcular', 'Han', 'Bedesten']},
+    {'name': 'Tünel', 'sub': 'Karaköy, 1875', 'enemies': 'esv', 'boss': 'kilit', 'boss_name': 'Kilitlenme', 'seed': 3, 'dpos': 1,
+     'saat': ['ogle', 'ogle', 'ogle'], 'yer': ['karakoy', 'tunel', 'istiklal'],
+     'sections': ['Tersane Caddesi', 'Tünel', 'İstiklal']},
     {'name': 'Şişli', 'sub': 'Mecidiyeköy', 'enemies': 'es', 'boss': 'spam', 'boss_name': 'Spam Kraliçesi', 'seed': 12, 'dpos': 2,
      'saat': ['ogledenSonra', 'ogledenSonra', 'aksamustu'], 'yer': ['mecidiyekoy', 'plazaLobi', 'mesaiSonu'],
      'sections': ['Mecidiyeköy Meydanı', 'Plaza Lobisi', 'Mesai Sonu']},
@@ -124,10 +125,10 @@ PLACES = [
         {'parts': ['flat', 'blocks', 'blocks', 'pillars', 'stairs', 'vertical', 'group', 'gap'], 'ceil': 2, 'vert': ['climb', 'climb']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'blocks', 'gap', 'tunnel', 'group'], 'ceil': 2},
     ],
-    [  # Kapalıçarşı: kuyumcular, eski bir han, bedesten
-        {'parts': ['flat', 'blocks', 'blocks', 'tunnel', 'stairs', 'pillars', 'gap', 'spikes', 'group', 'blockgap'], 'ride': ride('tram', 'T1', '#2a6fc4', 'BEYAZIT', 'ÇEMBERLİTAŞ', scene='divanyolu'), 'vert': ['climb', 'descent']},
+    [  # Tünel: Karaköy'de Tersane Caddesi, 1875'in füniküleri, Tünel Meydanı ve İstiklal
+        {'parts': ['flat', 'blocks', 'blocks', 'tunnel', 'stairs', 'pillars', 'gap', 'spikes', 'group', 'blockgap'], 'ride': ride('tram', 'T1', '#2a6fc4', 'TOPHANE', 'KARAKÖY', scene='karakoy'), 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'blocks', 'blocks', 'tunnel', 'pillars', 'group', 'stairs', 'blockgap'], 'ceil': 2, 'vert': ['descent', 'climb']},
-        {'parts': ['spikes', 'loop', 'pillars', 'gap', 'blocks', 'tunnel', 'group', 'flat'], 'ceil': 2},
+        {'parts': ['spikes', 'loop', 'pillars', 'gap', 'blocks', 'tunnel', 'group', 'flat']},
     ],
     [  # Şişli: Mecidiyeköy meydanı, plaza lobisi, mesai sonu
         {'parts': ['flat', 'blocks', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group', 'blockgap'], 'ride': ride('metro', 'M2', '#2fa84f', 'TAKSİM', 'ŞİŞLİ-MECİDİYEKÖY'), 'vert': ['climb', 'descent']},
@@ -164,7 +165,7 @@ PLACES = [
         {'parts': ['flat', 'blocks', 'blocks', 'pillars', 'gap', 'stairs', 'group', 'spikes'], 'vert': ['climb', 'descent']},
         {'parts': ['moving', 'moving', 'gap', 'blockgap', 'bridge', 'pillars', 'loop', 'flat']},
     ],
-    [  # Sanayi: İMES gece vardiyası, DES depoları, Kadosan dövme atölyeleri
+    [  # Sanayi: İMES gece vardiyası, DES depoları, Kadosan atölyeleri (tornacı, kalıpçı, motorcu)
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group'], 'ride': ride('minibus', '', '#1fb5ad', 'ŞİLE', 'DUDULLU', night=True), 'vert': ['climb', 'descent']},
         {'parts': ['pillars', 'pillars', 'vertical', 'blocks', 'gap', 'stairs', 'group', 'blockgap'], 'ceil': 2, 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group']},
@@ -780,7 +781,7 @@ class Lv:
 
 def make_quiet(lv, r):
     # Eyüp'ün tepesi: ~100 karo, düşman yok, patron ve kale yolu yok, süre işlemez, DEPLOY anteni yok.
-    # Yumuşak bir yokuş; birkaç simit; tepedeki iki kişilik banka varınca bölüm biter (W).
+    # Yumuşak bir yokuş; birkaç simit; tepedeki banka varınca bölüm biter (W).
     xs = lv.flat(8, enemies=False)
     lv.set(xs[2], lv.top() - 1, 'P')
     plan = ['flat', 'up', 'flat', 'up', 'flat', 'up', 'flat', 'down', 'flat', 'up', 'up', 'flat']
@@ -921,7 +922,7 @@ def main():
                 lv['vcam'] = vcam
             if hand:
                 lv['hand'] = True    # el yapımı: çok kayıt noktası, altın simitler, zemine oturan kamera
-                for k in ('links', 'dark', 'objs', 'blok', 'dim', 'tente'):
+                for k in ('links', 'dark', 'objs', 'blok', 'dim', 'tente', 'arenaMid'):
                     if hand.get(k):
                         lv[k] = hand[k]
             levels.append(lv)

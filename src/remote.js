@@ -176,7 +176,7 @@
       if (st.jump) s.jump = true;
       if (st.run) s.run = true;
     }
-    B.input(s);
+    B.input(s, 'telefon');
   }
   function drop(id, c) {
     if (conns.get(id) !== c) return;
@@ -248,11 +248,11 @@
   }
 
   // ---------- aç / kapat ----------
-  let pausedByOverlay = false;
   function open() {
     if (!overlay.hidden) return;
     const app = window.__ba.app;
-    if (app.screen === 'play') { B.button('pause'); pausedByOverlay = true; }
+    if (app.screen === 'play') B.button('pause');
+    app.freeze = true; // giriş kartı, hikâye sahnesi ve süre panelin arkasında ilerlemesin
     overlay.hidden = false;
     if (conns.size) setStatus(connectedText(), 'tamam');
     start();
@@ -260,16 +260,20 @@
   function close() {
     if (overlay.hidden) return false;
     overlay.hidden = true;
-    pausedByOverlay = false;
+    window.__ba.app.freeze = false;
     return true;
   }
   function toggle() { if (overlay.hidden) open(); else close(); }
   B.open = open;
+  B.isOpen = () => !overlay.hidden;
+  B.close = close;
 
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     if (!overlay.hidden) {
       if (k === 'escape' || k === 'k' || k === 'enter' || k === ' ') close();
+      // yalnız oyunun tuşlarını yut; F5, Tab (Kapat düğmesine geçmek için) ve Ctrl/Alt/Meta kısayolları çalışsın
+      if (e.ctrlKey || e.metaKey || e.altKey || k === 'tab' || /^f\d+$/.test(k)) return;
       e.preventDefault(); e.stopImmediatePropagation();
     } else if (k === 'k' && !e.repeat) { open(); e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);

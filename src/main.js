@@ -83,6 +83,7 @@
   const keys = new Set();
   const touch = { left: false, right: false, down: false, jump: false, run: false };
   const remote = { left: false, right: false, down: false, jump: false, run: false };
+  const remoteSrc = {};
   const KEYMAP = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down',
     KeyZ: 'jump', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyK_: null,
@@ -103,6 +104,7 @@
       n.start = n.start || b(9);
     }
     padPrev = pad; pad = n;
+    if (app.freeze) return; // telefon kumandası paneli açıkken kol menüleri arkada gezdirmesin
     // menü için kenar tetikleri
     if (n.up && !padPrev.up) menuKey('up');
     if (n.down && !padPrev.down) menuKey('down');
@@ -133,6 +135,7 @@
       if (c === 'Escape') menuKey('back');
       if (c === 'KeyP') menuKey('start');
       if (c === 'KeyM') toggleSound();
+      if (c === 'KeyN') toggleStyle();
       if (c === 'KeyK' && window.__ba.bridge && window.__ba.bridge.open) window.__ba.bridge.open();
       if (c === 'KeyF') fullscreen();
     }
@@ -183,6 +186,8 @@
   document.getElementById('duraklat').addEventListener('click', () => { if (app.screen === 'play') pauseGame(); else if (app.screen === 'pause') resume(); });
   document.getElementById('ses').addEventListener('click', toggleSound);
   document.getElementById('tamEkran').addEventListener('click', fullscreen);
+  // müzik biçemi: özgün çiptün ya da alternatif (hikâyede elektrik piyano, Eyüp'te ney, varsa OpenGameArt parçaları)
+  function toggleStyle() { AU.setStyle(AU.style === 'alternatif' ? 'ozgun' : 'alternatif'); }
   function toggleSound() { AU.setMuted(!AU.muted); document.getElementById('ses').textContent = AU.muted ? 'Ses: kapalı' : 'Ses: açık'; }
   document.getElementById('ses').textContent = AU.muted ? 'Ses: kapalı' : 'Ses: açık';
   function fullscreen() {
@@ -198,6 +203,18 @@
   // v2.0 (kayıt sürümü 4): dünya sırası ve hatıra parçaları değişti; ilerleme ve parçalar sıfırlanır, rekor kalır
   if (store.get('ba-kayit-surum', 1) < 4) {
     store.set('ba-ilerleme', 1); store.set('ba-parcalar', new Array(NW).fill(false)); store.set('ba-kayit-surum', 4);
+  }
+  // kayıt sürümü 5: 2. dünya Kapalıçarşı'dan Tünel'e (Karaköy, 1875) döndü; yalnız onun bölümlerinin (3, 4, 5)
+  // altın çarkları silinir. İlerleme, rekor ve hatıra parçaları kalır
+  if (store.get('ba-kayit-surum', 1) < 5) {
+    const g = store.get('ba-altin', {});
+    for (const k of [3, 4, 5]) delete g[k];
+    store.set('ba-altin', g); store.set('ba-kayit-surum', 5);
+  }
+  // kayıt sürümü 6 (v2.3): hatıra parçaları şehri çalışır tutanlarınkine döndü; yalnız parçalar sıfırlanır,
+  // ilerleme, rekor ve altın çarklar kalır
+  if (store.get('ba-kayit-surum', 1) < 6) {
+    store.set('ba-parcalar', new Array(NW).fill(false)); store.set('ba-kayit-surum', 6);
   }
   const app = {
     screen: 'title', menu: 0, menuItems: [], t: 0, S: null, G: null, introT: 0, overT: 0, endT: 0,
@@ -218,7 +235,8 @@
     app.screen = 'story'; app.story = { id, t: 0, then };
     const sc = ST.SCENES[id];
     AU.stopMusic();
-    if (sc.music) AU.playMusic(sc.music);
+    const mu = AU.storyMusic ? AU.storyMusic(id, sc.music) : sc.music;   // alternatif müzikte sahnelerin altında elektrik piyano
+    if (mu) AU.playMusic(mu);
     if (sc.amb) AU.ambient(sc.amb, 1);
   }
   function finishStory() {
@@ -259,7 +277,8 @@
     const items = [{ label: 'OYNA', act: () => startRun(0, true) }];
     if (app.progress > 1) items.push({ label: `DEVAM: DÜNYA ${app.progress}`, act: () => startRun((app.progress - 1) * 3) });
     items.push({ label: 'BÖLÜM SEÇ', act: () => { app.screen = 'select'; app.selW = Math.min(NW - 1, app.progress - 1); app.selS = 0; } });
-    items.push({ label: 'NASIL OYNANIR', act: () => { app.screen = 'help'; } });
+    items.push({ label: 'NASIL OYNANIR', act: () => { app.screen = 'help'; app.helpPage = 0; } });
+    items.push({ label: AU.style === 'alternatif' ? 'MÜZİK: ALTERNATİF' : 'MÜZİK: ÖZGÜN', act: toggleStyle });
     if (window.__ba.bridge && window.__ba.bridge.open) items.push({ label: 'TELEFONLA OYNA', act: () => window.__ba.bridge.open() });
     return items;
   }
@@ -271,7 +290,9 @@
       if (k === 'down') { app.menu = (app.menu + 1) % items.length; AU.sfx('move'); }
       if (k === 'ok' || k === 'start') { AU.unlock(); AU.sfx('select'); items[Math.min(app.menu, items.length - 1)].act(); }
     } else if (s === 'help') {
-      if (k === 'ok' || k === 'back' || k === 'start') { app.screen = 'title'; AU.sfx('select'); }
+      // iki sayfa: oyun bilgisi, sonra alternatif müziğin atıfları (CC-BY parçalar oyuncunun görebileceği yerde anılmalı)
+      if ((k === 'ok' || k === 'start') && !app.helpPage && helpCredits().length) { app.helpPage = 1; AU.sfx('move'); }
+      else if (k === 'ok' || k === 'back' || k === 'start') { app.screen = 'title'; app.helpPage = 0; AU.sfx('select'); }
     } else if (s === 'select') {
       if (k === 'up') { app.selW = (app.selW + NW - 1) % NW; AU.sfx('move'); }
       if (k === 'down') { app.selW = (app.selW + 1) % NW; AU.sfx('move'); }
@@ -296,6 +317,7 @@
       if (app.overT < 1.2) return;
       const items = ['DEVAM ET', 'ANA MENÜ'];
       if (k === 'up' || k === 'down') { app.menu = 1 - app.menu; AU.sfx('move'); }
+      if (k === 'back') { AU.sfx('select'); toTitle(); return; } // Android geri tuşu / Esc: ana menü
       if (k === 'ok' || k === 'start') {
         AU.sfx('select');
         if (app.menu === 0) { const st = Math.floor(app.S.stage / 3) * 3; saveScore(); startRun(st); }
@@ -324,6 +346,9 @@
         case 'train': case 'trainstop': AU.sfx(e.e, G.L.ride && G.L.ride.type); break;
         case 'piece': AU.sfx('piece'); app.pieces[e.world] = true; store.set('ba-parcalar', app.pieces); break;
         case 'gold': AU.sfx('gold'); app.golds[e.idx] = (app.golds[e.idx] || 0) | (1 << e.k); store.set('ba-altin', app.golds); break;
+        case 'kilitacik': case 'kilitkapan': AU.sfx('kilit'); break;   // Kilitlenme: asma kilit açılır/kapanır
+        case 'watchdog': AU.sfx('deadlock'); break;                     // bekçi zamanlayıcısı: iki motor birbirini bekler
+        case 'arenaopen': AU.sfx('shutterup'); AU.playMusic(AU.WORLD_SONG[G.world]); break;   // arena ortadaydı: bölüm sürer
         default: AU.sfx(e.e);
       }
     }
@@ -445,7 +470,7 @@
       spr(P.signB, hb + 50, 66, rc); spr(P.plaque, hb + 6, 68, rc);
     } else {
       if (rd.scene) {
-        // bölümün kendi arka planı sokağa uymuyorsa (çarşının içi gibi) binişin kendi sahnesi
+        // bölümün kendi arka planı sokağa uymuyorsa (tünelin içi gibi) binişin kendi sahnesi
         const Ls = RD.scene(rd.scene, VW, VH, rd.night, G.moon);
         full(Ls.sky); layerDraw(Ls.far, cam * 0.15); layerDraw(Ls.near, cam * 0.4);
       } else backdrop(G.place, cam, 0, 0, 99, 99);
@@ -696,7 +721,6 @@
       else if (pl.kind === 'pater') HD.drawPater(ctx, pl);                        // dolap asansör kabini
       else if (pl.kind === 'hook') HD.drawHook(ctx, pl.hk);                       // vincin taşıdığı kiriş
       else if (pl.kind === 'crate') ctx.drawImage(HD.crate(), pl.x * TS - 1, pl.y * TS - 1, 16, 16);   // bantta koli
-      else if (pl.kind === 'iron') HD.drawIron(ctx, pl, app.t);                   // kızgın demir
       else if (pl.kind === 'bubble') HD.drawBubble(ctx, pl, app.t);               // köpük baloncuğu
       else if (pl.kind === 'rope') HD.drawRope(ctx, pl.rope, app.t);              // çamaşır ipi
       else if (pl.kind === 'swing') HD.drawSwing(ctx, pl.sw);                    // sallanan bakım sepeti
@@ -711,7 +735,7 @@
       else if (pl.kind === 'lift') HD.drawCabin2(ctx, pl);                        // asansör kabini
       else if (pl.kind === 'boat') { if (!pl.upper) (pl.boat.kind === 'vapur' ? HD.drawFerry : HD.drawRowboat)(ctx, pl.boat, app.t); }
       else if (pl.kind === 'float') HD.drawRaft(ctx, pl);                         // dalgayla kalkan sal
-      else if (pl.kind === 'tray') HD.drawTray(ctx, pl, app.t);                   // çaycının tepsisi
+      else if (pl.kind === 'funi') drawFuniCar(ctx, pl, app.t);                    // Tünel'in vagonu
       else if (G.L.yer === 'teleferik') ART.drawTeleferik(ctx, pl.x * TS, pl.y * TS, pl.w * TS); // Eyüp: teleferik kabini
       else ART.drawLift(ctx, pl.x * TS, pl.y * TS, pl.w * TS);
     }
@@ -820,12 +844,13 @@
     for (const n of G.nests) if (onScreen(G, n.x)) HD.drawNest(ctx, n, app.t);
     for (const pm of G.pumps) if (onScreen(G, pm.x)) HD.drawPump(ctx, pm, G.t);
     for (const tr of G.trolleys) if (onScreen(G, Math.min(tr.x0, tr.x1) - 1, Math.abs(tr.x1 - tr.x0) + 3)) HD.drawCable(ctx, tr);
+    // Tünel: füniküler hattı ve halatı (vagonlar platformlarla çizilir)
+    for (const fn of G.funis) if (onScreen(G, Math.min(fn.x0, fn.x1) - fn.w, Math.abs(fn.x1 - fn.x0) + fn.w * 2)) drawFuniTrack(ctx, fn, app.t);
     for (const ln of G.lines) if (onScreen(G, Math.min(ln.x0, ln.x1) - 2, Math.abs(ln.x1 - ln.x0) + 4)) HD.drawLine(ctx, ln);
     for (const d of G.decor) {
       if (!onScreen(G, d.x - 1, d.x1 ? d.x1 - d.x + 3 : 3)) continue;
       if (d.k === 'bank') { ART.drawBench(ctx, (d.x + 0.5) * TS, (d.y + 1) * TS); if (d.cup) HD.drawCup(ctx, (d.x + 1.15) * TS, (d.y + 1) * TS - 10); }
       else if (d.k === 'masa') HD.drawTable(ctx, (d.x + 0.5) * TS, (d.y + 1) * TS);
-      else if (d.k === 'kiris') HD.drawBeam(ctx, d.x * TS, d.x1 * TS + TS, d.y * TS);
       else if (d.k === 'sutun') HD.drawColumn(ctx, d);
       else if (d.k === 'direk') HD.drawPylon(ctx, d);
     }
@@ -843,9 +868,8 @@
       }
     }
     for (const w of G.waves) if (onScreen(G, w.x - w.max, w.max * 2)) HD.drawEmitter(ctx, w, app.t);
-    // Sanayi: bantlar, ocaklar
+    // Sanayi: bantlar
     for (const bt of G.belts) if (onScreen(G, bt.x0, bt.x1 - bt.x0 + 1)) HD.drawBelt(ctx, bt, app.t);
-    for (const sp of G.ironSp) if (onScreen(G, sp.x0 - 2, sp.x1 - sp.x0 + 5)) HD.drawForge(ctx, sp, app.t);
     // Şile: fenerler (ışık basamaklarının arkasında), köpük topları
     for (const bm of G.beams) if (onScreen(G, bm.x - bm.range, bm.range * 2)) HD.drawBeacon(ctx, bm, app.t);
     for (const f of G.foams) if (onScreen(G, f.x - 1, 3)) HD.drawFoamGun(ctx, f);
@@ -871,7 +895,6 @@
     for (const st of G.stones) ctx.drawImage(HD.stoneBug(), st.x * TS - 1, st.y * TS - 2, 16, 16);
     const quiet = G.alarm > 0 || G.alarmCD > 0;
     for (const l of G.lasers) if (onScreen(G, l.x0 - 1, l.x1 - l.x0 + 3)) HD.drawLaser(ctx, l, app.t, quiet);
-    for (const n of G.npcs) if (onScreen(G, n.x - 1, 3)) HD.drawCayci(ctx, n, app.t, n.wait <= 0);
     for (const d of G.doors) if (onScreen(G, d.x)) HD.drawDoor(ctx, d, G.t, G.L.ic);
     for (const r of G.readers) if (onScreen(G, r.x)) HD.drawReader(ctx, r, app.t);
     const P = G.fanPulse ? BA.FAN.pPeriod : BA.FAN.period, ON = G.fanPulse ? BA.FAN.pOn : BA.FAN.on, ph = G.fanT % P;
@@ -950,6 +973,10 @@
         if (!e.dead && (e.state || e.slide)) { const p = app.G.player; HD.drawMoodBug(ctx, e, app.t, p.x + p.w / 2 < e.x + e.w / 2 ? -1 : 1); }
         else ART.drawBug(ctx, cx, by, e.t, e.vx > 0 ? 1 : -1, e.dead && !e.flip);
         break;
+      case 'yuk':   // yük bug'ı: sırtında rulman sandığı
+        if (ART.drawYuk) ART.drawYuk(ctx, cx, by, e.t, e.vx > 0 ? 1 : -1, e.dead && !e.flip);
+        else { ART.drawBug(ctx, cx, by, e.t, e.vx > 0 ? 1 : -1, e.dead && !e.flip); if (!e.dead) ART.box(ctx, cx - 5, by - 19, 10, 7, 1, '#7a7f88', ART.K, 0.8); }
+        break;
       case 'hirsiz': HD.drawThief(ctx, e, app.t); break;
       case 'karpuz': if (!e.dead) HD.drawKarpuz(ctx, e); break;
       case 'virus': ART.drawVirus(ctx, cx, by + 1, e.t); break;
@@ -966,6 +993,28 @@
     ctx.restore();
   }
 
+  // füniküler: motorun yolu vagon tavanının ORTASI, hand.js'in yolu tavanın SOL UCU (soldan sağa)
+  function drawFuniTrack(g, fn, t) {
+    if (HD.drawFuniTrack) {
+      const a = fn.x0 <= fn.x1, h = fn.w / 2;
+      HD.drawFuniTrack(g, a ? { x0: fn.x0 - h, y0: fn.y0, x1: fn.x1 - h, y1: fn.y1, w: fn.w } : { x0: fn.x1 - h, y0: fn.y1, x1: fn.x0 - h, y1: fn.y0, w: fn.w }, t);
+      return;
+    }
+    ART.lin(g, fn.x0 * TS, fn.y0 * TS + fn.ch * TS, fn.x1 * TS, fn.y1 * TS + fn.ch * TS, '#4a4e58', 1.6);
+    ART.lin(g, fn.x0 * TS, fn.y0 * TS - 2, fn.x1 * TS, fn.y1 * TS - 2, 'rgba(40,40,48,0.7)', 0.8);
+  }
+  function drawFuniCar(g, pl, t) {
+    const fn = pl.fn;
+    if (HD.drawFuni) {
+      const slope = (fn.y1 - fn.y0) / ((fn.x1 - fn.x0) || 1);
+      HD.drawFuni(g, { x: pl.x, y: pl.y, w: pl.w, slope, id: pl.car, lit: true, moving: fn.mode === 'tarife' ? (fn.s > 0 && fn.s < 1) : Math.abs(fn.v) > 0.05 }, t);
+      return;
+    }
+    const x = pl.x * TS, y = pl.y * TS, w = pl.w * TS, h = fn.ch * TS;
+    ART.box(g, x, y, w, h, 2, pl.car === 'A' ? '#b8402e' : '#2e5a8a', ART.K, 0.8);
+    g.fillStyle = 'rgba(255,240,200,0.55)';
+    for (let k = 0; k < 3; k++) g.fillRect(x + 3 + k * (w - 6) / 3, y + 4, (w - 6) / 3 - 2, h * 0.35);
+  }
   // yara alan patron: ayrı bir tuvalde çizilip beyaza boyanır
   let flashCv = null;
   function flashed(draw, cx, by) {
@@ -982,12 +1031,19 @@
   }
   function drawBoss(G) {
     const b = G.boss;
+    if (b.kind === 'kilit') {
+      // Kilitlenme iki gövdedir: çizim dünya pikselinde, durumdan (b.L, b.R, b.phase, b.wd, b.lockOpen; TS = 16)
+      const hurt = (b.flash > 0 && Math.floor(app.t * 24) % 2) || (b.hurtT > 0 && Math.floor(app.t * 12) % 2);
+      const body = (B) => ({ x: B.x, y: B.y, w: B.w, h: B.h, dead: !!b.dead, hurt: B.flash > 0 && Math.floor(app.t * 24) % 2 === 1 });
+      ART.drawBoss(ctx, 'kilit', 0, 0, b.t, { L: body(b.L), R: body(b.R), lockOpen: b.lockOpen || 0, open: b.open || null, phase: b.phase, hurt: !!hurt, b, TS, face: -1 });
+      return;
+    }
     if (b.kind === 'glitch' && (b.state === 'hide' || (b.state === 'appear' && Math.floor(app.t * 20) % 2) || (b.state === 'vanish' && Math.floor(app.t * 25) % 2))) return;
     const hurt = (b.flash > 0 && Math.floor(app.t * 24) % 2) || (b.hurtT > 0 && Math.floor(app.t * 12) % 2);
     const cx = (b.x + b.w / 2) * TS, by = (b.y + b.h) * TS + (b.kind === 'spam' ? 3 : 0);
     let shakeX = 0;
-    if ((b.kind === 'truva' && b.state === 'shake') || (b.kind === 'kralbug' && b.state === 'go' && b.st > 1.5)) shakeX = Math.floor(app.t * 30) % 2 ? 1 : -1;
-    const o = { face: b.face || -1, hurt: false, open: b.kind === 'truva' && b.state === 'open', tired: b.kind === 'ddos' && b.state === 'tired', dive: b.kind === 'marti' && b.state === 'dive' };
+    if (b.kind === 'kralbug' && b.state === 'go' && b.st > 1.5) shakeX = Math.floor(app.t * 30) % 2 ? 1 : -1;
+    const o = { face: b.face || -1, hurt: false, tired: b.kind === 'ddos' && b.state === 'tired', dive: b.kind === 'marti' && b.state === 'dive' };
     if (b.crownT !== undefined) { const k = (b.t - b.crownT) / 0.5; if (k >= 0 && k < 1) o.crownUp = Math.sin(k * Math.PI); }
     ctx.save();
     if (b.dead) { const my = by - b.h * TS / 2; ctx.translate(0, my); ctx.scale(1, -1); ctx.translate(0, -my); }
@@ -1314,7 +1370,33 @@
     backdrop(pl, 0, t || 0);
     ctx.fillStyle = dim; ctx.fillRect(0, 0, VW, VH);
   }
+  // alternatif müziğin parçaları (src/muzik/parcalar.js): aynı dosya iki adla kayıtlıysa bir kez
+  function helpCredits() {
+    const M = window.BA_MUZIK || {}, seen = new Set(), out = [];
+    for (const k of Object.keys(M)) {
+      const tr = M[k], id = [].concat(tr.dosya)[0];
+      if (!tr.ad || seen.has(id)) continue;
+      seen.add(id); out.push(tr);
+    }
+    return out;
+  }
+  function drawCredits() {
+    screenBg(7, 'rgba(14,12,34,0.86)', app.t * 6);
+    text('ALTERNATİF MÜZİK', VW / 2, 8, '#f4c531', 9, 'center');
+    text('OpenGameArt.org · CC0 ve CC-BY 3.0 / 4.0', VW / 2, 21, '#9af4e4', 5.6, 'center', null, 500);
+    const list = helpCredits(), row = Math.min(10.5, 186 / Math.max(1, list.length));
+    panel(6, 30, VW - 12, list.length * row + 6, 7);
+    list.forEach((tr, i) => {
+      const y = 33.5 + i * row;
+      text(tr.ad, 12, y, '#fff8ec', 5.4, 'left', null, 500);
+      text(tr.sanatci.replace(/ \(.*\)$/, ''), 128, y, '#9af4e4', 5.4, 'left', null, 500);
+      text(tr.lisans, VW - 12, y, '#c8ccdc', 5, 'right', null, 500);
+    });
+    text('Ayrıntılar ve bağlantılar: src/muzik/KAYNAKLAR.md', VW / 2, 222, '#c8ccdc', 5, 'center', null, 500);
+    if (Math.floor(app.t * 2) % 2) text('DEVAM İÇİN Z', VW / 2, 231, '#f4c531', 6.6, 'center');
+  }
   function drawHelp() {
+    if (app.helpPage) { drawCredits(); return; }
     screenBg(7, 'rgba(14,12,34,0.78)', app.t * 6);
     text('NASIL OYNANIR', VW / 2, 10, '#f4c531', 10, 'center');
     const story = ["Maslak'tan Ümraniye'ye, şehrin öbür ucuna git.", "Bug'ları temizle, her bölümü DEPLOY et,", `patronları yen, ${NW} hatıra parçasını topla.`];
@@ -1332,7 +1414,7 @@
       text(name, 40, y + 4, k === 'virus' ? '#ff9a80' : '#f4c531', 6.6, 'left', null);
       text(s, 92, y + 4, '#fff8ec', 6.4, 'left', null, 500);
     });
-    if (Math.floor(app.t * 2) % 2) text('DEVAM İÇİN Z', VW / 2, 228, '#f4c531', 6.6, 'center');
+    if (Math.floor(app.t * 2) % 2) text(helpCredits().length ? 'DEVAM İÇİN Z  (2. SAYFA: MÜZİK)' : 'DEVAM İÇİN Z', VW / 2, 228, '#f4c531', 6.6, 'center');
   }
   // Bölüm seç: 11 dünya × 3 bölüm
   const SEL = { y0: 27, row: 13.4, x0: 144, col: 36 };
@@ -1381,11 +1463,10 @@
     if (Math.floor(app.t * 2) % 2) text('BAŞLAMAK İÇİN Z', VW / 2, 223, '#f4c531', 6.6, 'center', null);
   }
   // ---------- İstanbul yol haritası: Maslak'tan Ümraniye'ye ----------
-  // Dünyaların harita üzerindeki yerleri (kutuya göre 0..1)
-  // Maslak, Kapalıçarşı, Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp, Şile, Sanayi, Çamlıca, Ümraniye
-  // dünyaların haritadaki yerleri (v2.0 sırası): Maslak, Kapalıçarşı, Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp,
-  // Şile, Sanayi (Dudullu), Çamlıca, Ümraniye. Şile haritanın çok doğusunda kalır: Karadeniz kıyısında kenarda, yön okuyla.
-  const ROUTE = [[0.46, 0.22], [0.44, 0.745], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.635, 0.46], [0.36, 0.58], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6]];
+  // dünyaların haritadaki yerleri (kutuya göre 0..1, v2.0 sırası): Maslak, Tünel (Karaköy, Haliç'in ağzında kuzey kıyı),
+  // Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp, Şile, Sanayi (Dudullu), Çamlıca, Ümraniye.
+  // Şile haritanın çok doğusunda kalır: Karadeniz kıyısında kenarda, yön okuyla.
+  const ROUTE = [[0.46, 0.22], [0.505, 0.64], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.635, 0.46], [0.36, 0.58], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6]];
   const W_SILE = 8, W_CAMLICA = 10, W_HOME = 11;
   const STRAIT = [[0.67, -0.02], [0.69, 0.12], [0.63, 0.28], [0.645, 0.4], [0.625, 0.5], [0.605, 0.62], [0.585, 0.72], [0.575, 0.84]];
   const mapCache = ART.cache();
@@ -1417,11 +1498,11 @@
       // mahalle dokusu
       const r = ART.rng(77);
       for (let i = 0; i < 140; i++) { const u = r(), v = 0.1 + r() * 0.75; g.fillStyle = 'rgba(160,130,100,0.18)'; g.fillRect(u * w, v * h, 2, 1.4); }
-      // küçük simgeler: Maslak plazaları, Galata Kulesi, tarihi yarımadanın kubbeleri, Kız Kulesi, Çamlıca çamları
+      // küçük simgeler: Maslak plazaları, Galata Kulesi, tarihi yarımadanın kubbesi, Kız Kulesi, Çamlıca çamları
       const K = '#5a4a3a';
       for (const [du, hh] of [[-0.06, 9], [-0.045, 13], [-0.03, 7]]) { const [px, py] = M(0.46 + du, 0.2); g.fillStyle = '#7ab0d8'; g.fillRect(px, py - hh, 3.4, hh); g.strokeStyle = K; g.lineWidth = 0.4; g.strokeRect(px, py - hh, 3.4, hh); }
       { const [px, py] = M(0.465, 0.6); g.fillStyle = '#d8c8a8'; g.fillRect(px - 1.6, py - 7, 3.2, 7); g.fillStyle = '#4e5a70'; g.beginPath(); g.moveTo(px - 2.2, py - 7); g.lineTo(px + 2.2, py - 7); g.lineTo(px, py - 11); g.closePath(); g.fill(); }
-      for (const [u, v] of [[0.43, 0.715], [0.53, 0.73]]) {
+      for (const [u, v] of [[0.53, 0.73]]) {
         const [px, py] = M(u, v); g.fillStyle = '#b8b0c8'; g.beginPath(); g.arc(px, py, 3, Math.PI, 0); g.fill(); g.fillRect(px - 3.4, py, 6.8, 1.6);
         g.fillRect(px - 5, py - 6, 0.9, 7.6); g.fillRect(px + 4.2, py - 6, 0.9, 7.6);
       }
@@ -1509,7 +1590,7 @@
     else app.menuItems = [];
   }
   function drawEnd() {
-    // hikâyenin son karesi (kapının önünde, iki taburenin arasında) sürer; üstte yalnız skor ve toplanan parçalar
+    // hikâyenin son karesi (sokakta, binanın basamağında) sürer; üstte yalnız skor ve toplanan parçalar
     const dur = ST.SCENES.son.dur;
     ST.draw(ctx, 'son', dur - 3 + (app.endT % 2), { pieces: app.pieces });
     panel(VW / 2 - 78, 6, 156, 34, 10, 'rgba(22,18,48,0.78)');
@@ -1544,12 +1625,21 @@
 
   // ---------- kumanda köprüsü (remote.js) ----------
   window.__ba.bridge = {
-    input(state) { for (const k of ['left', 'right', 'down', 'jump', 'run']) remote[k] = !!state[k]; },
+    // telefon ve Arduino aynı anda bağlı olabilir: her kaynağın durumu ayrı tutulur, birleşimi oyuna gider
+    // (eskiden biri gelince öbürünün basılı tuttuğu yön bırakılmış sayılırdı)
+    input(state, src) {
+      remoteSrc[src || 'telefon'] = state;
+      for (const k of ['left', 'right', 'down', 'jump', 'run']) remote[k] = Object.values(remoteSrc).some((s) => !!s[k]);
+    },
     button(b) { AU.unlock(); if (b === 'pause') menuKey('start'); else if (b === 'ok') menuKey('ok'); else if (b === 'up') menuKey('up'); else if (b === 'down') menuKey('down'); else if (b === 'left') menuKey('left'); else if (b === 'right') menuKey('right'); else if (b === 'back') menuKey('back'); },
-    release() { for (const k of Object.keys(remote)) remote[k] = false; },
+    release(src) {
+      if (src) delete remoteSrc[src]; else for (const s of Object.keys(remoteSrc)) delete remoteSrc[s];
+      for (const k of Object.keys(remote)) remote[k] = Object.values(remoteSrc).some((s) => !!s[k]);
+    },
     info() {
       const G = app.G;
-      return { screen: app.screen, paused: app.screen === 'pause', lives: app.S ? app.S.lives : 0, stage: app.S ? `${LEVELS[Math.min(26, app.S.stage)].world}-${LEVELS[Math.min(26, app.S.stage)].section}` : '', power: G ? G.S.power : 0 };
+      const L = app.S ? LEVELS[Math.min(NL - 1, app.S.stage)] : null; // 36 bölüm (eskiden 27'ye sabitti: 10-12. dünyalar "9-3" görünürdü)
+      return { screen: app.screen, paused: app.screen === 'pause', lives: app.S ? app.S.lives : 0, stage: L ? `${L.world}-${L.section}` : '', power: G ? G.S.power : 0 };
     },
     open: null,
   };

@@ -109,7 +109,8 @@
 
   // ---------- kod ----------
   const clean = (s) => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-  let code = clean(decodeURIComponent(location.hash.slice(1)));
+  let code = '';
+  try { code = clean(decodeURIComponent(location.hash.slice(1))); } catch (e) { /* bozuk adres: kod elle girilir */ }
   $('giris').addEventListener('submit', (e) => {
     e.preventDefault();
     const c = clean($('kod').value);
@@ -215,7 +216,7 @@
   }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') { releaseAll(); return; }
-    keepAwake(); if (code && !(conn && conn.open)) retry(200);
+    keepAwake(); if (code.length === 6 && !(conn && conn.open)) retry(200);
   });
 
   if (!window.Peer) { setStatus('Kumanda dosyası yüklenemedi. Sayfayı yenile.', 'hata'); return; }

@@ -1,12 +1,18 @@
 """Bug Avcısı: İstanbul — Şişli'nin elle tasarlanmış üç bölümü.
 
   3-1 Mecidiyeköy Meydanı: üst geçidin kopuk yerlerini trafikteki araçların tavanından geçmek
-                           (yaya ışığı yanınca araçlar durur, sıkışan trafik köprü olur; ışık dönünce akar)
-  3-2 Plaza Lobisi:        kabine binince sonraki kata giden asansörler, çağırma düğmeleri, döner kapı
-  3-3 Mesai Sonu:          yalnız yanına gelince yanan sensörlü lambalar, fotokopi makinesinin çakan ışığı;
-                           Spam Kraliçesi
+                           (yaya ışığı yanınca araçlar durur, sıkışan trafik köprü olur; ışık dönünce akar).
+                           Kırmızıda bekleyen kibar bug'lar; meydanda düşmansız bir ara, gizli yol otobüsün tavanından
+  3-2 Plaza Lobisi:        TEK UZUN FİKİR: plazanın içinde kat kat yukarı. Kabine binince sonraki kata giden
+                           asansörler, çağırma sensörleri, döner kapılar; ekspres asansör son katı geçip makine
+                           dairesine çıkar (hatıra: asansör muayene etiketi). Bölüm çatı katında biter
+  3-3 Mesai Sonu:          yalnız yanına gelince yanan sensörlü lambalar, fotokopi makinesinin çakan ışığı (çakınca
+                           görünen raflar gizli yoldur); Spam Kraliçesi bölümün ortasında, ardından ışıkları teker teker
+                           sönen boş katta sakin bir yürüyüş
+Şişli'nin imza düşmanı döngü (o): döner kapıların, kopuk kabloların dönen kıvılcımı.
+Çizim ajanı için küçük anların yerleri "# an:" yorumlarındadır.
 """
-from elle import Canvas
+from elle import Canvas, arena, opening
 
 
 def stairs(c, x, n, base, ch='='):
@@ -22,22 +28,25 @@ def stairs_down(c, x, n, top, base, ch='='):
 
 # ---------------------------------------------------------------- 3-1
 def bolum_3_1(room):
-    W, Hm, FL, DK = 212, 14, 12, 8      # DK: üst geçidin güvertesi
+    W, Hm, FL, DK = 208, 14, 12, 8      # DK: üst geçidin güvertesi
     c = Canvas(W, Hm)
     c.rect(0, FL, W - 1, Hm - 1, '#')
 
-    c.put(2, FL - 1, 'P')
-    c.put(7, 8, 'K')
-    c.put(12, FL - 1, 'e')
+    # ---- açılış: metro çıkışının sundurmasının üstünde başlanır; düşman yok, çarklar üst geçidin merdivenine götürür
+    opening(c, 'sekiden')
+    c.row(9, range(8, 12), 'b')
     stairs(c, 15, 4, FL)
 
-    # ---- TANIT: üst geçidin kopuk yeri; yaya ışığı yanınca araçlar durur, sıkışan otobüsün tavanından geç
+    # ---- TANIT: üst geçidin kopuk yeri; yaya ışığı yanınca araçlar durur, sıkışan otobüsün tavanından geç.
+    # aşağıda kibar bug kırmızıda bekler, yeşilde karşıya geçer
     c.row(DK, range(19, 31), '-')
     c.row(DK, range(38, 50), '-')
     c.obj('yol', x0=21, x1=50, y=FL, dir=-1, every=2.0, v=5, kinds=['otobus', 'taksi', 'dolmus'],
           light={'x': 28, 'w': 2, 'per': 8, 'green': 4.5})
+    c.obj('kibar', x=34, y=FL - 1)
     c.row(6, range(32, 37), 'b')
     c.rect(50, DK + 1, 51, FL - 1, '=')
+    c.put(50, DK - 1, 'Q')                       # kayıt: üst geçidin ayağında
 
     # ---- GELİŞTİR: araçlar ileri akıyor; geçen aracın tavanına atla, karşıya taşın
     c.row(DK, range(52, 59), '-')
@@ -45,7 +54,7 @@ def bolum_3_1(room):
     c.row(DK, range(79, 96), '-')
     c.obj('yol', x0=52, x1=96, y=FL, dir=1, every=2.6, v=4, kinds=['taksi', 'dolmus', 'otobus'])
     c.row(5, range(60, 64), 'b'); c.row(5, range(72, 78), 'b')
-    c.put(86, 4, 'K')
+    c.put(86, 4, 'U')
     c.put(90, DK - 1, 'e')
     c.rect(96, DK + 1, 97, FL - 1, '=')
 
@@ -57,31 +66,33 @@ def bolum_3_1(room):
     c.row(DK, range(123, 131), '-')
     stairs_down(c, 131, 4, DK, FL)
 
-    # ---- meydan: kayıt noktası, M2 girişi, saat ekranının üstüne gizli basamaklar
+    # ---- meydan: düşmansız sakin ara. kayıt noktası, M2 girişi, kahve bloğu; saat ekranının üstüne
+    # yalnız meydandan geçen otobüsün tavanından çıkılır (altın 2)
+    # an: merdivenli araçta bir ekip trafik lambasını değiştirir; bölümün ortasında lamba yanar @ 146,7
     c.put(137, FL - 1, 'Q')
     c.put(142, FL - 1, 'E')
-    c.text(146, 8, 'CKC')
-    c.put(148, FL - 1, 'e')
-    c.put(152, 6, 'b')
-    c.put(152, 8, 'x'); c.put(153, 5, 'x')
-    c.row(3, range(154, 159), '-')
-    c.put(157, 2, 'g')                           # altın 2: saat ekranının üstünde
-    c.row(2, (154, 155), 'b')
-    c.put(160, FL - 1, 'Q')
+    c.text(138, 8, 'CSC')
+    c.obj('yol', x0=147, x1=163, y=FL, dir=1, every=4.5, v=3.5, kinds=['otobus'])
+    c.row(6, range(151, 155), '-')
+    c.put(153, 5, 'g')                           # altın 2: saat ekranının üstünde
+    c.row(4, (151, 152), 'b')
 
-    # ---- SINA: yine üst geçit; ışıkta biriken araçlar köprü, sonra akan araçlarla devam
+    # ---- SINA: yine üst geçit; ışıkta biriken araçlar köprü, sonra akan araçlarla devam. kopuk sinyal
+    # kablosunun kıvılcımı altın 3'ün çevresinde döner
     stairs(c, 162, 4, FL)
     c.row(DK, range(166, 170), '-')
     c.row(DK, range(180, 185), '-')
     c.row(DK, range(193, 197), '-')
     c.obj('yol', x0=167, x1=198, y=FL, dir=1, every=2.2, v=5, kinds=['dolmus', 'taksi', 'otobus'],
           light={'x': 180, 'w': 2, 'per': 7, 'green': 3})
+    c.obj('kibar', x=184, y=FL - 1)
     c.put(189, 4, 'g')                           # altın 3: ışıktan sonraki boşluğun üstünde
+    c.put(187, 5, 'o')
     c.rect(165, DK + 1, 166, FL - 1, '=')
     c.rect(198, DK + 1, 199, FL - 1, '=')
     stairs_down(c, 197, 3, DK, FL)
     c.put(203, FL - 1, 'R')
-    c.put(207, FL - 1, 'G')
+    c.put(206, FL - 1, 'G')
     c.rect(W - 1, 0, W - 1, Hm - 1, '=')
 
     rows = [r + room[y] for y, r in enumerate(c.rows())]
@@ -97,149 +108,170 @@ def lift(c, x, floors, start=None):
 
 
 def bolum_3_2():
-    """Plaza lobisi. 18 satır: 0-3 çatı katı (gizli asansör), 4-5 tavan, 6-15 lobi ve asma katlar, 16-17 zemin."""
-    W, Hm, FL = 206, 18, 16
+    """Plaza Lobisi: tek uzun fikir, plazanın kesiti. 34 satır, bina dolu (=), katlar oyulur.
+    Kat zeminleri: lobi 32, 1. kat 27, 2. kat 22, 3. kat 17, 4. kat 12, çatı katı 7; 0-1 çatı.
+    Asansörlerle kat kat yukarı, sağa doğru: lobi (tanıt) → ekspres asansör ve cam bölmeler (geliştir) →
+    asansörü kapan bug (ters köşe) → kıvılcımlı atriyum ve iki asansör (sına) → çatı katında DEPLOY."""
+    W, Hm = 124, 34
     c = Canvas(W, Hm)
-    c.rect(0, 0, W - 1, 5, '=')
-    c.rect(0, FL, W - 1, Hm - 1, '#')
+    c.rect(0, 0, W - 1, Hm - 1, '=')
+    c.rect(0, 32, W - 1, Hm - 1, '#')
+    room = lambda x0, y0, x1, y1: c.rect(x0, y0, x1, y1, '.')
 
-    # ---- giriş: döner kapı (girenin başı döner, öbür yandan çıkar)
-    c.put(2, FL - 1, 'P')
-    c.put(6, FL - 1, 'y')
-    c.rect(10, 6, 11, 12, 'I')
-    c.obj('doner', x=10, y=FL, w=2)
-    c.row(13, range(14, 18), 'b')
+    # ---- lobi (sakin, düşmansız): döner kapıdan girilir, güvenlik bölmesinin önünde tek asansör
+    room(0, 28, 21, 31)
+    c.put(2, 31, 'P')
+    c.put(5, 31, 'y')
+    c.row(28, (9, 10), 'I')
+    c.obj('doner', x=9, y=32, w=2)
+    c.row(29, range(13, 17), 'b')
+    # TANIT: bir kat yukarı
+    room(22, 23, 44, 26); room(22, 27, 24, 31)
+    lift(c, 22, [27, 32])
+    c.put(30, 26, 'Q')
+    c.put(37, 26, 'e')
+    c.row(24, range(33, 37), 'b')
 
-    # ---- TANIT: güvenlik camı lobiyi keser; asansörle asma kata, oradan camın üstünden
-    lift(c, 24, [12, 16])
-    c.row(12, range(27, 45), '=')
-    c.rect(34, 13, 34, 15, 'I')
-    c.row(10, range(29, 33), 'b')
-    c.put(40, 11, 'e')
+    # ---- GELİŞTİR: ekspres asansör (beş durak). 2. katı cam bölme keser: 3. kattan dolaşılır, 2. katın öbür
+    # yarısına inilir. 4. katın ucunda altın 1. ekspres son kata da durmaz: makine dairesine çıkar
+    # an: asansör boşluğunda kabinin üstünde çalışan bir teknisyen @ 46,15
+    room(45, 2, 47, 27)
+    lift(c, 45, [7, 12, 17, 22, 27])
+    room(48, 18, 57, 21)
+    c.rect(58, 18, 58, 21, 'I')
+    c.put(52, 21, 'e')
+    room(48, 13, 60, 16)
+    c.row(14, range(51, 56), 'b')
+    room(59, 18, 60, 21); room(61, 13, 72, 21)
+    c.put(66, 15, 'o')                           # kopuk kablonun kıvılcımı, inişin üstünde
+    room(48, 8, 58, 11)
+    c.put(57, 11, 'g')                           # altın 1: 4. katın ucunda
+    c.row(10, range(50, 55, 2), 'b')
+    # makine dairesi: ekspres asansörün makinesi; üstünde muayene etiketi (hatıra)
+    room(48, 2, 62, 6)
+    c.rect(48, 5, 51, 6, '=')
+    c.put(49, 4, 'h')
+    c.row(5, range(54, 61, 2), 'b')
 
-    # ---- GELİŞTİR: üç kat, iki asansör: birinciyle yukarı, ikinciyle aşağı
-    lift(c, 52, [8, 12, 16])
-    lift(c, 74, [8, 12, 16])
-    c.row(12, range(55, 72), '=')
-    c.row(8, range(55, 74), '=')
-    c.row(8, range(77, 91), '=')
-    c.rect(62, 13, 62, 15, 'I')
-    c.rect(66, 9, 66, 11, 'I')
-    c.put(58, 11, 'e'); c.put(69, 7, 'e')
-    c.put(90, 7, 'g')                            # altın 1: üst katın ucunda
-    c.row(6, range(80, 88, 2), 'b')
+    # ---- TERS KÖŞE: kabine binen bug asansörü alıp gider; kata gelince sensör kabini çağırır, bug'ı ez, bin
+    room(73, 13, 75, 21)
+    lift(c, 73, [17, 22])
+    c.put(74, 21, 'e')
+    room(76, 13, 89, 16)
+    c.put(78, 16, 'Q')
+    c.put(84, 16, 'e')
+    c.row(14, range(80, 84), 'b')
 
-    # ---- TERS KÖŞE: kabine binen bug asansörü alıp gider; düğmeyle çağır, bug'ı ez, bin
-    lift(c, 104, [8, 16])
-    c.put(105, FL - 1, 'e')
-    c.row(8, range(107, 123), '=')
-    c.rect(112, 9, 112, 15, 'I')
-    c.row(6, range(114, 122, 2), 'b')
+    # ---- gizli: asansörün öbür yanında döner kapı; cam bölmenin ardındaki dolapta altın 2 ve kahve
+    room(90, 3, 92, 16)
+    lift(c, 90, [7, 12, 17])
+    room(93, 13, 99, 16)
+    c.row(13, (93, 94), 'I')
+    c.obj('doner', x=93, y=17, w=2)
+    c.put(98, 16, 'g')                           # altın 2: dolapta
+    c.put(96, 13, 'S')
 
-    # ---- hatıra parçası; gizli: çatıya çıkan asansör (tavandaki boşluktan çatı katına)
-    c.put(127, FL - 1, 'Q')
-    c.row(13, (131, 132), '-')
-    c.row(10, range(134, 138), '-')
-    c.put(136, 9, 'h')
-    lift(c, 142, [4, 8, 16])
-    c.row(8, range(145, 150), '=')
-    c.rect(142, 4, 144, 5, '.')
-    c.rect(139, 1, 160, 3, '.')
-    c.row(3, range(146, 158, 2), 'b')
-    c.put(152, 3, 'g')                           # altın 2: çatı katında
-    c.rect(158, 4, 159, 5, '.')                  # çatıdan aşağı inen boşluk
+    # ---- SINA: atriyum. alttan yürü (kıvılcımın altından), ya da asansörle çatı katı hizasından atla;
+    # altın 3 kıvılcımın hemen yanında. son asansör çatı katına çıkar
+    room(93, 2, 99, 6); room(93, 8, 112, 11); room(100, 2, 112, 7)
+    c.row(9, range(103, 108), '-')
+    c.put(105, 6, 'o')
+    c.put(108, 5, 'g')                           # altın 3
+    c.put(102, 11, 'e'); c.put(110, 11, 'e')
+    room(113, 3, 115, 11)
+    lift(c, 113, [7, 12])
+    room(116, 2, 122, 6)
+    c.row(4, (117, 118), 'b')
+    c.put(120, 6, 'G')
 
-    # ---- SINA: iki asansör, aradaki katta bug'lar; altın 3 alttaki asansörün ara katında, camla kapalı cepte
-    c.put(152, FL - 1, 'Q')
-    lift(c, 160, [8, 16])
-    c.row(8, range(163, 172), '=')
-    c.rect(166, 9, 166, 15, 'I')
-    c.put(168, 7, 'e')
-    lift(c, 172, [8, 12, 16])
-    c.row(12, range(175, 181), '=')
-    c.rect(180, 9, 180, 11, 'I')
-    c.put(178, 11, 'g')
-    c.put(184, FL - 1, 'e')
+    # binanın dolu kısmı içi boş bir kabuk olur (bir karo kalın duvar ve döşeme): ardında plazanın öbür katları görünür
+    g = c.g
+    hollow = [(x, y) for y in range(2, 32) for x in range(1, W - 1)
+              if all(g[y + dy][x + dx] == '=' for dy in (-1, 0, 1) for dx in (-1, 0, 1))]
+    for x, y in hollow:
+        g[y][x] = '.'
 
-    c.put(196, FL - 1, 'G')
-    c.rect(W - 1, 0, W - 1, Hm - 1, '=')
-    vcam = [[0, 4, 4], [138, 0, 4], [161, 4, 4]]
+    vcam = [[0, 0, Hm - 14, 9]]
     return {'map': c.rows(), 'vcam': vcam, 'objs': c.objs}
 
 
 # ---------------------------------------------------------------- 3-3
 def bolum_3_3():
-    W, Hm, FL = 190, 14, 12
+    W, Hm, FL = 194, 14, 12
     c = Canvas(W, Hm)
     c.rect(0, 0, W - 1, 1, '=')
     c.rect(0, FL, W - 1, Hm - 1, '#')
     lamp = lambda x, **kw: c.obj('lamba', x=x, y=2, **kw)
 
+    # ---- açılış: asansör holünün yanık lambası; ilk masada mesaiye kalmış bir bug
     c.put(2, FL - 1, 'P')
-    for x in (4, 12, 19):
+    lamp(3, always=True)
+    for x in (9, 17):
         lamp(x)
-    c.row(9, range(9, 12), '-')
-    c.put(10, 5, 'K')
-    c.put(16, FL - 1, 'e')
+    c.put(13, FL - 1, 'u')
+    c.put(14, FL - 1, 'w')
 
     # ---- TANIT: her lamba yanına gelince yanar; karanlıkta kısa devre bekliyor
-    for x in (26, 33, 40, 47):
+    for x in (24, 31, 38, 45):
         lamp(x)
-    c.row(FL - 1, (31, 32), '^')
-    c.row(9, range(36, 39), '-')
-    c.put(44, FL - 1, 'e')
-    c.row(7, range(36, 39), 'b')
+    c.row(FL - 1, (29, 30), '^')
+    c.row(9, range(34, 37), '-')
+    c.row(7, range(34, 37), 'b')
+    c.put(42, FL - 1, 'e')
+    c.put(50, FL - 1, 'Q')
 
-    # ---- GELİŞTİR: lambalar seyrek; karanlık aralarda kablo çukurları ve masalar
+    # ---- GELİŞTİR: lambalar seyrek; karanlık aralarda kablo çukurları, kopuk kablonun kıvılcımı
     for x in (55, 64, 73, 82):
         lamp(x)
     c.rect(59, FL, 61, Hm - 1, '.')
     c.rect(69, FL, 71, Hm - 1, '.')
+    c.put(65, 6, 'o')
     c.row(9, range(76, 79), '-')
     c.put(77, 4, 'g')                            # altın 1: karanlıkta, masanın yukarısında
-    c.put(66, FL - 1, 'e'); c.put(80, FL - 1, 'e')
+    c.put(80, FL - 1, 'e')
     c.row(FL - 1, (85, 86), '^')
 
-    # ---- TERS KÖŞE: fotokopi odası; lamba yok, makine çaktıkça her yer bir an aydınlanır
+    # ---- TERS KÖŞE: fotokopi odası; lamba yok, makine çaktıkça her yer bir an aydınlanır.
+    # gizli: yalnız çakışlarda görünen raflar tavana çıkar (altın 2)
     c.obj('fotokopi', x=100, y=FL, per=2.4)
     c.rect(93, FL, 95, Hm - 1, '.')
     c.row(FL - 1, (99, 103), '^')
     c.rect(106, FL, 108, Hm - 1, '.')
     c.row(9, range(110, 113), '-')
     c.put(104, FL - 1, 'e'); c.put(111, 8, 'e')
+    c.row(8, (97, 98), '-')
+    c.row(5, (100, 101), '-')
+    c.row(4, range(102, 105), '-')
+    c.put(104, 3, 'g')                           # altın 2: rafların ucunda, tavanın dibinde
+    c.row(3, (102, 103), 'b')
 
-    # ---- gizli: karanlık köşede gizli basamaklar, en üst rafta altın 2
-    lamp(118)
-    c.put(118, FL - 1, 'Q')
-    c.put(124, 6, 'b')
-    c.put(124, 8, 'x'); c.put(125, 5, 'x')
-    c.row(3, range(126, 131), '-')
-    c.put(129, 2, 'g')                           # altın 2
-    for x in (123, 131):
+    # ---- SINA: seyrek lambalar, çukurun üstünde gidip gelen platform, kıvılcım, kısa devreler
+    for x in (118, 127, 136):
         lamp(x)
+    c.rect(120, FL, 130, Hm - 1, '.')
+    c.put(120, FL - 1, 'M')
+    c.put(125, 4, 'g')                           # altın 3: karanlık çukurun üstünde
+    c.put(133, 7, 'o')
+    c.row(FL - 1, (135, 136), '^')
+    c.put(139, FL - 1, 'e')
+    c.put(141, FL - 1, 'Q')
 
-    # ---- SINA: seyrek lambalar, hareketli platform, kısa devreler; altın 3 karanlık çukurun üstünde
-    for x in (138, 147, 156, 165):
-        lamp(x)
-    c.rect(142, FL, 152, Hm - 1, '.')
-    c.put(142, FL - 1, 'M')                    # çukurun üstünde gidip gelen platform
-    c.put(148, 4, 'g')
-    c.row(FL - 1, (158, 159), '^')
-    c.put(161, FL - 1, 'e')
-    c.put(168, FL - 1, 'Q')
-
-    # ---- Spam Kraliçesi arenası: lambalar sürekli yanık
-    a = 171
-    c.put(a, FL - 1, 'A')
-    for x in (a + 5, a + 11, a + 17):
+    # ---- Spam Kraliçesi: bölümün ortasında, iki katlı toplantı salonu (uçan kraliçeye karşı uzun raf);
+    # lambalar sürekli yanık. yenilince sağ duvar açılır
+    a = 144
+    ar = arena(c, a, 'two-tier', 24, top=2, goal=False)
+    for x in (a + 5, a + 11, a + 17, a + 22):
         lamp(x, always=True)
-    c.row(8, range(a + 6, a + 9), '-')
-    c.row(8, range(a + 13, a + 16), '-')
-    c.put(a + 11, FL - 2, 'B')
-    c.put(a + 15, FL - 1, 'G')
-    c.rect(a + 18, 0, a + 18, Hm - 1, '=')
-    assert a + 18 == W - 1
-    return {'map': c.rows(), 'objs': c.objs, 'dim': True}
+
+    # ---- sakin dönüş: boş kat, ışıklar arkanda teker teker söner; DEPLOY asansörün önünde
+    # an: temizlik görevlisi arabasını iter; geçtiği yerde ışıklar söner @ 180,10
+    c.put(ar['R'] + 3, FL - 1, 'Q')
+    for x in (174, 181, 188):
+        lamp(x)
+    c.row(10, range(177, 180), 'b')
+    c.put(187, FL - 1, 'G')
+    c.rect(W - 1, 0, W - 1, Hm - 1, '=')
+    return {'map': c.rows(), 'objs': c.objs, 'dim': True, 'arenaMid': True}
 
 
 def build(sec, room=None):

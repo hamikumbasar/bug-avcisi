@@ -53,7 +53,9 @@ function analyse(idx, revealHidden) {
     for (let y = g.y0; y <= g.y1; y++) for (let x = g.x0; x <= g.x1; x++) G.grid[y * W + x] = bridge ? T.GATE : T.EMPTY;
   }
   const isHot = (x, y) => BA.tile(G, x, y) === T.HOT;
-  // patron arenası için duvarı da ekle (gerçekte kilitlendiğinde gelir; geçiş denetimi için önemsiz)
+  // patron arenası için duvarı da ekle (gerçekte kilitlendiğinde gelir; geçiş denetimi için önemsiz).
+  // arenaMid: patron yenilince sağ duvar açılır, bölüm ilerideki DEPLOY'da biter
+  if (L.arenaMid && G.arena) BA.openArena(G);
   // hareketli platformları menzilleri boyunca sabit say
   const statics = [], rides = [], launches = [];
   for (const p of G.plats) {
@@ -122,9 +124,14 @@ function analyse(idx, revealHidden) {
       // sal: suyla alçalıp yükselir (dalga ya da taşkın)
       const td = [...G.tides, ...G.floods].reduce((m, d) => (!m || Math.abs((d.x0 + d.x1) / 2 - p.x) < Math.abs((m.x0 + m.x1) / 2 - p.x) ? d : m), null);
       if (td) { const a = { x: p.x, y: td.lo - p.off, w: p.w, h: 0.5, dy: 0 }, z = { x: p.x, y: td.hi - p.off, w: p.w, h: 0.5, dy: 0 }; statics.push(a, z); rides.push([a, z]); }
-    } else if (p.kind === 'tray') {
-      // çaycının tepsisi: yürüdüğü yol boyunca
-      statics.push({ x: p.npc.x0 - 0.6, y: p.y, w: p.npc.x1 - p.npc.x0 + p.w, h: 0.5, dy: 0 });
+    } else if (p.kind === 'funi') {
+      // füniküler: iki vagon aynı hatta; tarifede de ağırlıkla da (yük bug'ı, oyuncu) iki yöne taşır
+      const fn = p.fn;
+      if (fn.A === p) {
+        const pts = [0, 0.25, 0.5, 0.75, 1].map((u) => ({ x: fn.x0 + (fn.x1 - fn.x0) * u - fn.w / 2, y: fn.y0 + (fn.y1 - fn.y0) * u, w: fn.w, h: 0.5, dy: 0 }));
+        statics.push(...pts);
+        for (let k = 0; k + 1 < pts.length; k++) rides.push([pts[k], pts[k + 1]]);
+      }
     }
     else {
       // dikey platform (cam silme sepeti dahil): iki ucunda durur; bir ucundan binilen öbür uca taşır
@@ -132,8 +139,6 @@ function analyse(idx, revealHidden) {
       statics.push(a, z); rides.push([a, z]);
     }
   }
-  // ocak: soğuyan demir çubuklar makaralar boyunca köprü
-  for (const sp of G.ironSp) statics.push({ x: sp.x0 + 2, y: sp.y, w: sp.x1 - sp.x0 - 2 + sp.w, h: 0.5, dy: 0 });
   // köpük baloncukları: çıktıkları yerden tepeye kadar asansör gibi
   for (const f of G.foams) {
     const ys = []; for (let y = f.y; y >= f.top; y -= 2) ys.push({ x: f.x - 0.5, y, w: 2, h: 0.5, dy: 0 });
@@ -345,7 +350,8 @@ function analyse(idx, revealHidden) {
   // hedef: DEPLOY'un zemini; sessiz bölümde bankın zemini
   const end = G.goal || G.bench, gx = Math.floor(end.x), fy = G.goal ? G.goal.y + 1 : Math.floor(G.bench.y);
   const goalSegs = segs.filter((s) => s.y === fy && s.x0 <= gx && s.x1 >= gx);
-  const target = L.boss ? segs.filter((s) => s.x0 <= G.arena.ax + 4 && s.x1 >= G.arena.ax + 4 && s.y === 11) : goalSegs;
+  const arenaSegs = L.boss ? segs.filter((s) => s.x0 <= G.arena.ax + 4 && s.x1 >= G.arena.ax + 4 && s.y === 11) : [];
+  const target = L.boss && !L.arenaMid ? arenaSegs : goalSegs;
   const seen = new Set();
   const q = start ? [start.id] : [];
   if (start) seen.add(start.id);
@@ -353,7 +359,7 @@ function analyse(idx, revealHidden) {
     const i = q.shift();
     for (const j of edges[i]) if (!seen.has(j)) { seen.add(j); q.push(j); }
   }
-  const reached = target.some((s) => seen.has(s.id));
+  const reached = target.some((s) => seen.has(s.id)) && (!L.arenaMid || arenaSegs.some((s) => seen.has(s.id)));
   // sıkışma: ulaşılan her parçadan hedefe dönülebiliyor mu
   const rev = segs.map(() => []);
   segs.forEach((s, i) => edges[i].forEach((j) => rev[j].push(i)));
@@ -381,7 +387,13 @@ for (let i = 0; i < LEVELS.length; i++) {
   ok(count('P') === 1, `${L.world}-${L.section}: tek başlangıç`);
   if (L.quiet) ok(count('W') === 1 && count('G') === 0 && count('Q') === 0 && !L.boss, `${L.world}-${L.section}: sessiz bölüm: bank var, DEPLOY ve kayıt noktası yok`);
   else ok(count('G') === 1 && count('W') === 0, `${L.world}-${L.section}: tek DEPLOY`);
-  if (L.boss) { ok(count('A') === 1 && count('B') === 1, `${L.world}-${L.section}: patron arenası`); }
+  if (L.boss) {
+    ok(count('A') === 1 && count('B') === 1, `${L.world}-${L.section}: patron arenası`);
+    // arena üst 14 satırda (patron 12. satıra doğar); sağ duvarı var, genişliği 15..26
+    const G0 = BA.loadStage(BA.newRun(), i), a = G0.arena;
+    ok(rows.findIndex((row) => row.includes('A')) === 11 && rows.findIndex((row) => row.includes('B')) < 12 && a.R < G0.W && a.R - a.ax >= 15 && a.R - a.ax <= 26,
+      `${L.world}-${L.section}: arena 12. satırda, sağ duvar ${a.R} (genişlik ${a.R - a.ax})`);
+  }
   else if (!L.quiet) ok(L.hand ? count('Q') >= 1 : count('Q') === 1, `${L.world}-${L.section}: kayıt noktası`);
   ok(count('h') === (L.section === 2 ? 1 : 0), `${L.world}-${L.section}: hatıra parçası yalnız 2. bölümde, bir tane`);
   const r = analyse(i);
