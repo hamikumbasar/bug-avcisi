@@ -105,6 +105,26 @@ Ana menüdeki **Bölüm seç** ile 36 bölümden istediğine doğrudan başlayab
 Her bölümde birkaç **commit noktası** var: ölürsen en son geçtiğinden devam edersin. Oyun bitince
 "Devam et" ile o dünyanın başından yeniden başlarsın; ulaştığın en ileri dünya menüde kayıtlı kalır.
 
+## Alternatif müzik
+
+Ana menüdeki **MÜZİK** satırı (ya da **N**) iki müzik arasında geçiş yapar; seçim kaydedilir.
+
+- **Özgün:** her dünyanın çiptün müziği; hikâye sahneleri yalnız şehir sesleriyle.
+- **Alternatif, koddan (dosyalar yüklenemezse):** bölümlerde çiptün kalır, ama hikâye sahnelerinin altında seyrek, minör bir **elektrik piyano**
+  (FM sentezi) çalar: Hopper'ın sessizliğine kare dalgadan daha yakın. Giriş ve son sahnelerin ezgileri aynı, 7'li akorlarla ve
+  yavaş. **Eyüp** dünyasının ezgisini **ney** çalar (alttan kayarak çıkan, titreşimli, nefesli bir ses), bas yerine uzun bir dem.
+  Bütün bunlar koddan üretilir (`src/audio.js`): dosya yok, lisans derdi yok.
+- **Dosyadan parçalar:** alternatif müzikte her dünyanın, patron dövüşlerinin, ana menünün, giriş ve son sahnelerinin
+  müziği [OpenGameArt.org](https://opengameart.org/)'dan seçilmiş bir parçayla çalar (17 parça; CC0 ya da CC-BY 3.0 / 4.0):
+  Maslak'ta parlak bir synth-pop, Tünel'de saat
+  mekanizmalı bir çiptün, Şişli'de caz-funk, Üsküdar'da gitar, Ataşehir ve
+  köprüde synthwave, Sarnıç'ta nabız gibi atan karanlık bir ambiyans, Eyüp'te seyrek bir ambiyans, Şile'de yağmurlu gece,
+  Sanayi'de fabrika ritmi, patronlarda NES tarzı dövüş müziği; hikâye sahnelerinin altında sakin piyano ve pad'ler.
+  Dosyalar `src/muzik/` içinde OGG (eski Safari için MP3 yedeğiyle), -18 LUFS'a eşitlenmiş; hangi şarkının hangi parça
+  olduğu `src/muzik/parcalar.js`'te, sanatçılar, lisanslar ve atıf istekleri `src/muzik/KAYNAKLAR.md`'de. Oyunda
+  **NASIL OYNANIR**'ın ikinci sayfası parçaları ve sanatçıları listeler. Dosya yüklenemezse sessizce yukarıdaki sentez çalar
+  (hikâyede elektrik piyano, Eyüp'te ney, bölümlerde çiptün). APK'ya yalnız OGG'ler girer.
+
 ## Kontroller
 
 | Tuş | İş |
@@ -115,6 +135,7 @@ Her bölümde birkaç **commit noktası** var: ölürsen en son geçtiğinden de
 | ↓ | ince platformdan aşağı in; durak ya da istasyon girişinde araca bin |
 | P / Esc | duraklat |
 | M | ses aç / kapat |
+| N | müzik: özgün / alternatif |
 | K | telefonu kumanda yap |
 | F | tam ekran |
 
@@ -228,6 +249,9 @@ Kod MIT lisanslıdır (`LICENSE`). Fredoka yazı tipi SIL Open Font License ile 
 (`src/fonts/OFL-fredoka.txt`). PeerJS (`src/vendor/LICENSE-peerjs.txt`) ve qrcode-generator
 (`src/vendor/LICENSE-qrcode.txt`) MIT lisanslıdır. Ay hesabını yapan SunCalc 1.9.0
 (Vladimir Agafonkin) BSD 2 maddeli lisansla gelir (`src/vendor/LICENSE-suncalc.txt`).
+
+**Müzik kaynakları:** alternatif müzikteki parçalar OpenGameArt.org'dan, kendi lisanslarıyla gelir (CC0 ya da CC-BY 3.0 / 4.0)
+ve MIT lisansına girmez; sanatçılar, kaynak sayfaları ve atıflar `src/muzik/KAYNAKLAR.md`'de.
 
 ## Android uygulaması (APK)
 

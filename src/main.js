@@ -135,6 +135,7 @@
       if (c === 'Escape') menuKey('back');
       if (c === 'KeyP') menuKey('start');
       if (c === 'KeyM') toggleSound();
+      if (c === 'KeyN') toggleStyle();
       if (c === 'KeyK' && window.__ba.bridge && window.__ba.bridge.open) window.__ba.bridge.open();
       if (c === 'KeyF') fullscreen();
     }
@@ -185,6 +186,8 @@
   document.getElementById('duraklat').addEventListener('click', () => { if (app.screen === 'play') pauseGame(); else if (app.screen === 'pause') resume(); });
   document.getElementById('ses').addEventListener('click', toggleSound);
   document.getElementById('tamEkran').addEventListener('click', fullscreen);
+  // müzik biçemi: özgün çiptün ya da alternatif (hikâyede elektrik piyano, Eyüp'te ney, varsa OpenGameArt parçaları)
+  function toggleStyle() { AU.setStyle(AU.style === 'alternatif' ? 'ozgun' : 'alternatif'); }
   function toggleSound() { AU.setMuted(!AU.muted); document.getElementById('ses').textContent = AU.muted ? 'Ses: kapalı' : 'Ses: açık'; }
   document.getElementById('ses').textContent = AU.muted ? 'Ses: kapalı' : 'Ses: açık';
   function fullscreen() {
@@ -232,7 +235,8 @@
     app.screen = 'story'; app.story = { id, t: 0, then };
     const sc = ST.SCENES[id];
     AU.stopMusic();
-    if (sc.music) AU.playMusic(sc.music);
+    const mu = AU.storyMusic ? AU.storyMusic(id, sc.music) : sc.music;   // alternatif müzikte sahnelerin altında elektrik piyano
+    if (mu) AU.playMusic(mu);
     if (sc.amb) AU.ambient(sc.amb, 1);
   }
   function finishStory() {
@@ -273,7 +277,8 @@
     const items = [{ label: 'OYNA', act: () => startRun(0, true) }];
     if (app.progress > 1) items.push({ label: `DEVAM: DÜNYA ${app.progress}`, act: () => startRun((app.progress - 1) * 3) });
     items.push({ label: 'BÖLÜM SEÇ', act: () => { app.screen = 'select'; app.selW = Math.min(NW - 1, app.progress - 1); app.selS = 0; } });
-    items.push({ label: 'NASIL OYNANIR', act: () => { app.screen = 'help'; } });
+    items.push({ label: 'NASIL OYNANIR', act: () => { app.screen = 'help'; app.helpPage = 0; } });
+    items.push({ label: AU.style === 'alternatif' ? 'MÜZİK: ALTERNATİF' : 'MÜZİK: ÖZGÜN', act: toggleStyle });
     if (window.__ba.bridge && window.__ba.bridge.open) items.push({ label: 'TELEFONLA OYNA', act: () => window.__ba.bridge.open() });
     return items;
   }
@@ -285,7 +290,9 @@
       if (k === 'down') { app.menu = (app.menu + 1) % items.length; AU.sfx('move'); }
       if (k === 'ok' || k === 'start') { AU.unlock(); AU.sfx('select'); items[Math.min(app.menu, items.length - 1)].act(); }
     } else if (s === 'help') {
-      if (k === 'ok' || k === 'back' || k === 'start') { app.screen = 'title'; AU.sfx('select'); }
+      // iki sayfa: oyun bilgisi, sonra alternatif müziğin atıfları (CC-BY parçalar oyuncunun görebileceği yerde anılmalı)
+      if ((k === 'ok' || k === 'start') && !app.helpPage && helpCredits().length) { app.helpPage = 1; AU.sfx('move'); }
+      else if (k === 'ok' || k === 'back' || k === 'start') { app.screen = 'title'; app.helpPage = 0; AU.sfx('select'); }
     } else if (s === 'select') {
       if (k === 'up') { app.selW = (app.selW + NW - 1) % NW; AU.sfx('move'); }
       if (k === 'down') { app.selW = (app.selW + 1) % NW; AU.sfx('move'); }
@@ -1363,7 +1370,33 @@
     backdrop(pl, 0, t || 0);
     ctx.fillStyle = dim; ctx.fillRect(0, 0, VW, VH);
   }
+  // alternatif müziğin parçaları (src/muzik/parcalar.js): aynı dosya iki adla kayıtlıysa bir kez
+  function helpCredits() {
+    const M = window.BA_MUZIK || {}, seen = new Set(), out = [];
+    for (const k of Object.keys(M)) {
+      const tr = M[k], id = [].concat(tr.dosya)[0];
+      if (!tr.ad || seen.has(id)) continue;
+      seen.add(id); out.push(tr);
+    }
+    return out;
+  }
+  function drawCredits() {
+    screenBg(7, 'rgba(14,12,34,0.86)', app.t * 6);
+    text('ALTERNATİF MÜZİK', VW / 2, 8, '#f4c531', 9, 'center');
+    text('OpenGameArt.org · CC0 ve CC-BY 3.0 / 4.0', VW / 2, 21, '#9af4e4', 5.6, 'center', null, 500);
+    const list = helpCredits(), row = Math.min(10.5, 186 / Math.max(1, list.length));
+    panel(6, 30, VW - 12, list.length * row + 6, 7);
+    list.forEach((tr, i) => {
+      const y = 33.5 + i * row;
+      text(tr.ad, 12, y, '#fff8ec', 5.4, 'left', null, 500);
+      text(tr.sanatci.replace(/ \(.*\)$/, ''), 128, y, '#9af4e4', 5.4, 'left', null, 500);
+      text(tr.lisans, VW - 12, y, '#c8ccdc', 5, 'right', null, 500);
+    });
+    text('Ayrıntılar ve bağlantılar: src/muzik/KAYNAKLAR.md', VW / 2, 222, '#c8ccdc', 5, 'center', null, 500);
+    if (Math.floor(app.t * 2) % 2) text('DEVAM İÇİN Z', VW / 2, 231, '#f4c531', 6.6, 'center');
+  }
   function drawHelp() {
+    if (app.helpPage) { drawCredits(); return; }
     screenBg(7, 'rgba(14,12,34,0.78)', app.t * 6);
     text('NASIL OYNANIR', VW / 2, 10, '#f4c531', 10, 'center');
     const story = ["Maslak'tan Ümraniye'ye, şehrin öbür ucuna git.", "Bug'ları temizle, her bölümü DEPLOY et,", `patronları yen, ${NW} hatıra parçasını topla.`];
@@ -1381,7 +1414,7 @@
       text(name, 40, y + 4, k === 'virus' ? '#ff9a80' : '#f4c531', 6.6, 'left', null);
       text(s, 92, y + 4, '#fff8ec', 6.4, 'left', null, 500);
     });
-    if (Math.floor(app.t * 2) % 2) text('DEVAM İÇİN Z', VW / 2, 228, '#f4c531', 6.6, 'center');
+    if (Math.floor(app.t * 2) % 2) text(helpCredits().length ? 'DEVAM İÇİN Z  (2. SAYFA: MÜZİK)' : 'DEVAM İÇİN Z', VW / 2, 228, '#f4c531', 6.6, 'center');
   }
   // Bölüm seç: 11 dünya × 3 bölüm
   const SEL = { y0: 27, row: 13.4, x0: 144, col: 36 };
