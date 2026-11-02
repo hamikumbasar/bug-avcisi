@@ -43,7 +43,8 @@
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     }
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    s.buffer = noiseBuf; f.type = hp ? 'highpass' : 'lowpass'; f.frequency.value = cutoff;
+    // tampon 1 sn: daha uzun sesler (gök gürültüsü 2.4 sn, dalga, patron düşüşü) yarıda kesilmesin diye döngüde çalar
+    s.buffer = noiseBuf; s.loop = true; f.type = hp ? 'highpass' : 'lowpass'; f.frequency.value = cutoff;
     g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     s.connect(f).connect(g).connect(bus); s.start(t0, Math.random() * 0.5); s.stop(t0 + dur + 0.02);
   }
@@ -294,6 +295,12 @@
   function schedule() {
     if (!cur || !ac) return;
     const sp = 60 / cur.song.bpm / 2 / rate; // sekizlik süresi
+    // sekme arka plandayken setInterval yavaşlar; geri dönünce kaçırılan notalar tek seferde üst üste çalmasın,
+    // ezgi kaldığı yerden değil, zamanın gerektirdiği yerden sürsün
+    if (nextT < ac.currentTime - sp) {
+      const miss = Math.ceil((ac.currentTime - nextT) / sp);
+      step += miss; nextT += miss * sp;
+    }
     while (nextT < ac.currentTime + 0.15) {
       const s = cur.song.steps[step % 64];
       if (!muted) {
