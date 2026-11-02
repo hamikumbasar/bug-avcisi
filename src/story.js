@@ -450,59 +450,89 @@
     dur: 11.5, amb: 'han',
     cues: [[7.4, 'glass']],
     draw(g, t) {
+      // lamba sol üçte birde, ustanın üstünde; sağda boş duvar
+      const LX = 84, FLOOR = [38, 214, 130, 214, 142, 240, 24, 240];
       const base = layer('ara4', VW, VH, (b) => {
-        rect(b, 0, 0, VW, VH, '#1a1220');
-        // hanın karanlık revakları: taş ve tuğla sıraları
+        rect(b, 0, 0, VW, VH, HOP.ink);
+        // hanın karanlık revakları: koyu bordo tuğla sıraları
         for (const x of [-40, 216]) {
           b.save(); b.beginPath(); b.moveTo(x, 240); b.lineTo(x, 70); b.arc(x + 40, 70, 40, Math.PI, 0); b.lineTo(x + 80, 240); b.closePath(); b.clip();
-          rect(b, x, 20, 80, 220, '#2a2026'); for (let y = 26; y < 240; y += 12) rect(b, x, y, 80, 4, '#3a2226');
+          rect(b, x, 20, 80, 220, '#2a1a1c'); for (let y = 26; y < 240; y += 12) rect(b, x, y, 80, 4, HOP.bordoD);
           b.restore();
         }
-        // tezgâh ve dükkân
-        rect(b, 40, 52, 176, 150, '#3a2618');
-        rect(b, 46, 58, 164, 98, '#4a3020');
-        // duvarda kalemler (keski) ve küçük çekiçler
-        for (let k = 0; k < 11; k++) {
-          const x = 62 + k * 13, l = 22 + (k % 3) * 4;
-          if (k % 4 === 3) { A.lin(b, x, 70, x, 70 + l, '#8a5a34', 1.6); A.box(b, x - 4, 68, 8, 4, 1, '#8a8e98', A.K, 0.4); continue; }
-          A.box(b, x - 1.6, 70, 3.2, l * 0.55, 1.2, '#8a5a34', A.K, 0.5);
+        // dükkân: bordo çerçeve, koyu soluk yeşil arka duvar
+        rect(b, 40, 52, 176, 150, HOP.bordoD);
+        rect(b, 46, 58, 164, 98, '#33402f');
+        // zemin ve tezgâh önü
+        rect(b, 0, 214, VW, 26, '#211c1a');
+        // lambanın duvara düşen sert kenarlı ışığı (havada koni yok)
+        lightPatch(b, [70, 58, 98, 58, 128, 156, 46, 156, 46, 116], '#d8b878', 0.78);
+        // duvarda birkaç kalem (keski) ve bir çekiç, ışığın içinde
+        for (let k = 0; k < 6; k++) {
+          const x = 58 + k * 11, l = 22 + (k % 3) * 4;
+          if (k === 4) { A.lin(b, x, 70, x, 70 + l, '#7a4a2c', 1.6); A.box(b, x - 4, 68, 8, 4, 1, '#7a7e86', A.K, 0.4); continue; }
+          A.box(b, x - 1.6, 70, 3.2, l * 0.55, 1.2, '#7a4a2c', A.K, 0.5);
           A.box(b, x - 0.9, 70 + l * 0.55, 1.8, l * 0.45, 0.4, '#c8ccd4', A.K, 0.4);
           if (k % 2) A.poly(b, [x - 1.2, 70 + l, x + 1.2, 70 + l, x, 72 + l], '#c8ccd4', null);
         }
-        A.lin(b, 56, 68, 202, 68, '#2a1c12', 1.4);
-        // desen işlenmiş gümüş tabaklar
-        for (const [x, y] of [[74, 112], [110, 116], [180, 112]]) { A.ellipse(b, x, y, 8, 5, '#c8ccd4', A.K, 0.5); A.ellipse(b, x, y, 4.6, 2.6, null, '#8a8e98', 0.5); }
-        // tezgâh
-        rect(b, 40, 156, 176, 12, '#6a4428'); rect(b, 40, 156, 176, 2, '#8a5a34');
-        rect(b, 44, 168, 168, 72, '#2e1e14');
-        // zemin
-        rect(b, 0, 214, VW, 26, '#2a2026');
+        rect(b, 52, 67, 70, 1.4, '#2a1c12');
+        // keskilerin duvardaki sert gölgeleri: lambadan uzağa eğik
+        b.globalAlpha = 0.35;
+        for (let k = 0; k < 6; k++) { const x = 58 + k * 11, s = (x - LX) * 0.12; A.poly(b, [x + 1, 72, x + 2.4, 72, x + 2.4 + s, 96, x + 1 + s, 96], '#3a3420', null); }
+        b.globalAlpha = 1;
+        // desen işlenmiş gümüş tabak: biri ışıkta, biri karanlıkta
+        A.ellipse(b, 104, 116, 8, 5, '#c8ccd4', A.K, 0.5); A.ellipse(b, 104, 116, 4.6, 2.6, null, '#8a8e98', 0.5);
+        A.ellipse(b, 186, 112, 7, 4.4, '#5a5e60', null); A.ellipse(b, 186, 112, 4, 2.3, null, '#44484a', 0.5);
+        // tezgâh: okra üst, ışık altında açık şerit
+        rect(b, 40, 156, 176, 12, '#4e3420'); rect(b, 40, 156, 176, 2, '#6a4a2c');
+        rect(b, 46, 156, 86, 2, HOP.ochreL); rect(b, 46, 158, 82, 10, '#8a6436');
+        rect(b, 44, 168, 168, 46, '#2a1c1a');
+        // tezgâh üstünün önüne düşen sert gölge şeridi
+        rect(b, 44, 168, 168, 4, '#1c1412');
+        // yere düşen ışık: keskin kenarlı açık leke
+        lightPatch(b, FLOOR, '#c8a868', 0.5);
+        // ustanın taburesi
+        rect(b, 46, 200, 16, 3, HOP.bordo); rect(b, 48, 203, 2, 11, HOP.bordoD); rect(b, 58, 203, 2, 11, HOP.bordoD);
+        // tabure gölgesi: lambadan uzağa, sola
+        lightPatch(b, [48, 214, 60, 214, 52, 222, 38, 222], HOP.ink, 0.5);
       });
       img(g, base, 0, 0);
-      // lambadan inen ışık konisi (Hopper ışığı)
-      const fl = 1 + Math.sin(t * 9) * 0.03;
-      A.lin(g, 128, 0, 128, 30, '#1a1210', 1);
-      A.poly(g, [120, 30, 136, 30, 132, 38, 124, 38], '#c8a060', A.K, 0.5);
-      g.fillStyle = `rgba(255,220,150,${0.32 * fl})`; g.beginPath(); g.moveTo(124, 38); g.lineTo(132, 38); g.lineTo(206, 214); g.lineTo(50, 214); g.closePath(); g.fill();
-      glow(g, 128, 40, 30, 'rgba(255,230,170,A)', 0.9);
+      // lamba: tek ampul, küçük ve düz
+      A.lin(g, LX, 0, LX, 44, '#0c1210', 1);
+      A.poly(g, [LX - 8, 44, LX + 8, 44, LX + 5, 50, LX - 5, 50], HOP.ochreD, null);
+      rect(g, LX - 3, 50, 6, 1.6, HOP.cream);
+      glow(g, LX, 51, 8, 'rgba(255,230,170,A)', 0.6);
       // usta: oturmuş, oyuyor; sonra keski uzatıyor
+      const MX = 56;
       const give = seg(t, 6.2, 7.2);
       const master = { pose: 'sit', dir: 1, shirt: '#6a4a3a', pants: '#3a3030', hair: '#e8e4dc', skin: '#e0b090', glasses: true, phase: t };
       if (give > 0) master.reach = [lerp(16, 34, give), lerp(-40, -52, give)];
       else master.reach = [16 + Math.sin(t * 6) * 3, -40];
-      figure(g, 96, 214, 54, master);
+      // ustanın yerdeki kısa gölgesi
+      lightPatch(g, [MX - 2, 214, MX + 8, 214, MX - 4, 224, MX - 16, 224], HOP.ink, 0.35);
+      figure(g, MX, 214, 54, master);
       // elindeki gümüş tabak, kalemin altından parlayan kırıntılar
       if (give <= 0) {
-        A.ellipse(g, 116, 192, 9, 4, '#d8dce4', A.K, 0.5);
-        for (let i = 0; i < 6; i++) { const k = ((t * 0.9 + i / 6) % 1); A.circle(g, 112 + i * 1.6, 192 + k * 22, 0.7, `rgba(235,240,255,${1 - k})`, null); }
+        A.ellipse(g, MX + 20, 192, 9, 4, '#d8dce4', A.K, 0.5);
+        for (let i = 0; i < 6; i++) { const k = ((t * 0.9 + i / 6) % 1); A.circle(g, MX + 16 + i * 1.6, 192 + k * 22, 0.7, `rgba(235,240,255,${1 - k})`, null); }
       } else {
-        const hx = 96 + lerp(16, 34, give) * 0.54, hy = 214 + lerp(-40, -52, give) * 0.54;
+        const hx = MX + lerp(16, 34, give) * 0.54, hy = 214 + lerp(-40, -52, give) * 0.54;
         A.box(g, hx, hy - 1, 9, 2, 0.8, '#b07a42', A.K, 0.4); A.box(g, hx + 9, hy - 0.6, 6, 1.2, 0.3, '#d8dce4', null);
         if (t > 7.2 && Math.floor(t * 6) % 2) glow(g, hx + 14, hy, 5, 'rgba(255,255,255,A)', 0.9);
       }
-      // kahraman sağdan girer, durur, eli uzanır
-      if (t < 4.4) { const k = clamp01((t - 1) / 3.4); hero(g, lerp(280, 168, k), 214, 54, { pose: 'walk', dir: -1, phase: t * 1.3, bag: true }); }
-      else hero(g, 168, 214, 54, { pose: 'stand', dir: -1, bag: true, reach: t > 7.6 ? [26, -54] : undefined });
+      // kahraman sağdan karanlıktan girer, ışığın kenarında durur, eli uzanır
+      const HX = 124;
+      const hx = t < 4.4 ? lerp(280, HX, clamp01((t - 1) / 3.4)) : HX;
+      // yere düşen sert gölgesi: lambadan uzağa, sağa uzar
+      // (gölge yalnız ışık lekesinin içinde görünür)
+      if (hx < 170) {
+        const s = (hx - LX) * 0.5;
+        g.save(); g.beginPath(); g.moveTo(FLOOR[0], FLOOR[1]); for (let i = 2; i < 8; i += 2) g.lineTo(FLOOR[i], FLOOR[i + 1]); g.closePath(); g.clip();
+        lightPatch(g, [hx - 4, 214, hx + 4, 214, hx + 6 + s, 236, hx - 4 + s, 236], HOP.ink, 0.42);
+        g.restore();
+      }
+      if (t < 4.4) hero(g, hx, 214, 54, { pose: 'walk', dir: -1, phase: t * 1.3, bag: true });
+      else hero(g, HX, 214, 54, { pose: 'stand', dir: -1, bag: true, reach: t > 7.6 ? [26, -54] : undefined });
     },
   };
 
@@ -980,44 +1010,43 @@
     dur: 11, amb: 'kadosan', cues: [[3, 'shutter'], [4.6, 'shutter'], [6.2, 'shutter'], [8.4, 'shutter']],
     draw(g, t) {
       const dawn = seg(t, 0, 11);
-      g.fillStyle = grad(g, 0, 0, 0, 90, [[0, A.shade('#0c1236', dawn * 0.3)], [1, A.shade('#3a3a6a', dawn * 0.4)]]); g.fillRect(0, 0, VW, 90);
+      // sade gece göğü: koyu petrol, şafakla çok az açılır
+      g.fillStyle = grad(g, 0, 0, 0, 90, [[0, A.shade(HOP.petrolD, dawn * 0.15)], [1, A.shade(HOP.petrol, dawn * 0.18)]]); g.fillRect(0, 0, VW, 90);
       const base = layer('sanayiS', VW, VH, (b) => {
         // testere dişi çatılar
-        for (let x = 0; x < VW; x += 32) A.poly(b, [x, 90, x + 32, 90, x + 32, 74], '#1a1830', null);
-        rect(b, 0, 90, VW, 124, '#2a2838'); rect(b, 0, 88, VW, 3, '#1a1828');
+        for (let x = 0; x < VW; x += 32) A.poly(b, [x, 90, x + 32, 90, x + 32, 74], '#0e1a1c', null);
+        rect(b, 0, 90, VW, 124, '#1e2a28'); rect(b, 0, 88, VW, 3, '#141e1e');
         // kaldırım
-        rect(b, 0, 214, VW, 26, '#3a3a46'); rect(b, 0, 214, VW, 1.4, '#5a5a66');
+        rect(b, 0, 214, VW, 26, '#2e322c'); rect(b, 0, 214, VW, 1.4, '#464a3e');
       });
       img(g, base, 0, 0);
-      // komşu dükkânlar: kepenk teker teker iner
-      const shopsX = [6, 70, 196];
-      shopsX.forEach((x, i) => {
-        const down = seg(t, 2.6 + i * 1.6, 3.6 + i * 1.6);
-        rect(g, x, 120, 54, 94, '#1a1622');
-        g.fillStyle = `rgba(255,170,90,${0.35 * (1 - down)})`; g.fillRect(x, 120, 54, 94);
-        const h = lerp(40, 94, down);
-        rect(g, x, 120, 54, h, '#5a5e6a'); for (let y = 122; y < 120 + h; y += 3) rect(g, x, y, 54, 0.8, '#454852');
+      // komşu dükkânlar: kepenk teker teker iner; içerinin okra ışığı kaldırıma sert bir dikdörtgen bırakır, kepenkle kısalır
+      const shops = [[6, 54], [70, 50], [200, 50]];
+      shops.forEach(([x, w], i) => {
+        const down = seg(t, 2.6 + i * 1.6, 3.6 + i * 1.6), h = lerp(40, 94, down), open = 94 - h;
+        rect(g, x, 120, w, 94, '#8a6c3c');
+        if (open > 0.5) { const d = 22 * open / 54; lightPatch(g, [x, 214.6, x + w, 214.6, x + w + d * 0.3, 214.6 + d, x + d * 0.3, 214.6 + d], HOP.ochre, 0.45); }
+        rect(g, x, 120, w, h, '#444c46'); for (let y = 124; y < 120 + h; y += 5) rect(g, x, y, w, 0.6, '#3a423c');
       });
       // çay ocağı: floresan, cam, içeride iki kişi
       const cx = 132;
-      rect(g, cx, 116, 58, 98, '#141a1e');
-      glow(g, cx + 29, 150, 60, 'rgba(225,245,255,A)', 0.35);
-      rect(g, cx + 3, 124, 52, 60, '#d8ecee');
-      rect(g, cx + 3, 124, 52, 60, 'rgba(160,210,200,0.25)');
-      rect(g, cx + 10, 126, 38, 2, '#ffffff');
+      rect(g, cx, 116, 58, 98, HOP.petrolD);
+      rect(g, cx + 3, 124, 52, 60, '#cdd6b4');
+      rect(g, cx + 10, 126, 38, 2, '#f4f2e0');
       // tezgâh, çaydanlık
-      rect(g, cx + 3, 164, 52, 20, '#5a4a3a'); A.box(g, cx + 8, 154, 9, 10, 2.4, '#c8ccd4', A.K, 0.4);
+      rect(g, cx + 3, 164, 52, 20, '#6a4a30'); A.box(g, cx + 8, 154, 9, 10, 2.4, '#c8ccd4', A.K, 0.4);
       figure(g, cx + 14, 168, 30, { pose: 'stand', dir: 1, shirt: '#e8e4dc', pants: '#3a3a44', hair: '#8a8a8a', skin: '#d8a880' });
       hero(g, cx + 42, 176, 30, { pose: 'sit', dir: -1, reach: [16, -40] });
       teaGlass(g, cx + 33, 165, 0.8, t, 0.8); teaGlass(g, cx + 24, 165, 0.8, t, 0.8);
-      rect(g, cx + 28, 124, 1.4, 60, '#3a4048');
-      // en son çay ocağının kepengi yarıya kadar iner ve orada kalır; ışık altından kaldırıma düşer
+      rect(g, cx + 28, 124, 1.4, 60, '#2a3432');
+      // en son çay ocağının kepengi yarıya kadar iner ve orada kalır; camın ışığı kaldırıma keskin kenarlı düşer
       const half = seg(t, 8.2, 9.6), sh = lerp(0, 50, half);
-      if (sh > 0) { rect(g, cx, 116, 58, sh, '#6a6e7a'); for (let y = 118; y < 116 + sh; y += 3) rect(g, cx, y, 58, 0.8, '#50545e'); }
-      g.fillStyle = 'rgba(225,245,255,0.18)'; g.beginPath(); g.moveTo(cx, 214); g.lineTo(cx + 58, 214); g.lineTo(cx + 80, 240); g.lineTo(cx - 22, 240); g.closePath(); g.fill();
-      // dolaşık kablolar
-      g.strokeStyle = 'rgba(10,10,20,0.8)'; g.lineWidth = 0.6;
-      for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(-10, 60 + k * 5); g.quadraticCurveTo(128, 90 + k * 7, 266, 58 + k * 6); g.stroke(); }
+      if (sh > 0) { rect(g, cx, 116, 58, sh, '#4e5850'); for (let y = 120; y < 116 + sh; y += 5) rect(g, cx, y, 58, 0.6, '#424c44'); }
+      const lit = 1 - 0.35 * half;
+      lightPatch(g, [cx + 3, 214.6, cx + 55, 214.6, cx + 66, 240, cx + 10, 240], '#cdd6b4', 0.32 * lit);
+      // iki kablo
+      g.strokeStyle = 'rgba(10,18,18,0.8)'; g.lineWidth = 0.5;
+      for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(-10, 60 + k * 6); g.quadraticCurveTo(128, 88 + k * 8, 266, 58 + k * 7); g.stroke(); }
     },
   };
 
