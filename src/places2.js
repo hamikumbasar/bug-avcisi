@@ -1,6 +1,6 @@
 // Bug Avcısı: İstanbul — v2.0 mekânları. Yeni dünyalar eski çizimlerin başka ışıktaki hâlleriyle kurulur
 // (SC.at: aynı çizim başka bir saatte); yalnız gerekenler yeni çizilir: plaza lobisi, Eyüp'ün teleferiği ve tepesi,
-// Şile yolu, benzin istasyonu, Şile Feneri, DES'in depo rafları, Kadosan'ın atölye sırası ve Ümraniye'de çatılar.
+// Şile yolu, benzin istasyonu, Şile Feneri, DES'in depo rafları, Kadosan'ın dükkân sırası ve Ümraniye'de çatılar.
 // Katmanlar 512 mantıksal piksel genişliğinde, kenarlardan kesintisiz tekrarlanır; zemin çizgisi y=214.
 (function (root) {
   'use strict';
@@ -52,30 +52,6 @@
     glow(g, x + w / 2, y + 2, w * 0.9, 'rgb(220,240,255)', 0.35);
     B(g, x, y, w, 2.4, 1, '#f4fbff');
   }
-  // dövme ocağı: tuğla gövde, ağzında kor
-  function forge(g, x, by, w) {
-    B(g, x, by - 40, w, 40, 3, '#4a3a34'); rect(g, x + 2, by - 44, w - 4, 5, '#3a2e2a');
-    rect(g, x + w / 2 - 4, by - 90, 8, 46, '#3a2e2a');
-    glow(g, x + w / 2, by - 22, w * 0.9, 'rgb(255,130,40)', 0.85);
-    E(g, x + w / 2, by - 22, w * 0.3, 6, '#ffcc4a');
-    for (let k = 0; k < 4; k++) rect(g, x + 2, by - 36 + k * 9, w - 4, 0.6, 'rgba(20,10,10,0.35)');
-  }
-  // örs
-  function anvil(g, cx, by, s) {
-    P(g, [cx - 14 * s, by - 18 * s, cx + 10 * s, by - 18 * s, cx + 16 * s, by - 21 * s, cx + 14 * s, by - 15 * s, cx + 6 * s, by - 14 * s, cx + 5 * s, by - 9 * s,
-      cx - 5 * s, by - 9 * s, cx - 6 * s, by - 14 * s, cx - 14 * s, by - 15 * s], '#3a3a44');
-    rect(g, cx - 4 * s, by - 9 * s, 8 * s, 9 * s, '#2a2a32');
-    rect(g, cx - 13 * s, by - 18 * s, 22 * s, 1 * s, 'rgba(255,255,255,0.25)');
-  }
-  // duvarda asılı çekiçler ve maşalar
-  function tools(g, x, y, n) {
-    for (let k = 0; k < n; k++) {
-      const tx = x + k * 10;
-      lin(g, tx, y, tx, y + 24, '#6a4a2a', 1.4);
-      if (k % 2) B(g, tx - 3.4, y - 2, 6.8, 4, 1, '#5a5e68'); else { lin(g, tx - 2, y + 24, tx - 3, y + 30, '#5a5e68', 1); lin(g, tx + 2, y + 24, tx + 3, y + 30, '#5a5e68', 1); }
-    }
-  }
-
   // ================= 3 ŞİŞLİ (öğleden sonra → akşamüstü) =================
   // 3-1 Mecidiyeköy Meydanı: Büyükdere Caddesi öğleden sonra ışığında; kuleler arasında şehir ekranı, ekranda sahnenin saati
   DR.mecidiyekoy = SC.at(DR.maslak, 'ogledenSonra', {
@@ -274,7 +250,7 @@
     },
   };
 
-  // 8-3 Tepe: gece yarısı, sade; aşağıda Haliç ve köprünün ışıkları. Tepede (oyunda) iki kişilik bank
+  // 8-3 Tepe: gece yarısı, sade; aşağıda Haliç ve köprünün ışıkları. Tepede (oyunda) bir bank
   DR.tepe = {
     sky: SC.skyOf('geceyarisi', { stars: 150, moon: [380, 40, 12] }),
     far: halicNight,
@@ -484,28 +460,17 @@
     // düğümler
     for (let k = 0; k < 6; k++) { const x = 30 + r() * 450, y = 60 + r() * 40; C(g, x, y, 3 + r() * 3, '#1a1a20'); }
   }
-  // 10-3 Kadosan: şafak öncesi; sanayi sitesinin bir sırası: tornacı, kalıpçı, tek bir dövmeci ve motor sarımcısı.
-  // Üstte dolaşık kablolar. Dövmecinin kepengi yarıya kadar inik, içeride ocağın közü.
+  // 10-3 Kadosan: şafak öncesi; sanayi sitesinin bir sırası: tornacı, kalıpçı, CNC atölyesi ve motor sarımcısı.
+  // Üstte dolaşık kablolar. Gece vardiyası sürer: CNC'nin camında soğuk ışık, tezgâhta termos.
   DR.kadosan = {
     sky: SC.skyOf('safakOncesi', { moon: [120, 40, 9] }),
     far: SC.tinted(DR.sanayi.far, SC.LIGHT.safakOncesi.mul, { night: SC.LIGHT.safakOncesi.night }),
     near(g) {
       pen('rgba(10,5,0,0.65)', 0.5);
-      const shops = [['TORNA', '#2a6ab0'], ['KALIP', '#2a8a8a'], [null, null], ['MOTOR', '#c8902a']];
+      const shops = [['TORNA', '#2a6ab0'], ['KALIP', '#2a8a8a'], ['CNC', '#3a7a5a'], ['MOTOR', '#c8902a']];
       for (let i = 0; i < 4; i++) {
         const x = 2 + i * 128, w = 120, [label, col] = shops[i];
         B(g, x, 120, w, 94, 0, '#4a4650'); rect(g, x - 2, 116, w + 4, 6, '#2e2a32');
-        if (!label) {
-          // tek dövmeci: tabela yerine örs işareti; içeride ocak, örs, asılı aletler
-          B(g, x + 44, 102, 32, 14, 2, '#2a2430'); anvil(g, x + 60, 114, 0.4);
-          rect(g, x + 12, 132, w - 24, 82, '#2a1e1a');
-          g.fillStyle = grad(g, 0, 150, 0, 214, [[0, 'rgba(255,140,60,0.05)'], [1, 'rgba(255,120,40,0.3)']]); g.fillRect(x + 12, 150, w - 24, 64);
-          forge(g, x + 20, 214, 30);
-          anvil(g, x + 82, 214, 1);
-          tools(g, x + 56, 140, 3);
-          shutter(g, x + 12, 132, w - 24, 50);
-          continue;
-        }
         B(g, x + 30, 102, 60, 14, 2, col);
         g.fillStyle = '#ffffff'; g.font = '600 9px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x + 60, 109.4);
         // içerisi: soğuk floresan, tezgâh ve makineler
@@ -515,6 +480,13 @@
           B(g, x + 22, 186, 70, 9, 2, '#4a5a6a'); B(g, x + 22, 170, 18, 25, 2, '#3a4a5a');
           C(g, x + 44, 180, 5.4, '#9aa0aa'); rect(g, x + 49, 178.8, 28, 2.6, '#c8ccd4'); B(g, x + 78, 173, 11, 14, 2, '#3a4a5a');
           for (const lx of [x + 26, x + 84]) rect(g, lx, 195, 4, 19, '#2a3440');
+        } else if (label === 'CNC') {
+          // CNC tezgâhı: kapalı kabin, camında soğuk yeşil ışık, yanında kumanda panosu; tezgâhta termos
+          B(g, x + 18, 158, 62, 56, 3, '#8a948e'); rect(g, x + 18, 204, 62, 10, '#3a4440');
+          B(g, x + 24, 164, 34, 30, 2, '#16302a'); glow(g, x + 41, 180, 30, 'rgb(150,240,200)', 0.35);
+          rect(g, x + 39, 166, 4, 14, '#9aa0aa'); rect(g, x + 36, 186, 10, 4, '#c8ccd4');
+          B(g, x + 62, 164, 13, 20, 1.4, '#2a3430'); rect(g, x + 64, 166, 9, 6, '#7ad8b0'); for (const [dx, c] of [[66, '#e84a3a'], [71, '#f4c531']]) C(g, x + dx, 177, 1.3, c);
+          B(g, x + 84, 196, 14, 18, 1, '#5a5048'); B(g, x + 87, 186, 5, 10, 1.4, '#c84a3a'); rect(g, x + 87, 185, 5, 1.6, '#2a2a30');
         } else if (label === 'KALIP') {
           for (let row = 0; row < 3; row++) for (let c = 0; c < 3 - (row === 2 ? 1 : 0); c++) {
             const bx = x + 22 + c * 22 + row * 5, byy = 214 - (row + 1) * 13;

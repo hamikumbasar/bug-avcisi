@@ -202,11 +202,16 @@
     store.set('ba-ilerleme', 1); store.set('ba-parcalar', new Array(NW).fill(false)); store.set('ba-kayit-surum', 4);
   }
   // kayıt sürümü 5: 2. dünya Kapalıçarşı'dan Tünel'e (Karaköy, 1875) döndü; yalnız onun bölümlerinin (3, 4, 5)
-  // altın çarkları silinir. İlerleme, rekor ve hatıra parçaları (keski aynı) kalır
+  // altın çarkları silinir. İlerleme, rekor ve hatıra parçaları kalır
   if (store.get('ba-kayit-surum', 1) < 5) {
     const g = store.get('ba-altin', {});
     for (const k of [3, 4, 5]) delete g[k];
     store.set('ba-altin', g); store.set('ba-kayit-surum', 5);
+  }
+  // kayıt sürümü 6 (v2.3): hatıra parçaları şehri çalışır tutanlarınkine döndü; yalnız parçalar sıfırlanır,
+  // ilerleme, rekor ve altın çarklar kalır
+  if (store.get('ba-kayit-surum', 1) < 6) {
+    store.set('ba-parcalar', new Array(NW).fill(false)); store.set('ba-kayit-surum', 6);
   }
   const app = {
     screen: 'title', menu: 0, menuItems: [], t: 0, S: null, G: null, introT: 0, overT: 0, endT: 0,
@@ -1554,7 +1559,7 @@
     else app.menuItems = [];
   }
   function drawEnd() {
-    // hikâyenin son karesi (kapının önünde, iki taburenin arasında) sürer; üstte yalnız skor ve toplanan parçalar
+    // hikâyenin son karesi (sokakta, binanın basamağında) sürer; üstte yalnız skor ve toplanan parçalar
     const dur = ST.SCENES.son.dur;
     ST.draw(ctx, 'son', dur - 3 + (app.endT % 2), { pieces: app.pieces });
     panel(VW / 2 - 78, 6, 156, 34, 10, 'rgba(22,18,48,0.78)');

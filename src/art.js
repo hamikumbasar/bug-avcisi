@@ -1446,87 +1446,151 @@
   }
 
   // ---------------- hatıra parçaları (her dünyadan bir tane) ----------------
-  // v2.0: her dünyanın parçası kaybedilen kişiye aittir (Maslak'tan Ümraniye'ye sırayla)
-  const PIECES = ['kartvizit', 'keski', 'istanbulkart', 'cay', 'anahtar', 'gozluk', 'fotograf', 'karanfil', 'kabuk', 'cekic', 'lale', 'radyo'];
+  // v2.3: her dünyanın parçası o dünyada şehri çalışır tutanlardan birine aittir (Maslak'tan Ümraniye'ye sırayla)
+  const PIECES = ['cekcek', 'jeton', 'etiket', 'palamar', 'sigorta', 'ampul', 'firca', 'cay', 'elfeneri', 'talas', 'radyo', 'ekmek'];
+  // buhar: iki ince kıvrım (çay ve ekmek)
+  function steam(g, y, t) {
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 0.5;
+    for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(-0.8 + k * 1.6, y); g.quadraticCurveTo(-2 + k * 2 + Math.sin(t * 2.4 + k) * 1.4, y - 2.2, 0 + Math.sin(t * 1.8 + k * 2) * 1.2, y - 4.6); g.stroke(); }
+  }
+  // dört kollu küçük parıltı
+  function glint(g, x, y, r, a) {
+    g.fillStyle = `rgba(255,255,255,${a})`;
+    g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.25, y - r * 0.25); g.lineTo(x + r, y); g.lineTo(x + r * 0.25, y + r * 0.25);
+    g.lineTo(x, y + r); g.lineTo(x - r * 0.25, y + r * 0.25); g.lineTo(x - r, y); g.lineTo(x - r * 0.25, y - r * 0.25); g.closePath(); g.fill();
+  }
   function drawPiece(g, i, cx, cy, s, t) {
     s = s || 1; t = t || 0;
     g.save(); g.translate(cx, cy); g.scale(s, s);
     switch (PIECES[i]) {
-      case 'kartvizit':
-        // eski bir kartvizit: sararmış kâğıt, kıvrık köşe, köşesinde küçük bir örs (yazısız)
-        g.save(); g.rotate(-0.18);
-        box(g, -7.5, -5, 15, 10, 0.8, grad(g, -7, -5, 7, 5, [[0, '#f8f0dc'], [1, '#dccaa4']]), K, 0.8);
-        poly(g, [4.4, -5, 7.5, -5, 7.5, -1.9], '#c4b08a', K, 0.5);
-        lin(g, -5.6, -1.8, 0.8, -1.8, '#5a4a3a', 0.9); lin(g, -5.6, 0.6, -1, 0.6, '#9a8a72', 0.6); lin(g, -5.6, 2.6, 0, 2.6, '#9a8a72', 0.6);
-        poly(g, [2.6, 2.2, 6.2, 2.2, 6.8, 1.6, 6.8, 2.8, 5.6, 3, 5.4, 3.8, 3.6, 3.8, 3.4, 3], '#5a4a3a', null);
+      case 'cekcek':
+        // cam çekçeği (ara1'in cephe temizlikçisi): sarı sap, metal kanal, gri kauçuk ağız; ağızda bir su parıltısı
+        g.save(); g.rotate(-0.22);
+        box(g, -1.5, -1.4, 3, 10.4, 1.2, grad(g, -1.5, 0, 1.5, 0, [[0, '#ffd84a'], [1, '#c8961e']]), K, 0.7);
+        g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(-0.9, 0, 0.6, 7.6);
+        box(g, -2.2, -2.6, 4.4, 2, 0.5, '#8a909c', K, 0.5);
+        box(g, -8, -5.2, 16, 2.8, 0.6, grad(g, 0, -5.2, 0, -2.4, [[0, '#e8ecf2'], [1, '#8a909c']]), K, 0.7);
+        box(g, -7.6, -6.8, 15.2, 1.8, 0.5, '#4a4e58', K, 0.5);
+        g.restore();
+        circle(g, 3.6, -5.4, 0.9, 'rgba(160,220,255,0.9)', K, 0.4); circle(g, 5.6, -2.8, 0.6, 'rgba(160,220,255,0.9)', K, 0.3);
+        glint(g, -5.4, -8.4, 2.2 + Math.sin(t * 3) * 0.5, 0.95);
+        break;
+      case 'jeton':
+        // eski Tünel jetonu (ara4'ün operatörü): pirinç, iç halka, kabartma yokuşta vagon
+        circle(g, 0, 0, 7.4, grad(g, -6, -6, 6, 6, [[0, '#ffe08a'], [0.55, '#d8a840'], [1, '#9a6a1e']]), K, 0.8);
+        g.strokeStyle = 'rgba(110,70,20,0.75)'; g.lineWidth = 0.6; g.beginPath(); g.arc(0, 0, 5.6, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = 'rgba(255,240,190,0.55)'; g.lineWidth = 0.4; g.beginPath(); g.arc(0.3, 0.3, 5.6, Math.PI * 0.2, Math.PI * 0.8); g.stroke();
+        g.save(); g.rotate(-0.38);
+        lin(g, -4.6, 2.4, 4.6, 2.4, 'rgba(110,70,20,0.8)', 0.6);
+        box(g, -3.4, -2, 6.8, 3.8, 0.8, '#c89236', 'rgba(110,70,20,0.9)', 0.5);
+        for (const wx of [-2.4, -0.4, 1.6]) rect(g, wx, -1.2, 1.2, 1.2, 'rgba(110,70,20,0.75)');
+        g.restore();
+        g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 0.6; g.beginPath(); g.arc(0, 0, 6.6, Math.PI * 1.1, Math.PI * 1.45); g.stroke();
+        break;
+      case 'etiket':
+        // asansör muayene etiketi: yeşil kare, beyaz tik, kalkık köşe (yazısız)
+        g.save(); g.rotate(0.1);
+        g.beginPath(); g.moveTo(-6.5, -6.5); g.lineTo(6.5, -6.5); g.lineTo(6.5, 3); g.lineTo(3, 6.5); g.lineTo(-6.5, 6.5); g.closePath();
+        fs(g, grad(g, -6, -6, 6, 6, [[0, '#4ac06a'], [1, '#1e7a3a']]), K, 0.8);
+        g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 0.4; g.strokeRect(-5.3, -5.3, 10.6, 10.6);
+        poly(g, [6.5, 3, 3, 6.5, 3.6, 3.6], '#d8f0dc', K, 0.5);
+        g.strokeStyle = K; g.lineWidth = 2.6; g.lineCap = 'round'; g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(-3.4, 0); g.lineTo(-1, 2.6); g.lineTo(3.6, -2.8); g.stroke();
+        g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.stroke();
         g.restore();
         break;
-      case 'keski':
-        // keski: ahşap sap, pirinç bilezik, çelik ağız (Karaköy'deki bileyicinin uzattığı)
+      case 'palamar': {
+        // palamar düğümü (ara2'nin gemicisi): bej halat, iki döngü, burgulu
+        const rope = () => {
+          g.beginPath();
+          g.moveTo(-6.4, 8); g.bezierCurveTo(-5, 3, -1, 2, 0, 0);
+          g.bezierCurveTo(1.6, -3, 7.6, -3, 7, -6.4); g.bezierCurveTo(6.4, -9.4, 1, -8.6, 0, 0);
+          g.bezierCurveTo(-1, -8.6, -6.4, -9.4, -7, -6.4); g.bezierCurveTo(-7.6, -3, -1.6, -3, 0, 0);
+          g.bezierCurveTo(1, 2, 5, 3, 6.4, 8);
+        };
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        rope(); g.strokeStyle = K; g.lineWidth = 3.4; g.stroke();
+        rope(); g.strokeStyle = '#e4d0a0'; g.lineWidth = 2.2; g.stroke();
+        g.setLineDash([0.7, 1.1]); rope(); g.strokeStyle = 'rgba(140,110,60,0.85)'; g.lineWidth = 2.2; g.stroke(); g.setLineDash([]);
+        for (const x of [-6.4, 6.4]) circle(g, x, 8, 1.1, '#e4d0a0', K, 0.5);
+        break;
+      }
+      case 'sigorta':
+        // otomatik sigorta (Ataşehir'in gece teknisyeni): beyaz modül, yeşil kol, iki vida
+        box(g, -5, -8, 10, 16, 1.2, grad(g, -5, 0, 5, 0, [[0, '#ffffff'], [1, '#c8ccd4']]), K, 0.8);
+        rect(g, -5, -1.2, 10, 0.6, 'rgba(90,100,120,0.45)'); rect(g, -5, 2.4, 10, 0.6, 'rgba(90,100,120,0.45)');
+        box(g, -2.6, -3.6, 5.2, 6.4, 0.8, '#3a3e48', K, 0.5);
+        box(g, -1.6, -4.4, 3.2, 4.6, 0.8, grad(g, -1.6, 0, 1.6, 0, [[0, '#5ad07a'], [1, '#1e8a3a']]), K, 0.6);
+        g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(-1, -3.8, 0.6, 3.2);
+        for (const y of [-6.2, 6]) { circle(g, 0, y, 1.1, '#b8bcc6', K, 0.5); lin(g, -0.7, y + 0.5, 0.7, y - 0.5, K, 0.4); }
+        break;
+      case 'ampul': {
+        // yedek lamba (ara5'te lambaları yakan görevli): armut cam, flaman, pirinç duy; hafif parıltı
+        const a = 0.28 + 0.08 * Math.sin(t * 2.2);
+        const gl = g.createRadialGradient(0, -2.4, 0.5, 0, -2.4, 9); gl.addColorStop(0, `rgba(255,220,130,${a})`); gl.addColorStop(1, 'rgba(255,220,130,0)');
+        g.fillStyle = gl; g.fillRect(-9, -11.4, 18, 18);
+        g.beginPath(); g.arc(0, -3, 5.2, Math.PI * 0.78, Math.PI * 2.22); g.quadraticCurveTo(2.2, 1.2, 2.2, 3.4); g.lineTo(-2.2, 3.4); g.quadraticCurveTo(-2.2, 1.2, -4, 0.3); g.closePath();
+        fs(g, 'rgba(255,248,220,0.6)', K, 0.8);
+        g.strokeStyle = 'rgba(140,110,70,0.8)'; g.lineWidth = 0.4; g.beginPath(); g.moveTo(-1, 3.2); g.lineTo(-1.2, -2.4); g.moveTo(1, 3.2); g.lineTo(1.2, -2.4); g.stroke();
+        g.strokeStyle = '#ffb43a'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(-1.2, -2.4); for (let k = 1; k <= 6; k++) g.lineTo(-1.2 + k * 0.4, -2.4 + (k % 2 ? -0.8 : 0)); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 0.6; g.beginPath(); g.arc(0, -3, 3.8, Math.PI * 1.05, Math.PI * 1.4); g.stroke();
+        box(g, -2.4, 3.4, 4.8, 3.8, 0.6, grad(g, -2.4, 0, 2.4, 0, [[0, '#f4cc5a'], [1, '#9a6a1e']]), K, 0.6);
+        for (const y of [4.6, 5.9]) lin(g, -2.4, y, 2.4, y - 0.4, 'rgba(110,70,20,0.8)', 0.4);
+        poly(g, [-1.2, 7.2, 1.2, 7.2, 0.6, 8.4, -0.6, 8.4], '#3a3e48', K, 0.4);
+        break;
+      }
+      case 'firca':
+        // boya fırçası (köprünün bakım ekibi): ahşap sap, metal bilezik, ucu köprü grisi
         g.save(); g.rotate(0.7);
-        box(g, -1.7, -9, 3.4, 7.6, 1.3, grad(g, -1.7, 0, 1.7, 0, [[0, '#c88a4a'], [1, '#8a5a2a']]), K, 0.7);
-        box(g, -2, -1.8, 4, 1.7, 0.4, '#d8b050', K, 0.5);
-        poly(g, [-1.1, -0.1, 1.1, -0.1, 1.2, 6.6, 0, 9, -1.2, 6.6], grad(g, -1, 0, 1, 0, [[0, '#e8ecf2'], [1, '#8a909c']]), K, 0.7);
+        box(g, -1.4, -9.4, 2.8, 8.4, 1.3, grad(g, -1.4, 0, 1.4, 0, [[0, '#c88a4a'], [1, '#8a5a2a']]), K, 0.7);
+        circle(g, 0, -8.2, 0.5, K, null);
+        box(g, -2.4, -1.2, 4.8, 3, 0.5, grad(g, -2.4, 0, 2.4, 0, [[0, '#e8ecf2'], [1, '#8a909c']]), K, 0.6);
+        poly(g, [-2.4, 1.8, 2.4, 1.8, 2.8, 5, 1.6, 8.6, -1.6, 8.6, -2.8, 5], '#d8b880', K, 0.7);
+        poly(g, [-2.7, 4.6, 2.7, 4.6, 1.6, 8.6, -1.6, 8.6], '#9aa0a8', null);
+        g.strokeStyle = 'rgba(60,50,40,0.35)'; g.lineWidth = 0.35; g.beginPath(); for (const x of [-1.2, 0, 1.2]) { g.moveTo(x, 2.2); g.lineTo(x * 1.1, 8.2); } g.stroke();
+        rr(g, -2.4, 1.8, 4.8, 6.8, 0.4); fs(g, null, K, 0.5);
         g.restore();
-        break;
-      case 'istanbulkart':
-        // eski bir ulaşım kartı: yıpranmış köşeler, temassız dalgalar (marka yok)
-        g.save(); g.rotate(0.12);
-        box(g, -7.5, -5, 15, 10, 1.6, grad(g, -7, -5, 7, 5, [[0, '#4ab0d8'], [1, '#1e6a9a']]), K, 0.8);
-        g.save(); rr(g, -7.5, -5, 15, 10, 1.6); g.clip();
-        g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.moveTo(-8, 2); g.quadraticCurveTo(-1, -2, 8, 1.6); g.lineTo(8, 3.4); g.quadraticCurveTo(-1, 0, -8, 4); g.closePath(); g.fill();
-        g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 0.4; g.beginPath(); g.moveTo(-6, -4); g.lineTo(-2, -1.4); g.moveTo(3, 4); g.lineTo(6.6, 2.2); g.stroke();
-        g.restore();
-        g.strokeStyle = '#ffffff'; g.lineWidth = 0.6;
-        for (const r of [1.2, 2.2, 3.2]) { g.beginPath(); g.arc(3.4, -1.6, r, -0.7, 0.7); g.stroke(); }
-        g.restore();
+        circle(g, -6.6, 6.4, 0.9, '#9aa0a8', K, 0.4);
         break;
       case 'cay':
-        // ince belli çay bardağı, tabağıyla; buharı tüter
+        // ince belli çay bardağı, tabağıyla; buharı tüter (Eyüp'te kahvesini kapatan çaycının son çayı)
         ellipse(g, 0, 6.4, 6.4, 1.6, '#f4f2ee', K, 0.7);
         poly(g, [-3, 6, 3, 6, 1.8, 0.6, 3.4, -5.4, -3.4, -5.4, -1.8, 0.6], grad(g, 0, -5, 0, 6, [[0, 'rgba(210,90,40,0.95)'], [1, 'rgba(150,40,18,0.95)']]), K, 0.7);
         rect(g, -3.3, -5.6, 6.6, 1.1, 'rgba(255,255,255,0.65)');
         g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(-2.4, -3.6, 0.7, 2.6);
-        g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 0.5;
-        for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(-0.8 + k * 1.6, -6.4); g.quadraticCurveTo(-2 + k * 2 + Math.sin(t * 2.4 + k) * 1.4, -8.6, 0 + Math.sin(t * 1.8 + k * 2) * 1.2, -11); g.stroke(); }
+        steam(g, -6.4, t);
         break;
-      case 'gozluk':
-        // eski gözlük: ince metal çerçeve, katlanmış saplar
-        g.strokeStyle = '#8a6a3a'; g.lineWidth = 0.8;
-        g.beginPath(); g.moveTo(-6.4, -1.4); g.lineTo(-8, 4.6); g.moveTo(6.4, -1.4); g.lineTo(8, 4.6); g.stroke();
-        for (const x of [-4, 4]) circle(g, x, 0, 3.6, 'rgba(210,236,255,0.55)', K, 0.7);
-        for (const x of [-4, 4]) { g.strokeStyle = '#c8a050'; g.lineWidth = 0.6; g.beginPath(); g.arc(x, 0, 3.6, 0, Math.PI * 2); g.stroke(); }
-        g.strokeStyle = '#c8a050'; g.lineWidth = 0.8; g.beginPath(); g.arc(0, 0.4, 1.4, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
-        for (const x of [-5.2, 2.8]) { g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 0.6; g.beginPath(); g.arc(x + 0.4, -0.6, 1.6, Math.PI * 1.1, Math.PI * 1.5); g.stroke(); }
-        break;
-      case 'fotograf':
-        // eski bir fotoğraf: beyaz kenar, soluk renkte bir kıyı ve iki kişi
-        g.save(); g.rotate(-0.12);
-        box(g, -6.5, -7.5, 13, 15, 0.5, '#f4eedc', K, 0.8);
-        // solmuş renkler: soluk mavi gök, yeşilimsi deniz, kum
-        rect(g, -5, -6, 10, 9, '#d8c8a8'); rect(g, -5, -6, 10, 4.4, '#a8c4d0'); rect(g, -5, -1.6, 10, 1.8, '#7aa4a8');
-        circle(g, 2.8, -4, 1.1, '#f4ecd4', null);
-        for (const [x, h, c] of [[-2.2, 5, '#a8584a'], [0.4, 3.2, '#5a6a8a']]) { rect(g, x - 0.6, 3 - h + 1.4, 1.2, h - 1.4, c); circle(g, x, 3 - h + 0.8, 0.8, '#7a5a48', null); }
+      case 'elfeneri': {
+        // el feneri (Şile'nin fener görevlisi, gece yolu): kısa silindir, mercek, sarı ışık konisi
+        g.save(); g.rotate(-0.2);
+        const a = 0.5 + 0.12 * Math.sin(t * 2.6);
+        g.fillStyle = grad(g, 1.6, 0, 9.4, 0, [[0, `rgba(255,236,150,${a})`], [1, 'rgba(255,236,150,0)']]);
+        g.beginPath(); g.moveTo(1.6, -3); g.lineTo(9.4, -6.4); g.lineTo(9.4, 6.4); g.lineTo(1.6, 3); g.closePath(); g.fill();
+        box(g, -8.6, -2.2, 7.2, 4.4, 1.2, grad(g, 0, -2.2, 0, 2.2, [[0, '#5a6a8a'], [1, '#2a3450']]), K, 0.7);
+        for (const x of [-7.2, -6, -4.8]) lin(g, x, -2, x, 2, 'rgba(10,14,30,0.5)', 0.4);
+        poly(g, [-1.6, -2.2, 1.2, -3.4, 1.2, 3.4, -1.6, 2.2], '#7a8aa8', K, 0.7);
+        ellipse(g, 1.4, 0, 0.9, 3.2, '#fff4c0', K, 0.5);
+        box(g, -4, -3.2, 1.8, 1.2, 0.3, '#e84a3a', K, 0.4);
+        g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(-8, -1.6, 6, 0.6);
         g.restore();
         break;
-      case 'karanfil':
-        // kurumuş karanfil: eğik sap, solmuş kırmızı, kıvrık yapraklar
-        g.strokeStyle = '#7a7a4a'; g.lineWidth = 1; g.beginPath(); g.moveTo(-1, 8.6); g.quadraticCurveTo(-2, 2, 1.4, -2.6); g.stroke();
-        ellipse(g, -3, 4, 1, 2.8, '#8a8a5a', K, 0.4, 0.8);
-        ellipse(g, 2, -3.6, 2.2, 1.6, '#8a5a3a', K, 0.5, 0.4);
-        g.beginPath(); g.moveTo(-1.6, -4); g.lineTo(-3, -7.4); g.lineTo(-1, -6); g.lineTo(0, -8.6); g.lineTo(1.4, -6.4); g.lineTo(3.4, -8.4); g.lineTo(3.6, -5.6); g.lineTo(6, -6.6); g.lineTo(5, -3.6); g.closePath();
-        fs(g, grad(g, 0, -8, 0, -3, [[0, '#a84a4a'], [1, '#6a2a2e']]), K, 0.7);
+      }
+      case 'talas': {
+        // torna talaşı (gece vardiyasının tornacısı): çelik spiral; ucu tavlama renginde (saman → kahve → mor → mavi)
+        const N = 72, turns = 3.4;
+        const path = () => {
+          g.beginPath();
+          for (let k = 0; k <= N; k++) { const u = k / N, a = u * turns * Math.PI * 2, r = 5 - u * 1.6; const x = -6 + u * 11.4 - Math.sin(a) * 2.4, y = -Math.cos(a) * r + u * 1.4 - 0.4; if (k) g.lineTo(x, y); else g.moveTo(x, y); }
+        };
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        path(); g.strokeStyle = K; g.lineWidth = 2.8; g.stroke();
+        path(); g.strokeStyle = grad(g, -8, 0, 8, 0, [[0, '#9aa0aa'], [0.3, '#e8ecf2'], [0.55, '#c8ccd4'], [0.66, '#d8b860'], [0.76, '#a8603a'], [0.86, '#7a4ab0'], [1, '#3a6ad8']]); g.lineWidth = 1.5; g.stroke();
+        path(); g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 0.35; g.stroke();
+        glint(g, -4.4, -5.4, 1.6 + Math.sin(t * 3.4) * 0.4, 0.9);
         break;
-      case 'kabuk':
-        // deniz kabuğu: yelpaze, ince kaburgalar
-        g.beginPath(); g.moveTo(0, 6.4); g.lineTo(-6.6, -1.6); g.quadraticCurveTo(-5, -7.4, 0, -7.6); g.quadraticCurveTo(5, -7.4, 6.6, -1.6); g.closePath();
-        fs(g, grad(g, 0, -7, 0, 6, [[0, '#fbe6d6'], [1, '#e2a890']]), K, 0.8);
-        g.strokeStyle = 'rgba(160,96,80,0.6)'; g.lineWidth = 0.45;
-        for (let k = -4; k <= 4; k++) { g.beginPath(); g.moveTo(0, 6); g.lineTo(k * 1.45, -7 + Math.abs(k) * 0.55); g.stroke(); }
-        box(g, -2.2, 5.2, 4.4, 2.2, 0.6, '#e8b8a0', K, 0.5);
-        break;
+      }
       case 'radyo':
-        // eski bir radyo: ahşap kasa, kumaş hoparlör, ibreli kadran, iki düğme
+        // eski bir radyo (kulenin yayın teknisyeni): ahşap kasa, kumaş hoparlör, ibreli kadran, iki düğme
         box(g, -8, -5.6, 16, 11.2, 2.2, grad(g, 0, -6, 0, 6, [[0, '#a8703a'], [1, '#6a4422']]), K, 0.8);
         box(g, -6.6, -3.8, 7.2, 7.6, 1.2, '#e8d8b0', K, 0.5);
         g.strokeStyle = 'rgba(140,110,70,0.7)'; g.lineWidth = 0.4; for (let y = -3; y < 3.6; y += 1.2) { g.beginPath(); g.moveTo(-6.2, y); g.lineTo(0.2, y); g.stroke(); }
@@ -1534,30 +1598,14 @@
         circle(g, 2.8, 2, 1.2, '#3a2a1a', K, 0.4); circle(g, 5.6, 2, 1.2, '#3a2a1a', K, 0.4);
         lin(g, -6, -5.6, -2, -9, '#5a5e68', 0.6);
         break;
-      case 'cekic':
-        // demirci çekici: ahşap sap, dövme demir baş
-        g.save(); g.rotate(-0.6);
-        box(g, -1.1, -2, 2.2, 13, 1, '#a8703a', K, 0.7); g.fillStyle = 'rgba(255,230,180,0.35)'; g.fillRect(-0.6, -1, 0.6, 11);
-        box(g, -6.4, -7, 12.8, 5.4, 1.2, grad(g, 0, -7, 0, -1.6, [[0, '#9aa0aa'], [1, '#4a4e58']]), K, 0.8);
-        g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(-5.4, -6.2, 10, 0.8);
-        g.restore();
-        circle(g, 5, -6, 1.2, '#ffb43a', null); circle(g, 6.8, -3.6, 0.7, '#ff7a2a', null);
-        break;
-      case 'anahtar':
-        // Ataşehir'de fidye yazılımından geri alınan anahtar: pirinç, halkasında küçük bir devre izi
-        g.save(); g.rotate(-0.5);
-        circle(g, 0, -4.6, 4, grad(g, -4, -8, 4, -1, [[0, '#ffe08a'], [1, '#b8862e']]), K, 0.8);
-        circle(g, 0, -4.6, 1.7, '#1a1430', K, 0.5);
-        box(g, -1.2, -1, 2.4, 10.4, 0.8, grad(g, -1, 0, 1, 0, [[0, '#f4cc5a'], [1, '#9a6a1e']]), K, 0.7);
-        box(g, 1, 5.4, 3.2, 1.8, 0.4, '#d8a840', K, 0.6); box(g, 1, 7.8, 2.4, 1.6, 0.4, '#d8a840', K, 0.6);
-        lin(g, -2, -5.8, 2, -5.8, 'rgba(58,224,255,0.9)', 0.5);
-        g.restore();
-        break;
-      case 'lale':
-        lin(g, 0, 7.6, 0, -1, '#2a8a3a', 1.2);
-        ellipse(g, -2.6, 4, 1.4, 3.6, '#3aa04a', K, 0.5, -0.6); ellipse(g, 2.6, 4.4, 1.4, 3.6, '#3aa04a', K, 0.5, 0.6);
-        g.beginPath(); g.moveTo(-4, -7); g.quadraticCurveTo(-4.4, -0.4, 0, -0.4); g.quadraticCurveTo(4.4, -0.4, 4, -7); g.lineTo(2, -4.6); g.lineTo(0, -8); g.lineTo(-2, -4.6); g.closePath();
-        fs(g, grad(g, -4, -8, 4, 0, [[0, '#ff5a5a'], [1, '#b81a2a']]), K, 0.8);
+      case 'ekmek':
+        // sabah ekmeği (şafakta fırın): kubbeli somun, üç çizik, buharı tüter
+        g.beginPath(); g.moveTo(-8, 5.4); g.bezierCurveTo(-8.6, -1, -4, -4.4, 0, -4.4); g.bezierCurveTo(4, -4.4, 8.6, -1, 8, 5.4); g.quadraticCurveTo(0, 6.8, -8, 5.4); g.closePath();
+        fs(g, grad(g, 0, -4.4, 0, 6, [[0, '#e8a850'], [0.6, '#c4782e'], [1, '#8a4e1e']]), K, 0.8);
+        g.strokeStyle = '#f8dca0'; g.lineWidth = 0.9; g.lineCap = 'round';
+        g.beginPath(); for (const x of [-4.2, 0, 4.2]) { g.moveTo(x - 1.6, 1.6); g.quadraticCurveTo(x - 0.4, -1.6, x + 1.4, -2.6); } g.stroke();
+        g.fillStyle = 'rgba(255,240,200,0.45)'; g.beginPath(); g.ellipse(-3.6, -2.6, 2.4, 0.7, -0.35, 0, Math.PI * 2); g.fill();
+        g.save(); g.translate(1, 0); steam(g, -5, t); g.restore();
         break;
       default:
         // çizimi henüz olmayan parça: yumuşak ışıklı bir taş

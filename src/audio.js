@@ -321,7 +321,7 @@
   }
   // ---------------- ortam sesleri ----------------
   // Sürekli katmanlar (süzülmüş gürültü: deniz, rüzgâr, şehir uğultusu, motor) ve rastgele olaylar
-  // (martı, vapur düdüğü, damla, örs, kuş, klavye...). Hikâye sahnelerinde ve bölümlerin arka planında çalar.
+  // (martı, vapur düdüğü, damla, şalter, kuş, klavye...). Hikâye sahnelerinde ve bölümlerin arka planında çalar.
   let ambBus = null, amb = null, ambTimer = null;
   function loopNoise() {
     if (!noiseBuf) noise(ac.currentTime, 0.01, 0.0001, 100, sfxBus);
@@ -346,7 +346,6 @@
         o.connect(f).connect(g).connect(out); o.start(); nodes.push(o); lfo(0.5, 0.06, g.gain);
         break;
       }
-      case 'fire': { const a = nz('bandpass', 1800, 0.5, 0.35); lfo(7, 0.2, a.g.gain); nz('lowpass', 200, 0.5, 0.5); break; }
       case 'hum': {
         // sunucu/klima uğultusu: 100 Hz ve harmonikleri, hafif fan hışırtısı
         for (const [f, v] of [[100, 0.12], [200, 0.05], [300, 0.025]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = v; o.connect(g).connect(out); o.start(); nodes.push(o); }
@@ -373,7 +372,6 @@
       case 'gull': for (let i = 0; i < 2 + Math.floor(Math.random() * 2); i++) { osc('sawtooth', 1350 + Math.random() * 200, t + i * 0.32, 0.26, 0.022, B, 0.62, 0.03); osc('sine', 1400, t + i * 0.32, 0.22, 0.035, B, 0.65, 0.03); } break;
       case 'horn': for (const f of [98, 147]) osc('sawtooth', f, t, 1.8, 0.035, B, 1, 0.25); osc('sine', 98, t, 1.9, 0.12, B, 1, 0.25); break;
       case 'drip': { osc('sine', 1300 + Math.random() * 500, t, 0.09, 0.08, B, 0.45); osc('sine', 1100, t + 0.21, 0.08, 0.025, B, 0.5); osc('sine', 950, t + 0.43, 0.08, 0.01, B, 0.5); break; }
-      case 'forge': { for (const [f, v, d] of [[820, 0.07, 0.9], [1270, 0.05, 0.7], [2030, 0.035, 0.5], [2810, 0.025, 0.35], [3640, 0.015, 0.25]]) osc('sine', f, t, d, v, B, 1, 0.002); noise(t, 0.06, 0.25, 4000, B, true); break; }
       case 'step': for (let i = 0; i < 4; i++) noise(t + i * 0.42, 0.06, 0.12, 500, B); break;
       case 'ding': osc('sine', 1318, t, 0.6, 0.06, B); osc('sine', 988, t + 0.18, 0.8, 0.06, B); break;
       case 'keys': for (let i = 0; i < 6 + Math.floor(Math.random() * 8); i++) noise(t + i * (0.06 + Math.random() * 0.1), 0.02, 0.07, 3500, B, true); break;
@@ -391,6 +389,7 @@
       case 'beep': for (let i = 0; i < 1 + Math.floor(Math.random() * 3); i++) osc('square', [1760, 2093, 1568][i % 3], t + i * 0.12, 0.05, 0.012, B); break;
       case 'thunder': { noise(t, 2.4, 0.5, 220, B); noise(t + 0.05, 0.4, 0.3, 900, B); break; }
       case 'tick': for (let i = 0; i < 8; i++) noise(t + i * 0.5, 0.02, i % 2 ? 0.08 : 0.12, i % 2 ? 2600 : 3400, B, true); break;
+      case 'salter': noise(t, 0.015, 0.14, 4200, B, true); osc('triangle', 1900, t, 0.03, 0.03, B, 0.6); noise(t + 0.13, 0.03, 0.16, 1500, B); osc('triangle', 140, t + 0.13, 0.08, 0.08, B, 0.6); break; // şalter: tık-tok
       case 'creak': osc('sawtooth', 90 + Math.random() * 40, t, 0.6, 0.02, B, 1.5, 0.2); break;
       // Karaköy ve Tünel
       case 'chain': for (let i = 0; i < 6 + Math.floor(Math.random() * 6); i++) { const d = i * (0.045 + Math.random() * 0.03); osc('sine', 2200 + Math.random() * 1600, t + d, 0.05, 0.018, B, 0.9, 0.002); noise(t + d, 0.02, 0.04, 4200, B, true); } break; // palanga zinciri
@@ -404,8 +403,8 @@
   }
   // ad: { katmanlar: [[tür, ses]], olaylar: [[tür, ortalama aralık sn]] }
   const AMB = {
-    // giriş: şafakta Ümraniye; atölyenin ocağı sessizce yanar
-    sabah: { beds: [['city', 0.06], ['fire', 0.05]], events: [['bird', 2.2], ['car', 9]] },
+    // giriş: şafakta Ümraniye; zemin kattaki fırının fanı sessizce uğuldar
+    sabah: { beds: [['city', 0.06], ['hum', 0.04]], events: [['bird', 2.2], ['car', 9]] },
     plaza: { beds: [['city', 0.12], ['wind', 0.05]], events: [['step', 4], ['ding', 7], ['car', 6]] },
     // Karaköy (Tersane Caddesi): hırdavatçılar, zincir, çekiç, kepenk, T1'in zili, kamyonet, Haliç'ten tek vapur düdüğü
     karakoy: { beds: [['city', 0.08], ['murmur', 0.03]], events: [['chain', 5], ['clink', 4], ['shutter', 16], ['tram', 14], ['van', 10], ['horn', 24]] },
@@ -413,8 +412,10 @@
     tunel: { beds: [['cable', 0.1], ['cave', 0.08]], events: [['clack', 2.5], ['cable', 9], ['drip', 7], ['creak', 11]] },
     // Tünel Meydanı ve İstiklal: kalabalığın uğultusu, adımlar, T2'nin zili
     istiklal: { beds: [['murmur', 0.1], ['city', 0.05]], events: [['step', 3], ['talk', 4], ['t2', 12], ['bird', 9]] },
-    // ara4: hanın üst katındaki bileyici; aşağıdan sokak, uzaktan tramvay ve vapur
+    // eski ara4 (hanın üst katı): aşağıdan sokak, uzaktan tramvay; yeni ara4 'istasyon'u kullanır
     atolye: { beds: [['city', 0.04], ['murmur', 0.015]], events: [['chain', 13], ['tram', 18], ['step', 15]] },
+    // ara4: Tünel'in üst istasyonu; tuğla tonozda uğultu, peron kalabalığı, seyrek gıcırtı ve ray eki
+    istasyon: { beds: [['hum', 0.05], ['murmur', 0.05]], events: [['creak', 9], ['clack', 7], ['step', 5]] },
     sarnic: { beds: [['cave', 0.14]], events: [['drip', 1.6]] },
     kopru: { beds: [['engine', 0.16], ['wind', 0.06]], events: [['car', 3]] },
     camlica: { beds: [['wind', 0.1]], events: [['bird', 5], ['car', 12]] },
@@ -445,8 +446,8 @@
     // Sanayi: torna, kaynak, kepenk, uzak otoyol uğultusu
     imes: { beds: [['city', 0.05], ['hum', 0.05]], events: [['lathe', 6], ['weld', 8], ['shutter', 15]] },
     des: { beds: [['hum', 0.08], ['city', 0.03]], events: [['beep', 7], ['creak', 9]] },
-    // Kadosan: tornacı, kalıpçı, motorcu; sıranın ortasındaki tek dövmeciden ara sıra bir çekiç sesi
-    kadosan: { beds: [['hum', 0.05], ['city', 0.04], ['fire', 0.02]], events: [['lathe', 7], ['weld', 10], ['forge', 12], ['creak', 8], ['shutter', 16]] },
+    // Kadosan: tornacı, kalıpçı, motor sarımcısı; gece dükkânları kapanır, sabahçılar açılır
+    kadosan: { beds: [['hum', 0.05], ['city', 0.04]], events: [['lathe', 7], ['weld', 10], ['creak', 8], ['shutter', 12]] },
     mahalle: { beds: [['city', 0.1], ['murmur', 0.05]], events: [['bird', 5], ['car', 6], ['step', 5], ['ding', 14]] },
     plazadis: { beds: [['city', 0.12], ['engine', 0.05], ['wind', 0.04]], events: [['car', 3], ['ding', 12]] },
     // Ümraniye'de çatılar: rüzgâr, aşağıdan şehrin sabahı, kuşlar

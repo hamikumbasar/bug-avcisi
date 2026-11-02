@@ -19,31 +19,28 @@ görünüyorsa öyle çizilir.
 
 ## Hikâye
 
-Oyun yazısız bir hikâye anlatır. Kahraman Ümraniye'de bir binada yaşar: altta demir dövdüğü atölye, üstte gece
-kod yazdığı oda. İki iş, iki dünya; ikisinin arasında kalmıştır. Büyük şehirde kendine bir yer arar.
-İçinde bir yas taşır; kimin için olduğu hiçbir yerde söylenmez.
+Oyun yazısız bir hikâye anlatır. Kahraman Ümraniye'de yaşayan genç bir yazılımcıdır. Bütün geceyi bir deploy ile
+geçirmiş, şafakta evinden başı ekranda çıkar ve şehri Maslak'tan Ümraniye'ye bir gün ve bir gecede, bug kovalayarak geçer.
 
-İstanbul iki katmanlıdır. **Yukarıda** bugünün şehri var: Maslak, Şişli, Ataşehir'in kuleleri, Boğaz Köprüsü,
-Çamlıca. **Aşağıda** eski İstanbul: Karaköy, Üsküdar, Yerebatan, Eyüp, Şile, sanayi. Kahraman iki katman
-arasında metrobüs, metro, Marmaray, tramvay, Tünel, dolmuş ve taksiyle gidip gelir. Yukarıda çalışarak kaçar,
-aşağı indikçe yüzleşir. Oyun bu ikiliği çözmez: sonunda kahraman aynı binaya döner ve atölyeyle odasının
-arasında, kapının önündeki taburelerden birine oturur. Öbür tabure boş kalır.
+İstanbul eski ve yeni katmanları üst üste çalışan büyük bir sisteme benzer. **Yukarıda** bugünün şehri var: Maslak,
+Şişli, Ataşehir'in kuleleri, Boğaz Köprüsü, Çamlıca. **Aşağıda** eski İstanbul: Tünel, Üsküdar, Yerebatan, Eyüp, Şile,
+sanayi. Kahraman her dünyanın sonunda başını ekrandan biraz daha kaldırır ve şehri çalışır tutanlardan birini görür:
+camı silen işçi, Tünel'in operatörü, son ışıkları söndüren temizlikçi, palamarı atan gemici, şalteri kaldıran teknisyen,
+sarnıcın lambalarını yakan görevli, köprünün gece ekibi, kahvesini kapatan çaycı, fenerin görevlisi, gece vardiyasının
+tornacısı, kulenin teknisyeni, şafakta ekmek çıkaran fırıncı. Oyunun sonunda son deploy yeşile döner; kahraman laptopunu
+kapatır ve sokağında şehrin çalışmasını seyreder.
 
-Demircilik oyunda az ve yerinde görünür: girişte atölyenin ocağı, Tünel'den sonra Karaköy'de eski bir hanın üst katında
-yaşlı bileyicinin uzattığı keski (yanında boş bir tabure durur),
-Yerebatan'ın suyunda örsün başındaki kendi yansıması, Kadosan'daki tek dövmeci ve sondaki atölye.
-
-- **Sahneler:** oyunun başında, her dünyanın sonunda ve en sonda kısa, sessiz sahneler var. Tek kelime yok;
-  hikâyeyi ışık, kompozisyon, hareket ve şehir sesleri anlatır. Işık dili Edward Hopper'ın resimlerinden
-  esinlidir (tablolar kopyalanmaz): sert ışık, düz renk alanları, cam ardında ya da tek lambanın altında tek
-  başına insanlar. Herhangi bir tuşla ya da dokunarak atlanabilirler.
+- **Sahneler:** Oyunun başında, her dünyanın sonunda ve en sonda kısa, sessiz sahneler var. Tek kelime yok; hikâyeyi
+  ışık, kompozisyon, hareket ve şehir sesleri anlatır. Ekranın soğuk mavisi ile şehrin sıcak okrası hikâyenin iki
+  rengidir. Işık dili Edward Hopper'ın resimlerinden esinlidir (tablolar kopyalanmaz). Sahneler herhangi bir tuşla ya
+  da dokunarak atlanabilir.
 - **Eyüp:** oyunun en sessiz dünyası. Az düşman, sade müzik; 3. bölümde düşman, patron, süre ve müzik yok:
-  tepeye yürürsün ve bölüm iki kişilik bir bankta biter.
+  tepeye yürürsün ve bölüm tepede bir bankta biter.
 - **Ufuktaki ev:** Çamlıca Kulesi birçok dünyanın ufkunda görünür; ilerledikçe yaklaşır.
-- **Hatıra parçaları:** her dünyanın 2. bölümünde, yoldan ayrılan yüksek bir köşede bir parça var:
-  eski bir kartvizit, keski (Tünel'in duvarındaki bakım nişinde), eski bir ulaşım kartı, ince belli çay bardağı, anahtar, gözlük, eski bir fotoğraf,
-  kurumuş karanfil, deniz kabuğu, demirci çekici, lale, eski bir radyo. Topladıkların kalıcı olarak kaydedilir;
-  oyunun sonunda ve Bölüm seç ekranında yan yana görünür.
+- **Hatıra parçaları:** Her dünyanın 2. bölümünde, yoldan ayrılan yüksek bir köşede şehri çalışır tutanlardan bir parça
+  var: cam çekçeği, Tünel jetonu, asansör muayene etiketi, palamar düğümü, sigorta, yedek lamba, boya fırçası, ince belli
+  çay bardağı, el feneri, torna talaşı, eski bir radyo, sıcak ekmek. Topladıkların kalıcı olarak kaydedilir; oyunun
+  sonunda ve Bölüm seç ekranında yan yana görünür.
 - **Ses:** her bölümün kendi şehir sesi var (Karaköy'de zincir ve çekiç sesleri, Tünel'in halatı, metrobüs, vapur düdüğü ve martılar,
   damlayan su, teleferiğin halatı, gece yolunda tek tük araba, torna ve kaynak).
 
@@ -69,7 +66,7 @@ noktası ve gülümseten küçük anlar var. Süre 300'den 430 saniyeye çıkar.
 | 7 Köprü | yan rüzgâr ve kirişlerin korunağı, halat makaraları ve fırlatan tampon, rüzgârla sallanan bakım sepetleri |
 | 8 Eyüp | yükseğe sektiren çamaşır ipleri, teleferik ve direk kolları, sessiz tepe |
 | 9 Şile | farların aydınlattığı yol (araç tavanında yolculuk; dolmuş durakta binilene dek bekler), oto yıkama fırçaları ve köpük baloncukları, fener ışığında beliren basamaklar |
-| 10 Sanayi | yürüyen bantlar ve yığılan koliler, hidrolik presler, kızgın demir, sıçratan şahmerdan |
+| 10 Sanayi | yürüyen bantlar, presler, şahmerdan |
 | 11 Çamlıca | sisle beliren cam teraslar, dolap asansörler, fırlatan yayın dalgaları |
 | 12 Ümraniye | şafakla açılan kepenkler ve tezgâhlar, vinç kancaları, önceki dünyaların düzenekleriyle eve giden yol |
 
@@ -87,7 +84,7 @@ parçasını toplamak. Her bölümün başındaki İstanbul haritası rotayı, b
 | 7 | Boğaz Köprüsü | yukarı | gece | Ayak · Halatlar · Tepe | DDoS Bulutu |
 | 8 | Eyüp | aşağı | gece yarısı | Balat Yokuşu · Teleferik (kabinlerin üstünde) · Tepe (sessiz) | yok |
 | 9 | Şile | aşağı | gece yarısından sonra | Gece Yolu (orman kenarı) · Benzin İstasyonu · Fener (fırtına) | Sonsuz Döngü |
-| 10 | Sanayi (Dudullu) | yukarı + aşağı | gece yarısından sonra → şafak öncesi | İMES (gece vardiyası: torna, kaynak, CNC) · DES (depo rafları, forkliftler) · Kadosan (tornacı, kalıpçı, tek bir dövmeci, motorcu; dolaşık kablolar) | Spagetti Kod |
+| 10 | Sanayi (Dudullu) | yukarı + aşağı | gece yarısından sonra → şafak öncesi | İMES (gece vardiyası: torna, kaynak, CNC) · DES (depo rafları, forkliftler) · Kadosan (tornacı, kalıpçı, CNC atölyesi, motor sarımcısı; dolaşık kablolar) | Spagetti Kod |
 | 11 | Çamlıca | yukarı | şafak öncesi | Tepe Yolu (fıstık çamları) · Asansör (cam boşluk) · Yayın Odası | Mavi Ekran |
 | 12 | Ümraniye | ev | şafak → sabah | Çarşı (şafakta; bakkal, fırın, çay ocağı, erik ağacı) · Yeni Plazalar (M5) · Çatı (apartmanın çatısı: su depoları, güneş panelleri, güvercinlik) | Teknik Borç |
 
@@ -189,7 +186,7 @@ python3 tools/bolumler.py   # bölümleri yeniden üret (src/levels.js)
   İstanbul ağaçları da burada: `cinar`, `erguvan`, `erik`, `fistikCami` (her biri kendi tohumuyla, renkleri değiştirilebilir).
 - `src/places.js`: bölüm mekânları (gökdelenin içi, sunucu odası, sarnıç, fırtına, Ataşehir...).
 - `src/places2.js`: v2.0 mekânları: eski çizimlerin başka ışıktaki hâlleri ve yeni çizimler (plaza lobisi,
-  Eyüp'ün teleferiği ve tepesi, Şile yolu, benzin istasyonu, Şile Feneri, DES, Kadosan'ın atölye sırası,
+  Eyüp'ün teleferiği ve tepesi, Şile yolu, benzin istasyonu, Şile Feneri, DES, Kadosan'ın dükkân sırası,
   Ümraniye'nin şafağı ve çatıları).
 - `src/rides.js`: bonus binişleri: metrobüs, tramvay, minibüs, taksi ve metro çizimleri, duraklar, sokak arka planları.
 - `src/story.js`: yazısız hikâye sahneleri (giriş, 11 ara sahne, son).
@@ -209,7 +206,7 @@ oynamak için zip'ini indirip yerelde aç (`python3 -m http.server`).
 | Sürüm | Tarih | İçerik | Kaynak |
 |---|---|---|---|
 | v2.2 | 30 Ekim 2026 | Elle tasarlanmış 36 bölüm: her dünyanın kendi düzeneği (terazi, trafik, vapur, borsa panoları, sandal ve Medusa, rüzgâr, çamaşır ipi, dolmuş durağı, presler, sis, vinç), her bölümde gizli yer, 3 altın simit ve kayıt noktaları; canlar sonsuz (oyun bitmez) | [`ef9a3df`](https://github.com/hamiKumbasae/bug-avcisi/tree/ef9a3df7067d2a691ab086680b6b356098524a50) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/ef9a3df7067d2a691ab086680b6b356098524a50.zip) |
-| v2.1 | 29 Ekim 2026 | İki arada: demircilik az ve yerinde, yeni son (aynı binada, atölyeyle odasının arasında), 12-3 Çatı, Kadosan'da tek dövmeci, İMES'te CNC; İstanbul ağaçları (çınar, erguvan, erik, fıstık çamı); Eyüp'te ve Şile'de görünmeyen ay düzeldi, 12-1 şafakta | [`bad79db`](https://github.com/hamiKumbasae/bug-avcisi/tree/bad79dbe653d6926ca00d016f02082529b5a2061) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/bad79dbe653d6926ca00d016f02082529b5a2061.zip) |
+| v2.1 | 29 Ekim 2026 | Yeni son, 12-3 Çatı, Kadosan'ın dükkân sırası, İMES'te CNC; İstanbul ağaçları (çınar, erguvan, erik, fıstık çamı); Eyüp'te ve Şile'de görünmeyen ay düzeldi, 12-1 şafakta | [`bad79db`](https://github.com/hamiKumbasae/bug-avcisi/tree/bad79dbe653d6926ca00d016f02082529b5a2061) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/bad79dbe653d6926ca00d016f02082529b5a2061.zip) |
 | v2.0 | 29 Ekim 2026 | Yeni hikâye ve yapı: iki katmanlı İstanbul, tek gün ve gece, 12 dünya yeni sırayla (Şişli, Üsküdar, Eyüp, Şile, Sanayi yeni), Eyüp'ün sessiz tepesi, 11 patron, 11 biniş (Marmaray, gece dolmuşları), o günün gerçek ayı, yeni sahneler ve 12 yeni hatıra parçası; kedi, bayrak ve gereksiz camiler çıktı | [`6509f80`](https://github.com/hamiKumbasae/bug-avcisi/tree/6509f80dbdbe385ec1f642c11827f887f3562bee) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/6509f80dbdbe385ec1f642c11827f887f3562bee.zip) |
 | v1.0 | 29 Ekim 2026 | 12 dünya, 36 bölüm, 12 patron; 10 bonus binişi (metro, metrobüs, tramvay, minibüs, taksi, Tünel füniküleri); Ataşehir dünyası; yazısız hikâye ve 12 hatıra parçası | [`2a82261`](https://github.com/hamiKumbasae/bug-avcisi/tree/2a822611a7d55d2daf7f049f5052164add01e3b4) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/2a822611a7d55d2daf7f049f5052164add01e3b4.zip) |
 
