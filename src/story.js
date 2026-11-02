@@ -524,7 +524,7 @@
       const MX = 56;
       const give = seg(t, 6.2, 7.2);
       const master = { pose: 'sit', dir: 1, shirt: '#6a4a3a', pants: '#3a3030', hair: '#e8e4dc', skin: '#e0b090', glasses: true, phase: t };
-      if (give > 0) master.reach = [lerp(16, 34, give), lerp(-40, -52, give)];
+      if (give > 0) master.reach = [lerp(16, 40, give), lerp(-40, -52, give)];
       else master.reach = [16 + Math.sin(t * 6) * 3, -40];
       // ustanın yerdeki kısa gölgesi
       lightPatch(g, [MX - 2, 214, MX + 8, 214, MX - 4, 224, MX - 16, 224], HOP.ink, 0.35);
@@ -534,12 +534,12 @@
         A.ellipse(g, MX + 20, 192, 9, 4, '#d8dce4', A.K, 0.5);
         for (let i = 0; i < 6; i++) { const k = ((t * 0.9 + i / 6) % 1); A.circle(g, MX + 16 + i * 1.6, 192 + k * 22, 0.7, `rgba(235,240,255,${1 - k})`, null); }
       } else {
-        const hx = MX + lerp(16, 34, give) * 0.54, hy = 214 + lerp(-40, -52, give) * 0.54;
+        const hx = MX + lerp(16, 40, give) * 0.54, hy = 214 + lerp(-40, -52, give) * 0.54;
         A.box(g, hx, hy - 1, 9, 2, 0.8, '#b07a42', A.K, 0.4); A.box(g, hx + 9, hy - 0.6, 6, 1.2, 0.3, '#d8dce4', null);
         if (t > 7.2 && Math.floor(t * 6) % 2) glow(g, hx + 14, hy, 5, 'rgba(255,255,255,A)', 0.9);
       }
       // kahraman sağdan karanlıktan girer, ışığın kenarında durur, eli uzanır
-      const HX = 124;
+      const HX = 114;
       const hx = t < 4.4 ? lerp(280, HX, clamp01((t - 1) / 3.4)) : HX;
       // yere düşen sert gölgesi: lambadan uzağa, sağa uzar
       // (gölge yalnız ışık lekesinin içinde görünür)
@@ -550,7 +550,7 @@
         g.restore();
       }
       if (t < 4.4) hero(g, hx, 214, 54, { pose: 'walk', dir: -1, phase: t * 1.3, bag: true });
-      else hero(g, HX, 214, 54, { pose: 'stand', dir: -1, bag: true, reach: t > 7.6 ? [26, -54] : undefined });
+      else hero(g, HX, 214, 54, { pose: 'stand', dir: -1, bag: true, reach: t > 7.6 ? [34, -54] : undefined });
     },
   };
 
@@ -742,7 +742,7 @@
       A.box(g, 134, 136, 8, 42, 3, HOP.bordo); A.box(g, 112, 172, 30, 7, 3, HOP.bordo);
       if (t < 9.5) {
         // oturuyor, geriye (geldiği yakaya) dönük; dizinde laptop
-        A.box(g, 100, 164, 10, 14, 3, '#3a3440');
+        A.box(g, 100, 176, 10, 14, 3, '#3a3440');
         // ekrandan başını kaldırıp cama, Çamlıca'nın ışığına döner
         hero(g, 134, 188, 46, { pose: 'sit', dir: -1, bag: false, typing: t < 3.2, phase: t, away: t > 7 && t < 8.7 });
         const lid = seg(t, 8.6, 9.3);
