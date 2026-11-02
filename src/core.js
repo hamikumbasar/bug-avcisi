@@ -214,6 +214,8 @@
     // altın çarklar soldan sağa 0, 1, 2; bu koşuda daha önce alınanlar yeniden çıkmaz
     G.golds.sort((a, b) => a.x - b.x);
     { const gm = (S.golds && S.golds[idx]) || 0; G.golds.forEach((g, k) => { g.k = k; if ((gm >> k) & 1) g.taken = true; }); }
+    // hatıra parçası da öyle: bu koşuda alındıysa ölüp kayıt noktasından dönünce yeniden 2000 puan vermez
+    if (G.piece && S.pieces && S.pieces[G.world]) G.piece.taken = true;
     setupDoors(G, L);
     // kayıt noktasından başla
     if (S.checkpoint && S.checkpoint.stage === idx && G.checkpoints.length) {
@@ -278,7 +280,7 @@
       }
       if (oneway) {
         for (const p of G.plats) {
-          if (b.x < p.x + p.w && b.x + b.w > p.x && prevBottom <= p.y + 0.002 + Math.max(0, p.dy) && b.y + b.h >= p.y) {
+          if (b.x < p.x + p.w && b.x + b.w > p.x && prevBottom <= p.y + 0.002 + Math.abs(p.dy) && b.y + b.h >= p.y) {
             b.y = p.y - b.h; res.down = true; res.plat = p; return res;
           }
         }
@@ -441,6 +443,7 @@
       const grp = o.grp || 'a';
       G.levers.push({ x: o.x, y: o.y, grp, t: -9, pulse: o.pulse || 0, back: 0 }); G.grid[o.y * G.W + o.x] = T.LEVER;
       if (o.on !== undefined || !(grp in G.power)) G.power[grp] = o.on !== false;
+      G.levers[G.levers.length - 1].rest = G.power[grp];   // yaylı şalterin döneceği duruş
     } else if (o.k === 'izgara') {
       // elektrikli ızgara: gruba elektrik varken üstüne basanı çarpar (bug'ları da)
       const grp = o.grp || 'a';
@@ -921,14 +924,16 @@
     const lv = G.levers.find((l) => l.x === tx && l.y === ty);
     if (!lv || G.t - lv.t < 0.3) return;
     lv.t = G.t; G.power[lv.grp] = !G.power[lv.grp];
-    if (lv.pulse) lv.back = lv.pulse;   // yaylı şalter: bir süre sonra kendiliğinden geri döner
+    // yaylı şalter: bir süre sonra kendiliğinden duruşuna döner; elle duruşuna getirildiyse sayaç durur
+    // (eskiden süre bitince yeniden çevrilirdi: iki kez basınca grup ters durumda kalıyordu)
+    if (lv.pulse) lv.back = G.power[lv.grp] === lv.rest ? 0 : lv.pulse;
     ev(G, G.power[lv.grp] ? 'powerup' : 'powerdown');
   }
   function updateLevers(G, dt) {
     for (const lv of G.levers) {
       if (!lv.back) continue;
       lv.back = Math.max(0, lv.back - dt);
-      if (!lv.back) { lv.t = G.t; G.power[lv.grp] = !G.power[lv.grp]; ev(G, G.power[lv.grp] ? 'powerup' : 'powerdown'); }
+      if (!lv.back && G.power[lv.grp] !== lv.rest) { lv.t = G.t; G.power[lv.grp] = lv.rest; ev(G, G.power[lv.grp] ? 'powerup' : 'powerdown'); }
     }
   }
   // ---------------- Yerebatan: sandal, Medusa, taşkın ----------------
@@ -1148,7 +1153,9 @@
     const p = G.player;
     G.bubbles = G.bubbles.filter((b) => {
       b.age += dt;
+      const ox = b.x, oy = b.y;
       b.y += b.vy * dt; b.x = b.x0 + Math.sin(b.age * 2.2) * 0.35;
+      b.dx = b.x - ox; b.dy = b.y - oy;   // üstündekini (oyuncu, düşman) yanlara da taşısın
       if (p.plat === b && p.onGround) b.stood += dt;
       const pop = b.stood > b.life || b.y < b.top;
       if (pop) {
@@ -2818,7 +2825,9 @@
           if (e.state !== 'bonk' && p.vy > 0 && p.prevBottom <= e.y + 0.5) {
             const n = e.carry === true ? 5 : e.carry ? e.carry + 1 : 1;
             for (let k = 0; k < n; k++) G.fx.push({ k: 'simitpop', x: e.x + (k - (n - 1) / 2) * 0.7, y: e.y - 0.6, t: 0 });
-            addSimit(G, n); addScore(G, 200, e.x + e.w / 2, e.y);
+            // çalınan çarklar geri döner ama puanları ilk alındığında verilmişti: yalnız gagadaki yeni çark puanlanır
+            const stolen = typeof e.carry === 'number' ? e.carry : 0;
+            addSimit(G, n); G.S.score -= 100 * stolen; addScore(G, 200, e.x + e.w / 2, e.y);
             e.state = 'bonk'; e.st = 0; e.carry = false; e.vx = 3.2; e.vy = -3;
             p.vy = inp.jump ? -14 : -9; p.jumping = inp.jump; p.y = e.y - p.h; p.sq = -0.3; p.sqv = 0;
             G.fx.push({ k: 'stomp', x: e.x + e.w / 2, y: e.y + 0.2, t: 0 });

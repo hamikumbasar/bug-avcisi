@@ -1442,5 +1442,48 @@ const mkBug = (x, y, vx) => ({ kind: 'bug', x, y: y + 0.125, w: 0.875, h: 0.875,
   ok(hand.length >= 3 && hand.length % 3 === 0 && hand.every((L) => LV.slice(0, NL).filter((M) => M.world === L.world).every((M) => M.hand)), `elle tasarlanan dünyalar bütün bölümleriyle (${hand.length / 3} dünya)`);
 }
 
+// ---------- düzeltmeler: yükselen platform, yaylı şalter, hatıra parçası ----------
+{
+  // yükselen platforma düşen oyuncu içinden geçmez (eskiden yaklaşık 40 denemenin 7'sinde geçiyordu)
+  const rows = []; for (let y = 0; y < 14; y++) rows.push('.'.repeat(30));
+  rows[1] = '..P' + '.'.repeat(27);
+  const i = custom(rows, { objs: [{ k: 'ray', x: 5, y0: 2, y1: 13, w: 3, grp: 'a', v: 3 }] });
+  let through = 0;
+  for (let k = 0; k < 40; k++) {
+    const G = BA.loadStage(BA.newRun(), i), pl = G.plats[0];
+    run(G, NONE, 0.2 + k * 0.013);
+    const p = G.player; p.x = pl.x + 1; p.y = pl.y - 3 - k * 0.0137; p.vy = 4; p.onGround = false; p.plat = null;
+    let landed = false;
+    run(G, NONE, 1.2, (g) => { if (g.player.onGround && g.player.plat === pl) { landed = true; return true; } return g.player.y > pl.y + 1; });
+    if (!landed) through++;
+  }
+  ok(through === 0, `yükselen platformun içinden düşülmez (${through}/40 düştü)`);
+}
+{
+  // yaylı şalter iki kez çevrilince ters durumda takılı kalmaz
+  const rows = []; for (let y = 0; y < 14; y++) rows.push('.'.repeat(30));
+  rows[11] = '.....P' + '.'.repeat(24); rows[12] = rows[13] = '#'.repeat(30);
+  const i = custom(rows, { objs: [{ k: 'salter', x: 5, y: 9, grp: 'c', on: false, pulse: 2.5 }] });
+  const G = BA.loadStage(BA.newRun(), i);
+  let flips = 0, last = G.power.c;
+  run(G, (g, t) => ({ jump: t < 0.05 || (t > 0.7 && t < 0.75) }), 8, (g) => { if (g.power.c !== last) { flips++; last = g.power.c; } return false; });
+  ok(flips === 2 && G.power.c === false, `yaylı şalter iki çevrilişten sonra duruşunda kalır (${flips} değişim, son: ${G.power.c})`);
+  const G2 = BA.loadStage(BA.newRun(), i);
+  run(G2, (g, t) => ({ jump: t < 0.05 }), 4);
+  ok(G2.power.c === false, 'yaylı şalter tek çevrilişte süre bitince duruşuna döner');
+}
+{
+  // hatıra parçası aynı koşuda ölüp dönünce yeniden puan vermez
+  const S = BA.newRun();
+  let G = null, idx = -1;
+  for (let k = 0; k < NL && idx < 0; k++) { const g = BA.loadStage(BA.newRun(), k); if (g.piece) idx = k; }
+  G = BA.loadStage(S, idx);
+  const pc = G.piece, p = G.player;
+  p.x = pc.x; p.y = pc.y; BA.step(G, NONE, dt);
+  ok(pc.taken && S.pieces[G.world], 'hatıra parçası alındı');
+  BA.afterDeath(S); G = BA.loadStage(S, idx);
+  ok(G.piece.taken, 'ölüp kayıt noktasından dönünce hatıra parçası yeniden puan vermez');
+}
+
 console.log(fails ? `${fails} hata, ${passes} geçti` : `core: ${passes} denetim geçti`);
 process.exit(fails ? 1 : 0);
