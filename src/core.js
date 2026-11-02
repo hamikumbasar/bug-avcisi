@@ -381,7 +381,7 @@
   // ---------------- nesneler (v2.1 ve sonrası; el yapımı bölümlerin objs listesi) ----------------
   function addObj(G, o) {
     if (o.k === 'terazi' || o.k === 'palanga') {
-      // kuyumcu terazisi: iki kefe birbirine bağlı; ağır gelen kefe iner, öbürü kalkar, boşken dengeye döner.
+      // terazi: iki kefe birbirine bağlı; ağır gelen kefe iner, öbürü kalkar, boşken dengeye döner.
       // inv: ters makara (basılan kefe kalkar). loadA/loadB: kefedeki sabit ağırlık (pirinç tartı)
       // palanga (Karaköy): aynı kural; kirişten zincirle sarkan iki kanca olarak çizilir (sc.look)
       const sc = { d: 0, r: o.r || 3, inv: !!o.inv, loadA: o.loadA || 0, loadB: o.loadB || 0, snap: 0, y: o.y, look: o.k === 'palanga' ? 'palanga' : o.look || null };
@@ -640,7 +640,12 @@
       // makine durur: kural değişir, bundan sonra vagonları ağırlık oynatır
       fn.mode = 'agirlik'; fn.v = 0; fn.stopped = true; ev(G, 'funistop', { x: fn.sw });
     }
-    if (fn.mode === 'tarife') { fn.t += dt; fn.s = funiTimetable(fn); return; }
+    if (fn.mode === 'tarife') {
+      const s0 = fn.s; fn.t += dt; fn.s = funiTimetable(fn);
+      // kalkış zili: vagonlar duraktan ayrılırken, oyuncu hattın yakınındaysa
+      if ((s0 === 0 || s0 === 1) && fn.s !== s0 && !p.dead && p.x > Math.min(fn.x0, fn.x1) - 12 && p.x < Math.max(fn.x0, fn.x1) + 12) ev(G, 'funi');
+      return;
+    }
     const diff = panWeight(G, fn.A) + fn.loadA - panWeight(G, fn.B) - fn.loadB;
     const want = Math.abs(diff) < 0.05 ? 0 : Math.sign(diff) * fn.down * FUNI.vmax;
     fn.v = approach(fn.v, want, FUNI.acc * dt);

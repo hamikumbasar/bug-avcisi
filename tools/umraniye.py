@@ -154,9 +154,9 @@ def bolum_12_3():
     c.put(2, FL - 1, 'P')
     c.put(8, 8, 'K')
 
-    # kuyumcu terazisi
+    # Karaköy palangası (terazi kuralı, zincirli iki kanca)
     gap(14, 26)
-    c.obj('terazi', xa=15, xb=22, y=9, r=2)
+    c.obj('palanga', xa=15, xb=22, y=9, r=2)
     # borsa panoları
     gap(30, 42)
     for k, x in enumerate((31, 35, 39)):

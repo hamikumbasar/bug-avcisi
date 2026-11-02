@@ -512,8 +512,10 @@
     g.strokeStyle = o.hurt ? '#ffffff' : '#8a7a5a'; g.lineWidth = 1.2; g.stroke();
     g.setLineDash([1.2, 1.6]); g.strokeStyle = 'rgba(40,30,20,0.6)'; g.lineWidth = 0.6; g.stroke(); g.setLineDash([]);
     const L = o.L || {}, R = o.R || {};
-    kilitBody(g, lx, ly, rx >= lx ? 1 : -1, t, dead(L) ? 1 : k, ph2, o.hurt || L.hurt, dead(L));
-    kilitBody(g, rx, ry, rx >= lx ? -1 : 1, t + 0.7, dead(R) ? 1 : k, ph2, o.hurt || R.hurt, dead(R));
+    // o.open 'L' | 'R': yalnız o gövdenin kilidi açılır (verilmezse lockOpen ikisine birden)
+    const kL = o.open === 'R' ? 0 : k, kR = o.open === 'L' ? 0 : k;
+    kilitBody(g, lx, ly, rx >= lx ? 1 : -1, t, dead(L) ? 1 : kL, ph2, o.hurt || L.hurt, dead(L));
+    kilitBody(g, rx, ry, rx >= lx ? -1 : 1, t + 0.7, dead(R) ? 1 : kR, ph2, o.hurt || R.hurt, dead(R));
     g.restore();
   }
   // b: patron nesnesi; (cx, by) alt orta

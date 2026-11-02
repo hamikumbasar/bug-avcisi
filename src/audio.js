@@ -126,7 +126,6 @@
       case 'fling': osc('pulse', 300, t, 0.3, 0.09, B, 3.4); break;
       case 'creak': osc('sawtooth', 110, t, 0.3, 0.05, B, 1.4, 0.05); break;
       case 'crack': noise(t, 0.12, 0.28, 1500, B); osc('triangle', 130, t, 0.1, 0.15, B, 0.6); break;
-      case 'serve': osc('sine', 2600, t, 0.12, 0.05, B); osc('sine', 3300, t + 0.08, 0.14, 0.04, B); seq([79, 84, 88], 0.06, 'triangle', 0.18, 0.1); break;
       case 'honk': for (const d of [0, 0.16]) { osc('square', 392, t + d, 0.12, 0.05, B); osc('square', 494, t + d, 0.12, 0.04, B); } break;
       case 'lift': osc('sine', 220, t, 0.5, 0.05, B, 1.3, 0.1); break;
       case 'ding': osc('sine', 1318, t, 0.4, 0.06, B); osc('sine', 988, t + 0.15, 0.6, 0.06, B); break;

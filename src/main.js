@@ -334,7 +334,9 @@
         case 'train': case 'trainstop': AU.sfx(e.e, G.L.ride && G.L.ride.type); break;
         case 'piece': AU.sfx('piece'); app.pieces[e.world] = true; store.set('ba-parcalar', app.pieces); break;
         case 'gold': AU.sfx('gold'); app.golds[e.idx] = (app.golds[e.idx] || 0) | (1 << e.k); store.set('ba-altin', app.golds); break;
-        case 'arenaopen': AU.sfx('arenaopen'); AU.playMusic(AU.WORLD_SONG[G.world]); break;   // arena ortadaydı: bölüm sürer
+        case 'kilitacik': case 'kilitkapan': AU.sfx('kilit'); break;   // Kilitlenme: asma kilit açılır/kapanır
+        case 'watchdog': AU.sfx('deadlock'); break;                     // bekçi zamanlayıcısı: iki motor birbirini bekler
+        case 'arenaopen': AU.sfx('shutterup'); AU.playMusic(AU.WORLD_SONG[G.world]); break;   // arena ortadaydı: bölüm sürer
         default: AU.sfx(e.e);
       }
     }
@@ -722,7 +724,7 @@
       else if (pl.kind === 'lift') HD.drawCabin2(ctx, pl);                        // asansör kabini
       else if (pl.kind === 'boat') { if (!pl.upper) (pl.boat.kind === 'vapur' ? HD.drawFerry : HD.drawRowboat)(ctx, pl.boat, app.t); }
       else if (pl.kind === 'float') HD.drawRaft(ctx, pl);                         // dalgayla kalkan sal
-      else if (pl.kind === 'funi') (HD.drawFuniCar || drawFuniCar)(ctx, pl, app.t);     // Tünel'in vagonu
+      else if (pl.kind === 'funi') drawFuniCar(ctx, pl, app.t);                    // Tünel'in vagonu
       else if (G.L.yer === 'teleferik') ART.drawTeleferik(ctx, pl.x * TS, pl.y * TS, pl.w * TS); // Eyüp: teleferik kabini
       else ART.drawLift(ctx, pl.x * TS, pl.y * TS, pl.w * TS);
     }
@@ -832,7 +834,7 @@
     for (const pm of G.pumps) if (onScreen(G, pm.x)) HD.drawPump(ctx, pm, G.t);
     for (const tr of G.trolleys) if (onScreen(G, Math.min(tr.x0, tr.x1) - 1, Math.abs(tr.x1 - tr.x0) + 3)) HD.drawCable(ctx, tr);
     // Tünel: füniküler hattı ve halatı (vagonlar platformlarla çizilir)
-    for (const fn of G.funis) if (onScreen(G, Math.min(fn.x0, fn.x1) - fn.w, Math.abs(fn.x1 - fn.x0) + fn.w * 2)) (HD.drawFuniTrack || drawFuniTrack)(ctx, fn, app.t);
+    for (const fn of G.funis) if (onScreen(G, Math.min(fn.x0, fn.x1) - fn.w, Math.abs(fn.x1 - fn.x0) + fn.w * 2)) drawFuniTrack(ctx, fn, app.t);
     for (const ln of G.lines) if (onScreen(G, Math.min(ln.x0, ln.x1) - 2, Math.abs(ln.x1 - ln.x0) + 4)) HD.drawLine(ctx, ln);
     for (const d of G.decor) {
       if (!onScreen(G, d.x - 1, d.x1 ? d.x1 - d.x + 3 : 3)) continue;
@@ -981,13 +983,24 @@
     ctx.restore();
   }
 
-  // füniküler (hand.js'te çizimi yoksa): hat, halat ve sade vagon
-  function drawFuniTrack(g, fn) {
+  // füniküler: motorun yolu vagon tavanının ORTASI, hand.js'in yolu tavanın SOL UCU (soldan sağa)
+  function drawFuniTrack(g, fn, t) {
+    if (HD.drawFuniTrack) {
+      const a = fn.x0 <= fn.x1, h = fn.w / 2;
+      HD.drawFuniTrack(g, a ? { x0: fn.x0 - h, y0: fn.y0, x1: fn.x1 - h, y1: fn.y1, w: fn.w } : { x0: fn.x1 - h, y0: fn.y1, x1: fn.x0 - h, y1: fn.y0, w: fn.w }, t);
+      return;
+    }
     ART.lin(g, fn.x0 * TS, fn.y0 * TS + fn.ch * TS, fn.x1 * TS, fn.y1 * TS + fn.ch * TS, '#4a4e58', 1.6);
     ART.lin(g, fn.x0 * TS, fn.y0 * TS - 2, fn.x1 * TS, fn.y1 * TS - 2, 'rgba(40,40,48,0.7)', 0.8);
   }
-  function drawFuniCar(g, pl) {
-    const x = pl.x * TS, y = pl.y * TS, w = pl.w * TS, h = pl.fn.ch * TS;
+  function drawFuniCar(g, pl, t) {
+    const fn = pl.fn;
+    if (HD.drawFuni) {
+      const slope = (fn.y1 - fn.y0) / ((fn.x1 - fn.x0) || 1);
+      HD.drawFuni(g, { x: pl.x, y: pl.y, w: pl.w, slope, id: pl.car, lit: true, moving: fn.mode === 'tarife' ? (fn.s > 0 && fn.s < 1) : Math.abs(fn.v) > 0.05 }, t);
+      return;
+    }
+    const x = pl.x * TS, y = pl.y * TS, w = pl.w * TS, h = fn.ch * TS;
     ART.box(g, x, y, w, h, 2, pl.car === 'A' ? '#b8402e' : '#2e5a8a', ART.K, 0.8);
     g.fillStyle = 'rgba(255,240,200,0.55)';
     for (let k = 0; k < 3; k++) g.fillRect(x + 3 + k * (w - 6) / 3, y + 4, (w - 6) / 3 - 2, h * 0.35);
@@ -1011,7 +1024,8 @@
     if (b.kind === 'kilit') {
       // Kilitlenme iki gövdedir: çizim dünya pikselinde, durumdan (b.L, b.R, b.phase, b.wd, b.lockOpen; TS = 16)
       const hurt = (b.flash > 0 && Math.floor(app.t * 24) % 2) || (b.hurtT > 0 && Math.floor(app.t * 12) % 2);
-      ART.drawBoss(ctx, 'kilit', 0, 0, b.t, { b, TS, hurt: !!hurt, face: -1 });
+      const body = (B) => ({ x: B.x, y: B.y, w: B.w, h: B.h, dead: !!b.dead, hurt: B.flash > 0 && Math.floor(app.t * 24) % 2 === 1 });
+      ART.drawBoss(ctx, 'kilit', 0, 0, b.t, { L: body(b.L), R: body(b.R), lockOpen: b.lockOpen || 0, open: b.open || null, phase: b.phase, hurt: !!hurt, b, TS, face: -1 });
       return;
     }
     if (b.kind === 'glitch' && (b.state === 'hide' || (b.state === 'appear' && Math.floor(app.t * 20) % 2) || (b.state === 'vanish' && Math.floor(app.t * 25) % 2))) return;
