@@ -83,6 +83,7 @@
   const keys = new Set();
   const touch = { left: false, right: false, down: false, jump: false, run: false };
   const remote = { left: false, right: false, down: false, jump: false, run: false };
+  const remoteSrc = {};
   const KEYMAP = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down',
     KeyZ: 'jump', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyK_: null,
@@ -103,6 +104,7 @@
       n.start = n.start || b(9);
     }
     padPrev = pad; pad = n;
+    if (app.freeze) return; // telefon kumandası paneli açıkken kol menüleri arkada gezdirmesin
     // menü için kenar tetikleri
     if (n.up && !padPrev.up) menuKey('up');
     if (n.down && !padPrev.down) menuKey('down');
@@ -296,6 +298,7 @@
       if (app.overT < 1.2) return;
       const items = ['DEVAM ET', 'ANA MENÜ'];
       if (k === 'up' || k === 'down') { app.menu = 1 - app.menu; AU.sfx('move'); }
+      if (k === 'back') { AU.sfx('select'); toTitle(); return; } // Android geri tuşu / Esc: ana menü
       if (k === 'ok' || k === 'start') {
         AU.sfx('select');
         if (app.menu === 0) { const st = Math.floor(app.S.stage / 3) * 3; saveScore(); startRun(st); }
@@ -1544,12 +1547,21 @@
 
   // ---------- kumanda köprüsü (remote.js) ----------
   window.__ba.bridge = {
-    input(state) { for (const k of ['left', 'right', 'down', 'jump', 'run']) remote[k] = !!state[k]; },
+    // telefon ve Arduino aynı anda bağlı olabilir: her kaynağın durumu ayrı tutulur, birleşimi oyuna gider
+    // (eskiden biri gelince öbürünün basılı tuttuğu yön bırakılmış sayılırdı)
+    input(state, src) {
+      remoteSrc[src || 'telefon'] = state;
+      for (const k of ['left', 'right', 'down', 'jump', 'run']) remote[k] = Object.values(remoteSrc).some((s) => !!s[k]);
+    },
     button(b) { AU.unlock(); if (b === 'pause') menuKey('start'); else if (b === 'ok') menuKey('ok'); else if (b === 'up') menuKey('up'); else if (b === 'down') menuKey('down'); else if (b === 'left') menuKey('left'); else if (b === 'right') menuKey('right'); else if (b === 'back') menuKey('back'); },
-    release() { for (const k of Object.keys(remote)) remote[k] = false; },
+    release(src) {
+      if (src) delete remoteSrc[src]; else for (const s of Object.keys(remoteSrc)) delete remoteSrc[s];
+      for (const k of Object.keys(remote)) remote[k] = Object.values(remoteSrc).some((s) => !!s[k]);
+    },
     info() {
       const G = app.G;
-      return { screen: app.screen, paused: app.screen === 'pause', lives: app.S ? app.S.lives : 0, stage: app.S ? `${LEVELS[Math.min(26, app.S.stage)].world}-${LEVELS[Math.min(26, app.S.stage)].section}` : '', power: G ? G.S.power : 0 };
+      const L = app.S ? LEVELS[Math.min(NL - 1, app.S.stage)] : null; // 36 bölüm (eskiden 27'ye sabitti: 10-12. dünyalar "9-3" görünürdü)
+      return { screen: app.screen, paused: app.screen === 'pause', lives: app.S ? app.S.lives : 0, stage: L ? `${L.world}-${L.section}` : '', power: G ? G.S.power : 0 };
     },
     open: null,
   };

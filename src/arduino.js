@@ -149,15 +149,15 @@
   }
 
   // ---------- oyuna aktarma ----------
-  function onCalStart() { B.release(); }
-  function onRelease() { B.release(); }
+  function onCalStart() { B.release('arduino'); }
+  function onRelease() { B.release('arduino'); }
   function onInput(L, R, e) {
     B.input({
       left: L.h < -0.35, right: L.h > 0.35,
       down: L.v > 0.55 && Math.abs(L.v) > Math.abs(L.h),
       jump: R.v < -0.5 && Math.abs(R.v) >= Math.abs(R.h),
       run: Math.abs(R.h) > 0.5,
-    });
+    }, 'arduino');
     if (e.rUp) B.button('ok');
     if (e.rightPress) B.button('pause');
     if (e.leftPress) B.button('back');
