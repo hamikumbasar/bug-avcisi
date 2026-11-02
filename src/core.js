@@ -21,9 +21,9 @@
   }
   const jumpSpeed = (vx) => PH.jumpV + PH.jumpRun * Math.min(1, Math.abs(vx) / PH.run);
   const PW = 0.75, SMALL_H = 0.875, BIG_H = 1.75;
-  // HIDDEN: görünmez blok, yalnız oyuncu alttan vurunca katılaşır. MULTI: çatlak görünümlü, kısa süre çok simit verir.
+  // HIDDEN: görünmez blok, yalnız oyuncu alttan vurunca katılaşır. MULTI: çatlak görünümlü, kısa süre çok çark verir.
   // El yapımı bölümlerin karoları (v2.1, Maslak): kartlı cam kapı (kapalı/açık), asma tavan ya da yükseltilmiş taban
-  // kapağı, yerdeki soğutma fanı, sıcak (dokununca yakar) ve soğumuş kabin, cam cephe, saksı, turnike, simitçi tezgâhı.
+  // kapağı, yerdeki soğutma fanı, sıcak (dokununca yakar) ve soğumuş kabin, cam cephe, saksı, turnike, gazete bayii.
   const T = { EMPTY: 0, GROUND: 1, SOLID: 2, ONEWAY: 3, BLOCK: 4, USED: 5, CRACK: 6, SPIKE: 7, WALL: 8, HIDDEN: 9, MULTI: 10,
     DOOR: 11, DOOROPEN: 12, PANEL: 13, FAN: 14, HOT: 15, COOL: 16, GLASS: 17, PLANTER: 18, TURN: 19, CART: 20,
     CRUMBLE: 21, SHUTTER: 22, PANO: 23, GATE: 24, ZAP: 25, LEVER: 26, STONE: 27, PUMP: 28, BELT: 29, CRATE: 30, FROST: 31 };
@@ -32,7 +32,7 @@
   // fan: üstündeki hava sütununda yukarı iter (sütun en çok 10 karo, katı karoda biter; tepesine yakın zayıflar)
   // f fanları 4 saniyede bir 2,4 saniye çalışır; patronun ikinci evresinde bütün fanlar kısa kısa çalışır
   const FAN = { lift: 90, grav: 30, cap: 6.5, reach: 10, period: 4, on: 2.4, pPeriod: 1.7, pOn: 0.95 };
-  const CART_V = 19.5;   // simitçi tezgâhının tentesinden sekme hızı
+  const CART_V = 19.5;   // gazete bayiinin tentesinden sekme hızı
   const READ_DUR = 3;    // kart okutunca kapının en az açık kaldığı süre
   const ROOM_W = 16;
   // metro treni: 10 karo; oyuncu tavanına binince kalkar, hızlanır, öbür perona yavaşlayarak yanaşır
@@ -75,6 +75,7 @@
 
   // ---------------- oturum ----------------
   function newRun() {
+    // not: iç adlardaki 'simit' (St.simit, 'simitpop', içerik 'simit') toplanan çarkın eski adıdır; oyunda artık çark gösterilir
     return { lives: 3, score: 0, simit: 0, power: 0, stage: 0, checkpoint: null };
   }
 
@@ -96,7 +97,7 @@
       prev: { jump: false, run: false },
       multi: new Map(), area: 'main', mainW: L.room || W, room: null, metroIn: null, metroOut: null, warp: null,
       quiet: !!L.quiet, bench: null,   // sessiz bölüm (Eyüp'ün tepesi): süre işlemez, bankta biter
-      // el yapımı bölümler: altın simitler, kayıt noktaları, kart okuyucular ve kapılar, fanlar, süsler
+      // el yapımı bölümler: altın çarklar, kayıt noktaları, kart okuyucular ve kapılar, fanlar, süsler
       hand: !!L.hand, golds: [], checkpoints: [], readers: [], doors: [], fans: [], decor: [], look: new Map(), dark: null,
       marks: new Map(), carts: new Set(), cartT: new Map(), fanT: 0, fanPulse: false, hasHot: false,
       scales: [], npcs: [], crumb: new Map(), shutters: [],
@@ -210,7 +211,7 @@
     // kayıt noktaları soldan sağa; ilki eski bölümlerin tek kayıt noktası
     G.checkpoints.sort((a, b) => a.x - b.x);
     G.checkpoint = G.checkpoints[0] || null;
-    // altın simitler soldan sağa 0, 1, 2; bu koşuda daha önce alınanlar yeniden çıkmaz
+    // altın çarklar soldan sağa 0, 1, 2; bu koşuda daha önce alınanlar yeniden çıkmaz
     G.golds.sort((a, b) => a.x - b.x);
     { const gm = (S.golds && S.golds[idx]) || 0; G.golds.forEach((g, k) => { g.k = k; if ((gm >> k) & 1) g.taken = true; }); }
     setupDoors(G, L);
@@ -403,7 +404,7 @@
       if (b.kind === 'vapur') { b.roof = { kind: 'boat', x: b.x + 3, y: b.y - 2.6, w: b.w - 6, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, boat: b, upper: true, a: 0, b: 0 }; G.plats.push(b.roof); }
       G.boats.push(b);
     } else if (o.k === 'martilar') {
-      // vapurun peşindeki martılar: oyuncunun tepesinde uçar, dalıp simitini kapar
+      // vapurun peşindeki martılar: oyuncunun tepesinde uçar, dalıp çarklarını kapar
       for (let k = 0; k < (o.n || 2); k++) G.spawns.push({ kind: 'hirsiz', x: o.x0 + k * 3, y: o.y || 3, done: false, chase: true, x1: o.x1 });
     } else if (o.k === 'sal') {
       // dalgayla yükselip alçalan sal (en yakın dalga bölgesine bağlı)
@@ -1434,7 +1435,7 @@
     ev(G, 'simit');
     while (G.S.simit >= 100) { G.S.simit -= 100; oneUp(G); }
   }
-  // canlar sonsuz: eskiden can veren her şey (100 simit, disket, uzun ezme zinciri) büyük puan verir
+  // canlar sonsuz: eskiden can veren her şey (100 çark, disket, uzun ezme zinciri) büyük puan verir
   const BONUS = 5000;
   function oneUp(G, x, y) {
     G.S.score += BONUS;
@@ -1446,7 +1447,7 @@
   function bumpTile(G, tx, ty) {
     const t = tile(G, tx, ty), p = G.player, i = ty * G.W + tx;
     if (t === T.MULTI) {
-      // ilk vuruştan sonra 4 saniye boyunca (en çok 10) her vuruşta simit; sonra boşalır
+      // ilk vuruştan sonra 4 saniye boyunca (en çok 10) her vuruşta çark; sonra boşalır
       let m = G.multi.get(i);
       if (!m) { m = { n: 0, t0: G.t }; G.multi.set(i, m); }
       m.n++;
@@ -1501,7 +1502,7 @@
     }
     void p;
   }
-  // Bloğa alttan vurulunca üstündeki düşmanlar uçar, simit toplanır.
+  // Bloğa alttan vurulunca üstündeki düşmanlar uçar, çark toplanır.
   function bumpAbove(G, tx, ty) {
     for (const e of G.ents) {
       if (!e.dead && Math.abs(e.y + e.h - ty) < 0.15 && e.x < tx + 1 && e.x + e.w > tx) killEnemy(G, e, true);
@@ -1522,7 +1523,7 @@
     if (s && s.slide) { e.slide = true; e.vx = 4.2; }            // kablo kanalında sağa kayan bug (oyuncunun önüne düşer)
     if (s && s.polite) e.polite = true;
     if (kind === 'hirsiz') {
-      // simit hırsızı martı: zararsız; altındaki simiti oyuncu yaklaşınca kapıp kaçar
+      // çark hırsızı martı: zararsız; altındaki çarkı oyuncu yaklaşınca kapıp kaçar
       e.w = 1; e.h = 0.75; e.homeX = x; e.homeY = y; e.state = 'perch'; e.harmless = true; e.face = -1;
       if (s && s.chase) { e.state = 'follow'; e.chase = true; e.x1 = s.x1; e.cd = 2 + (x % 3); }
       else for (let ty = y + 1; ty < Math.min(G.H, y + 12); ty++) if (G.coins[ty * G.W + x]) { e.target = { i: ty * G.W + x, x, y: ty }; break; }
@@ -1640,12 +1641,12 @@
             e.state = 'flee'; e.st = 0; e.vx = 2.4; e.vy = -1.3;
           } else { e.x += dx / d * 10 * dt; e.y += dy / d * 10 * dt; }
         } else if (e.state === 'flee') {
-          // simitle ağır ağır sağa ve yukarı: ezilecek kadar alçakta bir süre oyalanır
+          // çarkla ağır ağır sağa ve yukarı: ezilecek kadar alçakta bir süre oyalanır
           e.face = 1; e.x += e.vx * dt; e.y += e.vy * dt;
           if (e.st > 1.1) e.vy = Math.max(-3.4, e.vy - 2.5 * dt);
           if (e.st > 7 || e.y < G.camY - 3) return false;
         } else if (e.state === 'bonk') {
-          // ezildi: simitleri bırakır, takla atıp utanarak uçar gider
+          // ezildi: çarkları bırakır, takla atıp utanarak uçar gider
           e.vy = Math.min(4, e.vy + 14 * dt); e.x += e.vx * dt; e.y += e.vy * dt;
           if (e.st > 0.6) e.vy = Math.max(-5, e.vy - 30 * dt);
           if (e.st > 3.5) return false;
@@ -1980,7 +1981,7 @@
       }
     }
     else if (!r.down && wasGround && p.vy >= 0) p.plat = null;
-    // simitçi tezgâhının tentesi: üstüne inen yükseğe seker; ilk inişte tezgâhtan üç simit fırlar
+    // gazete bayiinin tentesi: üstüne inen yükseğe seker; ilk inişte bayiden üç çark fırlar
     if (r.down && !p.dead) {
       const ct = cartUnder(G, p);
       if (ct >= 0) {
@@ -2043,7 +2044,7 @@
         if (tile(G, tx, ty) === T.SPIKE && p.y + p.h > ty + 0.45) { if (p.star <= 0 && p.inv <= 0) { hurt(G); if (!p.dead) p.vy = -9; } }
       }
     }
-    // simitler
+    // çarklar
     {
       const x0 = Math.floor(p.x + 0.05), x1 = Math.floor(p.x + p.w - 0.05);
       const y0 = Math.floor(p.y + 0.05), y1 = Math.floor(p.y + p.h - 0.05);
@@ -2074,7 +2075,7 @@
         break hot;
       }
     }
-    // altın simitler: bölüm başına üç tane; koşu kaydına işlenir (ölünce geri gelmez)
+    // altın çarklar: bölüm başına üç tane; koşu kaydına işlenir (ölünce geri gelmez)
     for (const gd of G.golds) {
       if (gd.taken || !overlap(p, gd)) continue;
       gd.taken = true;
@@ -2806,14 +2807,14 @@
       for (const e of G.ents) {
         if (e.dead || !overlap(p, shrink(e, 0.06))) continue;
         if (e.kind === 'hirsiz') {
-          // vapur martısı dalışta değerse simitlerini kapar (en çok beş); kaçarken ezilirse geri verir
+          // vapur martısı dalışta değerse çarklarını kapar (en çok beş); kaçarken ezilirse geri verir
           if (e.chase && e.state === 'pdive' && !(p.vy > 0 && p.prevBottom <= e.y + 0.5)) {
             const n = Math.min(5, G.S.simit);
             if (n) { G.S.simit -= n; e.carry = n; G.fx.push({ k: 'score', x: p.x + 0.4, y: p.y, t: 0, text: '-' + n }); }
             e.state = 'flee'; e.st = 0; e.vx = 2.8; e.vy = -1.2; ev(G, 'cawk'); ev(G, 'steal');
             continue;
           }
-          // martıya basılınca gagasındaki simit (ve yuttukları) saçılır; değmek zarar vermez
+          // martıya basılınca gagasındaki çark (ve yuttukları) saçılır; değmek zarar vermez
           if (e.state !== 'bonk' && p.vy > 0 && p.prevBottom <= e.y + 0.5) {
             const n = e.carry === true ? 5 : e.carry ? e.carry + 1 : 1;
             for (let k = 0; k < n; k++) G.fx.push({ k: 'simitpop', x: e.x + (k - (n - 1) / 2) * 0.7, y: e.y - 0.6, t: 0 });

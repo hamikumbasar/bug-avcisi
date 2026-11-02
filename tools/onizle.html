@@ -87,7 +87,7 @@
     for (const big of [false, true]) { const h = big ? 28 : 14; g.strokeRect(x - 6, 80 - h, 12, h); A.drawHero(g, x, 80, { big, face: 1, mode: 'stand', skin: 'normal', t: 0 }); x += 24; }
     A.drawHero(g, x, 80, { big: true, face: -1, mode: 'walk', phase: 0.3, skin: 'normal', t: 0.2, star: true }); x += 24;
     ['cay', 'laptop', 'kahve', 'disket'].forEach((k) => { A.drawItem(g, k, x, 64, 0); g.strokeRect(x, 64, 16, 16); x += 22; });
-    A.drawSimit(g, x + 8, 72, 0); x += 22; A.drawSimit(g, x + 8, 72, 1); x += 22;
+    A.drawSimit(g, x + 8, 72, 0); x += 22; A.drawCark(g, x + 8, 72, 0); x += 22; A.drawCark(g, x + 8, 72, 0.6); x += 22; A.drawCark(g, x + 8, 72, 0, 6.6, 'gold'); x += 22;
     A.drawShot(g, x, 68, 0); x += 16;
     A.drawSpark(g, x + 4, 72, 0); x += 16;
     // düşmanlar

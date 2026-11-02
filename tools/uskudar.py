@@ -2,7 +2,7 @@
 
   4-1 İskele: iki iskele arasında gidip gelen vapurlar (alt ve üst güverte); peşindeki martılar simit kapar;
               sonda yalnız üstünde durulunca ilerleyen kayıklar
-  4-2 Çarşı:  tezgâhların tenteleri sektirir; meyve kasalarından yuvarlanan karpuzlar (önündeki bug'ı da devirir)
+  4-2 Çarşı:  gazete bayilerinin tenteleri sektirir; meyve kasalarından yuvarlanan karpuzlar (önündeki bug'ı da devirir)
   4-3 Sahil:  belli aralıkla kıyıyı basan dalgalar; yüksek suyla kalkan sallar; Dev Martı
 """
 from elle import Canvas

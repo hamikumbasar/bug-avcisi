@@ -1,6 +1,6 @@
 // Bug Avcısı: İstanbul — el yapımı Maslak bölümlerinin çizimleri (v2.1 prototipi).
-// Cam cephe, saksı, turnike, simitçi tezgâhı, kartlı cam kapı ve okuyucu, asma tavan / taban kapağı, fan,
-// sunucu kabinleri, kahve makinesi, toplantı masası, altın simit; uyuyan, kaçan, bakan bug'lar, simit hırsızı martı,
+// Cam cephe, saksı, turnike, gazete bayii (tentesi sektirir), kartlı cam kapı ve okuyucu, asma tavan / taban kapağı, fan,
+// sunucu kabinleri, kahve makinesi, toplantı masası, altın çark; uyuyan, kaçan, bakan bug'lar, çark hırsızı martı,
 // Kral Bug'ın taklitçi prensi. Hepsi mantıksal pikselle (1 karo = 16).
 (function (root) {
   'use strict';
@@ -139,17 +139,24 @@
     }
   }
 
-  // simitçi tezgâhı (2 karo): kırmızı tekerlekli araba, camlı vitrinde simitler, çizgili tente (basılınca ezilir)
+  // gazete bayii (2 karo): yeşilimsi gövde, camlı vitrinde dergi kapakları, önde gazete destesi, mavi-beyaz çizgili tente
+  // (basılınca ezilir). Şafakta Ümraniye çarşısında ilk açılanlardandır.
   function drawCart(g, x, y, sq) {
     const w = 32, ty = y + sq * 2.5;
-    lin(g, x + 3, y + 16, x + 1, y + 6, K, 1.6); lin(g, x + 3, y + 16, x + 1, y + 6, '#c8ccd4', 0.7);   // sap
-    box(g, x + 4, y + 9, w - 7, 5.4, 1, '#c8302a', K, 0.7);
-    for (const wx of [x + 8, x + w - 7]) { circle(g, wx, y + 14.6, 2, '#2a2a30', K, 0.5); circle(g, wx, y + 14.6, 0.7, '#9aa0aa', null); }
-    box(g, x + 5, ty + 3.4, w - 9, 6, 0.8, 'rgba(220,240,250,0.75)', K, 0.6);
-    for (let k = 0; k < 4; k++) A.drawSimit(g, x + 9 + k * 5, ty + 6.6, 0, 2.2);
+    box(g, x + 4, y + 9, w - 7, 6.4, 1, '#2f6f6a', K, 0.7);                                  // gövde
+    for (const fx of [x + 6, x + w - 10]) box(g, fx, y + 15, 4, 1.4, 0.4, '#23504c', K, 0.5);   // ayaklar
+    box(g, x + 5, ty + 3.4, w - 9, 6, 0.8, 'rgba(220,240,250,0.75)', K, 0.6);                // vitrin
+    const kap = ['#e2542a', '#2f8fd0', '#f2c230', '#3aa56a', '#a64ad0'];
+    for (let k = 0; k < 5; k++) {
+      const mx = x + 6.6 + k * 4.5;
+      box(g, mx, ty + 4.5, 3.4, 4.6, 0.4, kap[k], K, 0.35);
+      g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(mx + 0.5, ty + 5.1, 2.4, 0.6);   // dergi başlığı
+    }
+    box(g, x + w - 13, y + 8.2, 8, 1.8, 0.4, '#f4f0e6', K, 0.45);                           // gazete destesi
+    g.fillStyle = 'rgba(60,60,70,0.55)'; g.fillRect(x + w - 12, y + 8.8, 6, 0.4);
     // tente
     g.save(); rr(g, x + 2, ty, w - 4, 3.6, 1.6); g.clip();
-    for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#ffffff' : '#e2302a'; g.fillRect(x + 2 + k * 3.6, ty, 3.6, 3.6); }
+    for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#ffffff' : '#2f6db5'; g.fillRect(x + 2 + k * 3.6, ty, 3.6, 3.6); }
     g.restore();
     rr(g, x + 2, ty, w - 4, 3.6, 1.6); g.strokeStyle = K; g.lineWidth = 0.7; g.stroke();
   }
@@ -219,7 +226,7 @@
     g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(x - 1.1, by - 4.8, 2.2, 0.7);
   }
 
-  // altın simit: ağır ağır döner, ışıltılı; alınmış olanı soluk
+  // altın çark: ağır ağır döner, ışıltılı; alınmış olanı soluk
   function drawGold(g, cx, cy, t, faded) {
     g.save();
     if (!faded) {
@@ -228,24 +235,16 @@
       g.fillStyle = gl; g.fillRect(cx - 13, cy - 13, 26, 26);
     }
     g.globalAlpha = faded ? 0.45 : 1;
-    const sx = Math.cos(t * 1.6), r = 6.6;
-    g.translate(cx, cy); g.scale(Math.max(0.14, Math.abs(sx)), 1);
-    const gr = g.createRadialGradient(-1.8, -2.4, 0.5, 0, 0, r);
-    gr.addColorStop(0, '#fff6c0'); gr.addColorStop(0.5, '#f4c531'); gr.addColorStop(1, '#b8860b');
-    g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.arc(0, 0, r * 0.42, 0, Math.PI * 2, true); g.fillStyle = gr; g.fill('evenodd');
-    g.strokeStyle = '#6a4a0a'; g.lineWidth = 0.8; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(0, 0, r * 0.42, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 0.7; g.beginPath(); g.arc(0, 0, r * 0.72, -2.6, -1.6); g.stroke();
+    A.drawCark(g, cx, cy, t * 1.6, 7.2, 'gold');
     g.restore();
     if (!faded) {
       const k = (t * 0.7) % 1;
       if (k < 0.3) { const a = Math.sin(k / 0.3 * Math.PI); const sx2 = cx + 4, sy2 = cy - 5; g.fillStyle = `rgba(255,255,255,${a})`; poly(g, [sx2, sy2 - 3, sx2 + 0.7, sy2 - 0.7, sx2 + 3, sy2, sx2 + 0.7, sy2 + 0.7, sx2, sy2 + 3, sx2 - 0.7, sy2 + 0.7, sx2 - 3, sy2, sx2 - 0.7, sy2 - 0.7], `rgba(255,255,255,${a})`, null); }
     }
   }
-  // HUD için küçük altın simit yuvası
+  // HUD için küçük altın çark yuvası
   function goldSlot(g, cx, cy, got) {
-    circle(g, cx, cy, 3.3, got ? '#f4c531' : 'rgba(255,255,255,0.12)', got ? '#6a4a0a' : 'rgba(255,255,255,0.35)', 0.6);
-    circle(g, cx, cy, 1.3, got ? '#7a5a1a' : 'rgba(10,8,28,0.6)', null);
-    if (got) { g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 0.5; g.beginPath(); g.arc(cx, cy, 2.4, -2.6, -1.5); g.stroke(); }
+    A.drawCark(g, cx, cy, 0, 3.7, got ? 'gold' : 'ghost');
   }
 
   // ---------------- canlılar ----------------
@@ -290,14 +289,14 @@
       for (let k = 0; k < 3; k++) circle(g, cx - 4 + k * 3 + Math.sin(t * 30 + k) * 1, by - 0.6, 0.7, k % 2 ? '#ffe14a' : '#ffffff', null);
     }
   }
-  // simit hırsızı martı: gagasında simit; ezilince takla atarak, başı dönerek uçar
+  // çark hırsızı martı: gagasında çark; ezilince takla atarak, başı dönerek uçar
   function drawThief(g, e, t) {
     const cx = (e.x + e.w / 2) * 16, by = (e.y + e.h) * 16;
     const dir = e.face || -1;
     g.save();
     if (e.state === 'bonk') { g.translate(cx, by - 5); g.rotate(e.st * 9); g.translate(-cx, -(by - 5)); }
     A.drawMarti(g, cx, by + 1, t * (e.state === 'perch' ? 0.6 : 1.4), dir, e.state === 'dive');
-    if (e.carry) A.drawSimit(g, cx + dir * 11, by - 4, 0, 3.2);
+    if (e.carry) A.drawCark(g, cx + dir * 11, by - 4, 0, 3.4);
     g.restore();
     if (e.state === 'bonk') for (let k = 0; k < 3; k++) { const a = t * 6 + k * 2.1; A.circle(g, cx + Math.cos(a) * 6, by - 14 + Math.sin(a) * 2, 0.9, '#ffe27a', null); }
   }

@@ -10,7 +10,7 @@ Her bölüm tek bir fikri dört adımda işler: tanıt (tehlikesiz), geliştir, 
 Yeni harita işaretleri (bolumler.py'deki listeye ek):
   g  altın simit (bölüm başına üç)      V  cam silme sepeti (3 karo)   :  sepetin öbür ucu (aynı sütun)
   z  bankta uyuyan bug                  q  simit hırsızı martı (altındaki simiti kapar)
-  k  simitçi tezgâhı (üstüne inen seker) x  gizli basamak (alttan vurulunca simit, sonra basılır)
+  k  gazete bayii (tentesine inen seker) x  gizli basamak (alttan vurulunca simit, sonra basılır)
   y  saksı    I  cam cephe / cam duvar  t  turnike kolu (küçükken altından geçilir)
   r  kart okuyucu   D  kartla açılan kapı   d  kartla kapanan kapı   u  toplantı masası   w  toplantıdaki bug
   c  kahve makinesi (kahve çıkar)       p  kapak (asma tavan ya da yükseltilmiş taban; vurunca / aşağı basınca açılır)
@@ -56,7 +56,7 @@ def bolum_1_1(room):
     c.row(15, range(66, 72), 'b')
     c.put(71, 9, 'q')
     c.put(76, ST - 1, 'Q')
-    # simitçi tezgâhı: tentesine inen kule 1'in tepesine kadar seker
+    # gazete bayii: tentesine inen kule 1'in tepesine kadar seker
     c.put(83, ST - 1, 'k'); c.put(84, ST - 1, 'k')
     c.put(85, 13, 'b'); c.put(86, 11, 'b'); c.put(87, 9, 'b')
     c.rect(87, 11, 92, 17, 'I')

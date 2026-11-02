@@ -203,7 +203,7 @@
     screen: 'title', menu: 0, menuItems: [], t: 0, S: null, G: null, introT: 0, overT: 0, endT: 0,
     progress: store.get('ba-ilerleme', 1), best: store.get('ba-rekor', 0), titleT: 0, selW: 0, selS: 0,
     pieces: store.get('ba-parcalar', new Array(NW).fill(false)),
-    golds: store.get('ba-altin', {}),   // el yapımı bölümlerin altın simitleri: {bölüm: üç bitlik maske}
+    golds: store.get('ba-altin', {}),   // el yapımı bölümlerin altın çarkları: {bölüm: üç bitlik maske}
   };
   window.__ba = { app, BA, start: (stage) => startRun(stage || 0), render: () => render(), story: (id, then) => playStory(id, then || toTitle) };
 
@@ -533,12 +533,12 @@
     ctx.stroke();
   }
 
-  // dönen simit kareleri (önbellekli)
+  // dönen çark kareleri (önbellekli)
   const coinCache = ART.cache();
   function coinImg(f) {
     f = ((f % 8) + 8) % 8;
     let c = coinCache.get(f);
-    if (!c) { c = ART.mk(16, 16, (g) => ART.drawSimit(g, 8, 8, f / 8 * Math.PI, 6)); coinCache.set(f, c); }
+    if (!c) { c = ART.mk(16, 16, (g) => ART.drawCark(g, 8, 8, f / 8 * Math.PI, 6.4)); coinCache.set(f, c); }
     return c;
   }
   function clockIcon(x, y, r) {
@@ -553,7 +553,7 @@
     panel(65, y, 44, h, 6.5); img(coinImg(0), 66.5, y - 1.5); text('×' + String(St.simit).padStart(2, '0'), 93, ty, '#ffe08a', sz, 'center');
     panel(113, y, 30, h, 6.5); text(`${L.world}-${L.section}`, 128, ty, '#9af4e4', sz, 'center');
     if (L.hand && !(G && G.boss && !G.boss.dead)) {
-      // altın simitler: bu koşuda alınanlar dolu, daha önce alınmışlar soluk
+      // altın çarklar: bu koşuda alınanlar dolu, daha önce alınmışlar soluk
       const idx = G ? G.idx : St.stage, run = (St.golds && St.golds[idx]) || 0, sv = app.golds[idx] || 0;
       for (let k = 0; k < 3; k++) {
         ctx.globalAlpha = (run >> k) & 1 ? 1 : (sv >> k) & 1 ? 0.5 : 1;
@@ -652,7 +652,7 @@
     ctx.save();
     ctx.translate(ox, oy);
     if (G.hand) drawHandBack(G, theme);
-    // simitler
+    // çarklar
     const coin = coinImg(Math.floor(app.t * 10));
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (G.coins[ty * G.W + tx]) img(coin, tx * TS, ty * TS);
     // kayıt noktaları ve DEPLOY
@@ -863,7 +863,7 @@
       }
     }
   }
-  // önde: kapılar, okuyucular, fan kanatları, simitçi tezgâhları, altın simitler
+  // önde: kapılar, okuyucular, fan kanatları, gazete bayileri, altın çarklar
   function drawHandFront(G) {
     for (const s of G.shutters) if (onScreen(G, s.x)) HD.drawShutter(ctx, s);
     for (const gt of G.agates) if (onScreen(G, gt.x0 - 1, gt.x1 - gt.x0 + 3)) HD.drawGate(ctx, gt, app.t, G.alarm > 0);
@@ -1100,10 +1100,10 @@
         break;
       }
       case 'simitpop': {
-        // bloktan fırlayan simit: yükselir, döner, tepede parlar
+        // bloktan fırlayan çark: yükselir, döner, tepede parlar
         const t = f.t, h = 19 * t - 29 * t * t;
         const cx = f.x * TS + 8, cy = (f.y + 0.5 - h) * TS;
-        ART.drawSimit(ctx, cx, cy, t * 34, 6.4);
+        ART.drawCark(ctx, cx, cy, t * 34, 6.6);
         break;
       }
       case 'dust': {
@@ -1323,7 +1323,7 @@
     const keys = [['← →', 'yürü'], ['Z / BOŞLUK', 'zıpla (uzun basınca yüksek)'], ['X / SHIFT', 'koş, laptop varken kod at'], ['↓', 'ince platformdan in, araca bin']];
     keys.forEach(([k, s], i) => { text(k, 72, 68 + i * 12.5, '#9af4e4', 6.6, 'right', null); text(s, 80, 68 + i * 12.5, '#fff8ec', 6.4, 'left', null, 500); });
     panel(10, 126, VW - 20, 96, 8);
-    const items = [['simit', 'SİMİT', '100 tane = +1 can'], ['cay', 'ÇAY', 'büyü, çatlak blok kır'], ['laptop', 'LAPTOP', '{ } kod fırlat'], ['kahve', 'KAHVE', 'kısa süre dokunulmazlık'], ['disket', 'DİSKET', '+1 can'], ['virus', 'VİRÜS', 'üstüne basılmaz!']];
+    const items = [['simit', 'ÇARK', '100 tane = 5000 puan'], ['cay', 'ÇAY', 'büyü, çatlak blok kır'], ['laptop', 'LAPTOP', '{ } kod fırlat'], ['kahve', 'KAHVE', 'kısa süre dokunulmazlık'], ['disket', 'DİSKET', '5000 puan'], ['virus', 'VİRÜS', 'üstüne basılmaz!']];
     items.forEach(([k, name, s], i) => {
       const y = 130 + i * 15;
       if (k === 'simit') img(coinImg(0), 18, y);
@@ -1365,7 +1365,7 @@
         ctx.fillStyle = sel ? '#f4c531' : k === 2 ? '#7a2e3a' : '#2e3460'; ctx.fill();
         if (sel) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.stroke(); }
         text(`${i + 1}-${k + 1}`, x + 16, y + 0.4, sel ? '#2a1a10' : '#fff8ec', 6, 'center', null);
-        // el yapımı bölümler: alınan altın simitler düğmenin sağında üç küçük nokta
+        // el yapımı bölümler: alınan altın çarklar düğmenin sağında üç küçük nokta
         if (LEVELS[i * 3 + k].hand) {
           const m = app.golds[i * 3 + k] || 0;
           for (let j = 0; j < 3; j++) ART.circle(ctx, x + 28.6, y + 0.4 + j * 2.9, 1.05, (m >> j) & 1 ? '#f4c531' : 'rgba(255,255,255,0.25)', (m >> j) & 1 ? '#6a4a0a' : null, 0.4);
@@ -1376,7 +1376,7 @@
     panel(4, 192, VW - 8, 44, 9, 'rgba(18,16,44,0.88)');
     text(WORLDS[w].name + ' · ' + L.name, VW / 2, 196, '#ffffff', 7.4, 'center', null);
     let info = L.boss ? 'Patron: ' + L.bossName : `${L.map[0].length} karo uzunluğunda`;
-    if (L.hand) { const m = app.golds[w * 3 + app.selS] || 0; info += ` · altın simit ${(m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1)}/3`; }
+    if (L.hand) { const m = app.golds[w * 3 + app.selS] || 0; info += ` · altın çark ${(m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1)}/3`; }
     text(info, VW / 2, 209, L.boss ? '#ffa288' : '#aab0c8', 6.4, 'center', null, 500);
     if (Math.floor(app.t * 2) % 2) text('BAŞLAMAK İÇİN Z', VW / 2, 223, '#f4c531', 6.6, 'center', null);
   }

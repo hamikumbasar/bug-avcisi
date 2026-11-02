@@ -54,15 +54,15 @@ patron bölümlerinde kale gibi tuzaklar). Eyüp dışındaki her dünyanın 3. 
 
 Bölümlerin hepsi elle tasarlandı. Her dünyanın kendine özgü düzenekleri var; her bölüm aynı sırayla kurulur:
 düzeneği **tanıt** (güvenli bir yerde göster), **geliştir** (zorlaştır), **ters köşe** (düzeneği beklenmedik bir
-şekilde kullan), **sına** (hepsini bir arada iste). Her bölümde üç **altın simit**, bir gizli yol, en az iki kayıt
+şekilde kullan), **sına** (hepsini bir arada iste). Her bölümde üç **altın çark**, bir gizli yol, en az iki kayıt
 noktası ve gülümseten küçük anlar var. Süre 300'den 430 saniyeye çıkar.
 
 | Dünya | Düzenekler |
 |---|---|
-| 1 Maslak | kartlı cam kapılar, soğutma fanları, sıcak kabinler, simitçi tezgâhının tentesi, uyuyan ve kaçan bug'lar |
+| 1 Maslak | kartlı cam kapılar, soğutma fanları, sıcak kabinler, gazete bayiinin tentesi, uyuyan ve kaçan bug'lar |
 | 2 Kapalıçarşı | kuyumcu terazileri (yüksekten düşünce sapan olur), çürük tahtalar, tepsisine binilen çaycı, kepenkler |
 | 3 Şişli | yaya ışığında sıkışan trafik (tavanlar köprü olur), kata giden asansörler, döner kapı, sensörlü lambalar |
-| 4 Üsküdar | vapurlar, binince giden kayıklar, simit kapan martılar, tenteler ve yuvarlanan karpuzlar, dalgalar ve sallar |
+| 4 Üsküdar | vapurlar, binince giden kayıklar, çark kapan martılar, gazete bayilerinin tenteleri ve yuvarlanan karpuzlar, dalgalar ve sallar |
 | 5 Ataşehir | yanıp sönen borsa panoları, canlı grafik, lazer alarmı (kapılar iner, yangın kapakları köprü olur), şalterler, elektrikli ızgaralar |
 | 6 Yerebatan | zıpladıkça itilen sandallar ve akıntılar, Medusa'nın bakışı (bug taşa döner, basamak olur), yükselen su ve pompalar |
 | 7 Köprü | yan rüzgâr ve kirişlerin korunağı, halat makaraları ve fırlatan tampon, rüzgârla sallanan bakım sepetleri |
@@ -118,8 +118,8 @@ Her bölümde birkaç **commit noktası** var: ölürsen en son geçtiğinden de
 ## Toplananlar ve düşmanlar
 
 - **Can:** sonsuz. Düşersen küçülürsün ve son kayıt noktasından devam edersin; oyun bitmez.
-- **Simit:** 100 simit = 5000 puan.
-- **Komut bloğu (`>_`):** alttan vur; içinden simit, çay, laptop, kahve ya da disket çıkar.
+- **Çark:** ortası delik, eski çarklı vapurların çarkını andıran bakır bir dişli. 100 çark = 5000 puan. Her bölümde üçer tane altın çark gizlidir.
+- **Komut bloğu (`>_`):** alttan vur; içinden çark, çay, laptop, kahve ya da disket çıkar.
 - **Çay:** büyürsün; büyükken çatlak blokları kırarsın, bir darbe alınca küçülürsün.
 - **Laptop:** siyah kapüşonlu "hacker" moduna geçersin ve `{ }` kod fırlatırsın.
 - **Kahve:** kısa süre dokunulmazlık; değdiğin düşman yenilir.
@@ -133,13 +133,13 @@ Her bölümde birkaç **commit noktası** var: ölürsen en son geçtiğinden de
 - **Hız ve zıplama:** yavaş yavaş hızlanırsın, bırakınca biraz kayarsın, ters yöne basınca savrulursun.
   Koşarken zıplarsan daha yükseğe ve uzağa gidersin.
 - **Tırmanış ve iniş:** normal bölümlerin çoğunda kamera yukarı-aşağı da kayar. Zikzak platformlarla
-  bir kat yukarı tırmanırsın (plaza lobisi, köprü kulesi, Çamlıca'nın asansör boşluğu) ya da simitlerin aşağı
+  bir kat yukarı tırmanırsın (plaza lobisi, köprü kulesi, Çamlıca'nın asansör boşluğu) ya da çarkların aşağı
   aktığı bir boşluktan inersin (Yerebatan'ın derinlikleri, hanın mahzeni).
 - **Gizli blok:** her normal bölümde bir tane görünmez blok var; alttan vurunca disket (5000 puan) çıkar.
-- **Çok simitli blok:** bazı çatlak bloklar kırılmaz; birkaç saniye boyunca her vuruşta simit verir.
+- **Çok çarklı blok:** bazı çatlak bloklar kırılmaz; birkaç saniye boyunca her vuruşta çark verir.
 - **Bonus binişleri:** on bir bölümde bir durak ya da istasyon girişi var. Üstünde ↓'ye bas: bekleyen aracın
   tavanına çıkınca araç kalkar ve seni bölümün epey ilerisine götürür. Biniş kolaydır: düşman yok, yol boyunca
-  simit yayları, bir güç bloğu ve öbür durakta gizli bir disket var. Giderken zıplarsan araca geri inersin;
+  çark yayları, bir güç bloğu ve öbür durakta gizli bir disket var. Giderken zıplarsan araca geri inersin;
   yola ya da raylara düşersen ölmezsin, binişten çıkarsın. Her biniş o dünyaya nasıl gelindiğini anlatır:
 
   | Bölüm | Araç | Güzergâh |

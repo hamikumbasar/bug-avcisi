@@ -240,6 +240,42 @@
     for (let k = 0; k < 14; k++) { const a = k * 2.39, d = r * (0.55 + (k % 3) * 0.13); ellipse(g, Math.cos(a) * d, Math.sin(a) * d, 0.55, 0.3, '#fff3d6', null, 0, a); }
     g.restore();
   }
+  // çark: ortası delik dişli (eski çarklı vapurların çarkı). Toplanan bakır çarktır; mode 'gold' altın çark,
+  // 'ghost' HUD'da henüz alınmamış altın çarkın silik yuvasıdır. Simit artık yalnız yemek olarak çizilir (drawSimit).
+  function drawCark(g, cx, cy, t, r, mode) {
+    r = r || 6.2;
+    const N = 8, step = Math.PI * 2 / N, root = 0.76, hole = 0.3;
+    g.save(); g.translate(cx, cy);
+    g.scale(Math.max(0.4, Math.abs(Math.cos(t || 0))), 1);   // madeni para gibi dönerken yan yana daralır
+    g.rotate((t || 0) * 0.35);
+    g.beginPath();
+    for (let i = 0; i < N; i++) {
+      const a = i * step;
+      for (const [da, d] of [[-0.34, root], [-0.2, 1], [0.2, 1], [0.34, root]]) {
+        const x = Math.cos(a + da * step) * r * d, y = Math.sin(a + da * step) * r * d;
+        if (i === 0 && da === -0.34) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+    }
+    g.closePath();
+    g.moveTo(r * hole, 0); g.arc(0, 0, r * hole, 0, Math.PI * 2, true);
+    let line;
+    if (mode === 'ghost') { g.fillStyle = 'rgba(255,255,255,0.12)'; line = 'rgba(255,255,255,0.35)'; g.fill('evenodd'); }
+    else {
+      const gr = g.createRadialGradient(-r * 0.3, -r * 0.35, 0.5, 0, 0, r);
+      if (mode === 'gold') { gr.addColorStop(0, '#fff6c0'); gr.addColorStop(0.5, '#f4c531'); gr.addColorStop(1, '#b8860b'); line = '#6a4a0a'; }
+      else { gr.addColorStop(0, '#f6c08a'); gr.addColorStop(0.65, '#cf7a2e'); gr.addColorStop(1, '#8e4a16'); line = K; }
+      g.fillStyle = gr; g.fill('evenodd');
+    }
+    g.strokeStyle = line; g.lineWidth = Math.max(0.45, r * 0.13); g.lineJoin = 'round'; g.stroke();
+    if (mode !== 'ghost') {
+      // göbek halkası ve parıltı
+      g.strokeStyle = mode === 'gold' ? 'rgba(106,74,10,0.5)' : 'rgba(80,36,8,0.5)'; g.lineWidth = Math.max(0.3, r * 0.07);
+      g.beginPath(); g.arc(0, 0, r * 0.52, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = Math.max(0.35, r * 0.1);
+      g.beginPath(); g.arc(0, 0, r * 0.66, -2.7, -1.7); g.stroke();
+    }
+    g.restore();
+  }
   function drawItem(g, kind, x, y, t) {
     const cx = x + 8, by = y + 15;
     switch (kind) {
@@ -1454,7 +1490,7 @@
   root.BA_ART = {
     PIECES, drawPiece,
     K, setScale, get S() { return S; }, mk, rr, box, circle, ellipse, poly, lin, limb, grad, rng, shade, eye, fs,
-    WORLD, GROUND, tile, drawHero, drawHead, drawSimit, drawItem, drawShot, drawBug, drawVirus, drawSpam, drawMarti, drawSpark,
+    WORLD, GROUND, tile, drawHero, drawHead, drawSimit, drawCark, drawItem, drawShot, drawBug, drawVirus, drawSpam, drawMarti, drawSpark,
     drawBoss, crown, drawCheckpoint, drawDeploy, drawLift, drawCabin, drawGondola, drawTeleferik, drawBench, drawTrain, cache, clearAll, drawAntenna, drawMetroGate, drawEscalator, METRO, placeTiles, placeWater,
   };
 })(window);
