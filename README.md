@@ -211,7 +211,8 @@ Git ile bir sürüme dönmek için: `git checkout ef9a3df` (v2.2), `git checkout
 ## Lisans
 
 Kod MIT lisanslıdır (`LICENSE`). Fredoka yazı tipi SIL Open Font License ile gelir
-(`src/fonts/OFL-fredoka.txt`). PeerJS ve qrcode-generator MIT lisanslıdır. Ay hesabını yapan SunCalc 1.9.0
+(`src/fonts/OFL-fredoka.txt`). PeerJS (`src/vendor/LICENSE-peerjs.txt`) ve qrcode-generator
+(`src/vendor/LICENSE-qrcode.txt`) MIT lisanslıdır. Ay hesabını yapan SunCalc 1.9.0
 (Vladimir Agafonkin) BSD 2 maddeli lisansla gelir (`src/vendor/LICENSE-suncalc.txt`).
 
 ## Android uygulaması (APK)
