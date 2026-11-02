@@ -95,6 +95,19 @@ Ana menüdeki **Bölüm seç** ile 36 bölümden istediğine doğrudan başlayab
 Her bölümde birkaç **commit noktası** var: ölürsen en son geçtiğinden devam edersin. Oyun bitince
 "Devam et" ile o dünyanın başından yeniden başlarsın; ulaştığın en ileri dünya menüde kayıtlı kalır.
 
+## Alternatif müzik
+
+Ana menüdeki **MÜZİK** satırı (ya da **N**) iki müzik arasında geçiş yapar; seçim kaydedilir.
+
+- **Özgün:** her dünyanın çiptün müziği; hikâye sahneleri yalnız şehir sesleriyle.
+- **Alternatif:** bölümlerde çiptün kalır, ama hikâye sahnelerinin altında seyrek, minör bir **elektrik piyano**
+  (FM sentezi) çalar: Hopper'ın sessizliğine kare dalgadan daha yakın. Giriş ve son sahnelerin ezgileri aynı, 7'li akorlarla ve
+  yavaş. **Eyüp** dünyasının ezgisini **ney** çalar (alttan kayarak çıkan, titreşimli, nefesli bir ses), bas yerine uzun bir dem.
+  Bütün bunlar koddan üretilir (`src/audio.js`): dosya yok, lisans derdi yok.
+- **Dosyadan parçalar:** alternatif müzikte istenen şarkı OpenGameArt.org'dan (CC0 ya da CC-BY) bir parçayla değiştirilebilir.
+  Dosyayı `src/muzik/` içine koyup `src/muzik/parcalar.js`'e bir satır eklemek yeter; nasıl yapılacağı ve şarkı adları
+  dosyanın başında yazıyor. Lisanslar ve atıflar `src/muzik/KAYNAKLAR.md`'de tutulur. Dosya yüklenemezse sentez çalar.
+
 ## Kontroller
 
 | Tuş | İş |
@@ -105,6 +118,7 @@ Her bölümde birkaç **commit noktası** var: ölürsen en son geçtiğinden de
 | ↓ | ince platformdan aşağı in; durak ya da istasyon girişinde araca bin |
 | P / Esc | duraklat |
 | M | ses aç / kapat |
+| N | müzik: özgün / alternatif |
 | K | telefonu kumanda yap |
 | F | tam ekran |
 

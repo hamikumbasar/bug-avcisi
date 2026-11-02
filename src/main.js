@@ -135,6 +135,7 @@
       if (c === 'Escape') menuKey('back');
       if (c === 'KeyP') menuKey('start');
       if (c === 'KeyM') toggleSound();
+      if (c === 'KeyN') toggleStyle();
       if (c === 'KeyK' && window.__ba.bridge && window.__ba.bridge.open) window.__ba.bridge.open();
       if (c === 'KeyF') fullscreen();
     }
@@ -185,6 +186,8 @@
   document.getElementById('duraklat').addEventListener('click', () => { if (app.screen === 'play') pauseGame(); else if (app.screen === 'pause') resume(); });
   document.getElementById('ses').addEventListener('click', toggleSound);
   document.getElementById('tamEkran').addEventListener('click', fullscreen);
+  // müzik biçemi: özgün çiptün ya da alternatif (hikâyede elektrik piyano, Eyüp'te ney, varsa OpenGameArt parçaları)
+  function toggleStyle() { AU.setStyle(AU.style === 'alternatif' ? 'ozgun' : 'alternatif'); }
   function toggleSound() { AU.setMuted(!AU.muted); document.getElementById('ses').textContent = AU.muted ? 'Ses: kapalı' : 'Ses: açık'; }
   document.getElementById('ses').textContent = AU.muted ? 'Ses: kapalı' : 'Ses: açık';
   function fullscreen() {
@@ -220,7 +223,8 @@
     app.screen = 'story'; app.story = { id, t: 0, then };
     const sc = ST.SCENES[id];
     AU.stopMusic();
-    if (sc.music) AU.playMusic(sc.music);
+    const mu = AU.storyMusic ? AU.storyMusic(id, sc.music) : sc.music;   // alternatif müzikte sahnelerin altında elektrik piyano
+    if (mu) AU.playMusic(mu);
     if (sc.amb) AU.ambient(sc.amb, 1);
   }
   function finishStory() {
@@ -262,6 +266,7 @@
     if (app.progress > 1) items.push({ label: `DEVAM: DÜNYA ${app.progress}`, act: () => startRun((app.progress - 1) * 3) });
     items.push({ label: 'BÖLÜM SEÇ', act: () => { app.screen = 'select'; app.selW = Math.min(NW - 1, app.progress - 1); app.selS = 0; } });
     items.push({ label: 'NASIL OYNANIR', act: () => { app.screen = 'help'; } });
+    items.push({ label: AU.style === 'alternatif' ? 'MÜZİK: ALTERNATİF' : 'MÜZİK: ÖZGÜN', act: toggleStyle });
     if (window.__ba.bridge && window.__ba.bridge.open) items.push({ label: 'TELEFONLA OYNA', act: () => window.__ba.bridge.open() });
     return items;
   }
