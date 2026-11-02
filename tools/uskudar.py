@@ -1,73 +1,84 @@
 """Bug Avcısı: İstanbul — Üsküdar'ın elle tasarlanmış üç bölümü (gün batımı).
 
-  4-1 İskele: iki iskele arasında gidip gelen vapurlar (alt ve üst güverte); peşindeki martılar simit kapar;
-              sonda yalnız üstünde durulunca ilerleyen kayıklar
-  4-2 Çarşı:  gazete bayilerinin tenteleri sektirir; meyve kasalarından yuvarlanan karpuzlar (önündeki bug'ı da devirir)
-  4-3 Sahil:  belli aralıkla kıyıyı basan dalgalar; yüksek suyla kalkan sallar; Dev Martı
+  4-1 İskele: iki iskele arasında gidip gelen vapurlar (alt ve üst güverte); peşindeki martılar çark kapar;
+              sonda yalnız üstünde durulunca ilerleyen kayıklar. Sır vapurdan: yalnız üst güverteden iskele
+              binasının saçağına atlanır
+  4-2 Çarşı:  palindrom. tente → havuz → karpuz → (ortada balıkçı teknesinin babası: hatıra) → karpuz arkadan →
+              havuz → tente. İkinci yarıda karpuzlar ters yöne, oyuncunun önüne yuvarlanır
+  4-3 Sahil:  belli aralıkla kıyıyı basan dalgalar; yüksek suyla kalkan sallar (sır: tepe suda saldan mağaraya);
+              Dev Martı dalgakıranın üstünde, bölümün ortasında; ardından sakin bir sahil ve son dalgalar
+İmza düşmanı: martı ('m', dalar). Güç blokları: 4-1 çay ve disket, 4-2 kahve ve çay, 4-3 kahve.
 """
-from elle import Canvas
+from elle import Canvas, arena, opening
 
 
-def stairs(c, x, n, base, ch='='):
-    for i in range(n):
-        c.rect(x + i, base - 1 - i, x + i, base - 1, ch)
+def tente_(c, x, y, n=3):
+    c.row(y, range(x, x + n), 'k')
 
 
 # ---------------------------------------------------------------- 4-1
 def bolum_4_1(room):
-    W, Hm, FL = 210, 14, 12
+    W, Hm, FL = 232, 14, 12
     c = Canvas(W, Hm)
     c.rect(0, FL, W - 1, Hm - 1, '#')
     sea = lambda x0, x1: c.rect(x0, FL, x1, Hm - 1, '.')
 
-    # ---- iskele: simitçi, bloklar
-    c.put(2, FL - 1, 'P')
-    c.put(8, 8, 'K')
-    c.put(14, FL - 1, 'k'); c.put(15, FL - 1, 'k')
-    c.row(4, range(13, 18), 'b')
-    c.put(21, FL - 1, 'e')
+    # ---- açılış: iskele meydanı, düşmansız. gazete bayiinin tezgâhı sektirir; tepesinde altın
+    opening(c, 'sokak')
+    c.put(9, FL - 1, 'k'); c.put(10, FL - 1, 'k')
+    c.put(10, 3, 'g')                            # altın 1: bayiden en yüksek sekişte (bölümün başında)
+    c.row(5, (8, 12), 'b')
 
-    # ---- TANIT: vapur iskeleye yanaşır, bekler, karşıya geçer
-    sea(26, 43)
-    c.obj('vapur', x0=26, x1=34, y=FL, w=10, wait=2.5, v=3)
-    c.row(6, range(30, 38, 2), 'b')
+    # ---- TANIT (kısa): vapur iskeleye yanaşır, bekler, karşıya geçer
+    # an: gemici palamarı atar, iskele görevlisi babaya volta eder @ 16,11 (her yanaşmada)
+    sea(16, 33)
+    c.obj('vapur', x0=16, x1=24, y=FL, w=10, wait=2.5, v=3)
+    c.row(7, range(20, 30, 3), 'b')
 
-    # ---- GELİŞTİR: iki vapur; ortada birinden öbürüne aktarma
-    sea(52, 83)
-    c.obj('vapur', x0=52, x1=58, y=FL, w=10, wait=2.2, v=3)
-    c.obj('vapur', x0=68, x1=74, y=FL, w=10, wait=3.6, v=3)
-    c.row(7, range(60, 72, 2), 'b')
-    c.put(87, FL - 1, 'e')
+    # ---- karşı iskele: çay; dalan martı
+    c.put(40, 8, 'U')
+    c.put(45, 6, 'm')
 
-    # ---- TERS KÖŞE: uzun yolculuk; peşindeki martılar dalıp simitini kapar (kaçarken ez, geri al)
-    sea(92, 121)
-    c.obj('vapur', x0=92, x1=110, y=FL, w=12, wait=2.5, v=3.2)
-    c.obj('martilar', x0=94, x1=120, n=3, y=3)
-    c.put(106, 4, 'g')                           # altın 1: üst güverteden zıplayınca
-    c.row(6, range(96, 118, 3), 'b')
+    # ---- GELİŞTİR (uzun): iki vapur, ortada aktarma. ikincinin üst güvertesinden iskele binasının saçağına
+    sea(50, 81)
+    c.obj('vapur', x0=50, x1=56, y=FL, w=10, wait=2.2, v=3)
+    c.obj('vapur', x0=66, x1=72, y=FL, w=10, wait=3.6, v=3)
+    c.row(8, range(58, 66, 2), 'b')
+    # saçak: yerden yetişilmez (6 karo), üst güverteden atlanır
+    c.row(6, range(83, 92), '=')
+    c.put(88, 6, 'L')                            # saçağın altında disket (alttan vurulur)
+    c.row(5, range(84, 89), 'b')
+    c.put(90, 5, 'g')                            # altın 2: saçakta, yalnız vapurun üst güvertesinden
+    c.put(97, FL - 1, 'e')
 
-    # ---- iskele binası: kayıt noktası, Marmaray girişi, gizli basamaklarla iskele binasının damı
-    c.put(124, FL - 1, 'Q')
-    c.put(128, FL - 1, 'E')
-    c.text(132, 8, 'CKC')
-    c.put(136, 6, 'b')
-    c.put(136, 8, 'x'); c.put(137, 5, 'x')
-    c.row(3, range(138, 144), '-')
-    c.put(141, 2, 'g')                           # altın 2: iskele binasının damında
-    c.row(2, (139, 143), 'b')
-    c.put(140, FL - 1, 'e')
+    # ---- kayıt noktası (sakin iskele), Marmaray girişi
+    c.put(94, FL - 1, 'Q')
+    c.put(102, FL - 1, 'E')
 
-    # ---- SINA: yalnız üstünde durunca ilerleyen kayıklar, aradaki dubada bug'lar
-    c.put(144, FL - 1, 'Q')
-    sea(147, 164)
-    c.obj('vapur', x0=147, x1=160, y=FL, w=4, v=3.4, kayik=True)
-    c.put(156, 5, 'g')                           # altın 3: kayıktan zıplayınca, suyun üstünde
-    sea(168, 182)
-    c.obj('vapur', x0=168, x1=179, y=FL, w=4, v=3.4, kayik=True)
-    c.put(166, FL - 1, 'e')
-    c.put(187, FL - 1, 'R')
-    stairs(c, 192, 4, FL)
-    c.put(201, FL - 1, 'G')
+    # ---- TERS KÖŞE: uzun yolculuk; peşindeki martılar dalıp çarkını kapar (kaçarken ez, geri al)
+    sea(108, 137)
+    c.obj('vapur', x0=108, x1=126, y=FL, w=12, wait=2.5, v=3.2)
+    c.obj('martilar', x0=110, x1=136, n=3, y=3)
+    c.row(6, range(112, 134, 3), 'b')
+
+    # ---- karşı iskele: Marmaray çıkışı, martı
+    c.put(142, FL - 1, 'R')
+    c.put(149, 6, 'm')
+    c.put(153, FL - 1, 'Q')
+
+    # ---- SINA: yalnız üstünde durunca ilerleyen kayıklar; dubada bug, tepede dalan martı
+    sea(158, 175)
+    c.obj('vapur', x0=158, x1=171, y=FL, w=4, v=3.4, kayik=True)
+    c.put(168, 6, 'g')                           # altın 3: kayıktan zıplayınca, suyun üstünde
+    c.put(178, FL - 1, 'e')
+    sea(181, 196)
+    c.obj('vapur', x0=181, x1=193, y=FL, w=4, v=3.4, kayik=True)
+    c.put(189, 5, 'm')
+    c.row(8, range(183, 195, 3), 'b')
+
+    # ---- son: Üsküdar iskelesinin ucu, düz; DEPLOY iskelede (merdivensiz)
+    c.row(9, range(206, 211), 'b')
+    c.put(222, FL - 1, 'G')
     c.rect(W - 1, 0, W - 1, Hm - 1, '=')
 
     rows = [r + room[y] for y, r in enumerate(c.rows())]
@@ -76,120 +87,132 @@ def bolum_4_1(room):
 
 # ---------------------------------------------------------------- 4-2
 def bolum_4_2():
-    W, Hm, FL = 200, 14, 12
+    """Palindrom: A tente · B havuz · C karpuz | balıkçı teknesinin babası (hatıra) | C' karpuz · B' havuz · A' tente."""
+    W, Hm, FL = 186, 14, 12
     c = Canvas(W, Hm)
     c.rect(0, FL, W - 1, Hm - 1, '#')
-    tente = lambda x, y, n=3: c.row(y, range(x, x + n), 'k')
+    tente = lambda x, y, n=3: tente_(c, x, y, n)
 
-    c.put(2, FL - 1, 'P')
-    c.put(8, 8, 'K')
-    c.put(15, FL - 1, 'e')
+    # ---- açılış: çarşının kemerli girişinden (alçak tavan)
+    opening(c, 'tavan')
 
-    # ---- TANIT: tezgâhın tentesi sektirir; yalnız böyle balkona çıkılır, duvarın üstünden geçilir
-    tente(26, 9)
-    c.row(4, range(31, 36), '=')
-    c.rect(36, 4, 37, 11, '=')
-    c.row(3, range(32, 36), 'b')
+    # ---- A: tente sektirir; yalnız böyle balkona çıkılır, duvarın üstünden geçilir
+    tente(17, 9)
+    c.row(4, range(22, 27), '=')
+    c.rect(27, 4, 28, 11, '=')
+    c.row(3, range(23, 27), 'b')
+    c.put(33, FL - 1, 'Q')
 
-    # ---- GELİŞTİR: çeşmenin havuzu; tenteden tenteye
-    c.rect(46, FL, 70, Hm - 1, '.')
-    tente(47, 10); tente(55, 8); tente(63, 9)
-    c.row(4, (51, 52, 59, 60, 67, 68), 'b')
-    c.put(59, 1, 'g')                            # altın 1: ikinci tentenin üstünde, en yüksek sekişte
+    # ---- B: çeşmenin havuzu; tenteden tenteye
+    c.rect(38, FL, 60, Hm - 1, '.')
+    tente(39, 10); tente(46, 8); tente(54, 9)
+    c.put(47, 1, 'g')                            # altın 1: ortadaki tentenin üstünde, en yüksek sekişte
+    c.row(4, (42, 43, 50, 51, 58), 'b')
+    c.put(64, 5, 'm')
 
-    # ---- TERS KÖŞE: kasadan karpuzlar yuvarlanır; tentelerle üstünden atla. önüne çıkan bug'ı da devirir
-    c.obj('kasa', x=112, y=FL - 1, every=2.4, dir=-1)
-    c.rect(113, 9, 114, 11, '=')
-    tente(84, 9); tente(95, 9); tente(104, 9)
-    c.put(90, FL - 1, 'e'); c.put(100, FL - 1, 'e')
-    c.row(4, range(86, 108, 4), 'b')
+    # ---- C: kasadan karpuzlar karşıdan yuvarlanır; tentelerle üstünden atla. önüne çıkan bug'ı da devirir
+    c.put(66, 8, 'S')                            # kahve: karpuzların arasından dokunulmaz geç
+    tente(70, 9); tente(78, 9)
+    c.put(74, FL - 1, 'e'); c.put(82, FL - 1, 'e')
+    c.obj('kasa', x=86, y=FL - 1, every=2.4, dir=-1)
+    c.rect(87, 9, 88, 11, '=')
+    c.row(5, range(71, 81, 3), 'b')
 
-    # ---- hatıra parçası; gizli: çamaşır ipinin üstündeki balkon
-    c.put(118, FL - 1, 'Q')
-    c.row(9, (121, 122), '-')
-    c.row(6, range(124, 128), '-')
-    c.put(126, 5, 'h')
-    c.put(131, 6, 'b')
-    c.put(131, 8, 'x'); c.put(132, 5, 'x')
-    c.row(3, range(133, 139), '-')
-    c.put(137, 2, 'g')                           # altın 2: balkonda
+    # ---- ortası: balıkçı teknesinin babası. sakin; tenteden direğe, palamar düğümü direğin tepesinde
+    # an: balıkçı teknesi iskeleye bağlı, palamarı babaya sarılı @ 94,11
+    tente(91, 10)
+    c.row(4, range(94, 98), '-')
+    c.put(96, 3, 'h')
+    c.put(101, FL - 1, 'Q')
 
-    # ---- SINA: iki kasa, tenteler, havuz
-    c.put(142, FL - 1, 'Q')
-    c.obj('kasa', x=176, y=FL - 1, every=2.0, dir=-1)
-    c.rect(177, 9, 178, 11, '=')
-    c.rect(150, FL, 162, Hm - 1, '.')
-    tente(146, 9); tente(153, 9); tente(160, 9)
-    c.put(156, 3, 'g')                           # altın 3: havuzun üstünde, tentelerin arasında
-    tente(168, 9)
-    c.put(165, FL - 1, 'e')
-    stairs(c, 181, 4, FL)
-    c.put(192, FL - 1, 'G')
+    # ---- C': kasa arkada kalır, karpuzlar oyuncunun önüne, ileri yuvarlanır; arkalarından atla.
+    # öndeki bug'ı onlar devirir
+    c.rect(104, 9, 105, 11, '=')
+    c.obj('kasa', x=106, y=FL - 1, every=2.0, dir=1)
+    tente(112, 9); tente(120, 9)
+    c.put(116, 3, 'g')                           # altın 2: tentenin üstünde, karpuzların yolunda
+    c.put(118, FL - 1, 'e'); c.put(125, FL - 1, 'e')
+    c.put(110, 8, 'U')
+    c.rect(130, 10, 130, 11, '=')                # karpuzlar burada kırılır
+
+    # ---- B': havuz, tentelerin sırası ters (alçak, yüksek, alçak); üstünde dalan martı
+    c.rect(133, FL, 153, Hm - 1, '.')
+    tente(134, 9); tente(141, 8); tente(149, 10)
+    c.put(144, 4, 'm')
+    c.row(5, (137, 138, 152), 'b')
+
+    # ---- A': tente, balkon ve duvar; balkonun ucunda altın
+    tente(157, 9)
+    c.row(4, range(162, 168), '=')
+    c.rect(168, 4, 169, 11, '=')
+    c.put(166, 1, 'g')                           # altın 3: balkonun ucunda, tentenin tepesinden
+    c.row(3, range(162, 165), 'b')
+
+    c.put(178, FL - 1, 'G')
     c.rect(W - 1, 0, W - 1, Hm - 1, '=')
     return {'map': c.rows(), 'objs': c.objs, 'tente': True}
 
 
 # ---------------------------------------------------------------- 4-3
 def bolum_4_3():
-    W, Hm, FL = 195, 14, 12
+    W, Hm, FL = 200, 14, 12
     c = Canvas(W, Hm)
     c.rect(0, FL, W - 1, Hm - 1, '#')
     kaya = lambda x, top=9, w=2: c.rect(x, top, x + w - 1, FL - 1, '=')
 
-    c.put(2, FL - 1, 'P')
-    c.put(8, 8, 'K')
-    c.put(14, FL - 1, 'e')
+    # ---- açılış: rıhtım duvarının üstünden kumsala inilir
+    opening(c, 'sekiden')
 
     # ---- TANIT: dalga kumsalı basar; kayada bekle, su çekilince koş
-    kaya(20); kaya(31); kaya(41)
-    c.obj('dalga', x0=22, x1=41, lo=12.8, hi=10.2, per=7, high=2)
-    c.row(10, range(23, 30, 2), 'b')
+    kaya(14); kaya(24); kaya(34)
+    c.obj('dalga', x0=16, x1=34, lo=12.8, hi=10.2, per=7, high=2)
+    c.row(10, range(17, 24, 2), 'b')
 
-    # ---- GELİŞTİR: uzun kumsal, aralıklı kayalar; dalga bug'ları da alıp götürür
-    kaya(48); kaya(57); kaya(66, 10); kaya(75); kaya(84)
-    c.obj('dalga', x0=50, x1=84, lo=12.8, hi=10.0, per=6.4, high=1.8, ph=0.3)
-    c.put(54, FL - 1, 'e'); c.put(71, FL - 1, 'e')
-    c.put(62, 4, 'g')                            # altın 1: iki kaya arasında yüksekte
-    c.row(7, (58, 59, 76, 77), 'b')
+    # ---- GELİŞTİR: uzun kumsal, aralıklı kayalar; dalga bug'ları da alıp götürür. kayanın tepesinde martı
+    kaya(42); kaya(51); kaya(60, 10); kaya(69); kaya(78)
+    c.obj('dalga', x0=44, x1=78, lo=12.8, hi=10.0, per=6.4, high=1.8, ph=0.3)
+    c.put(48, FL - 1, 'e'); c.put(65, FL - 1, 'e')
+    c.put(56, 4, 'g')                            # altın 1: iki kaya arasında yüksekte
+    c.put(70, 5, 'm')
+    c.put(84, 8, 'S')
 
-    # ---- TERS KÖŞE: yüksek su salı kaldırır; sal yükselince falezin tepesine
-    c.obj('dalga', x0=90, x1=110, lo=12.8, hi=7.6, per=9, high=3)
-    kaya(88)
-    c.obj('sal', x=96, y=12.6, w=3)
-    c.obj('sal', x=103, y=12.6, w=3)
+    # ---- TERS KÖŞE: yüksek su salı kaldırır; sal yükselince falezin tepesine.
+    # sır: en yüksek suda soldaki saldan kayanın oyuğuna (yalnız tepe suda yetişilir)
+    c.obj('dalga', x0=88, x1=110, lo=12.8, hi=7.0, per=9, high=3)
+    kaya(86)
+    c.obj('sal', x=93, y=12.6, w=3)
+    c.obj('sal', x=102, y=12.6, w=3)
+    c.row(3, range(95, 99), '=')
+    c.put(97, 2, 'g')                            # altın 2: oyukta
+    c.row(2, (95, 96), 'b')
     c.rect(110, 6, 115, 11, '=')
     c.row(5, range(111, 115), 'b')
-
-    # ---- falezin üstü: kayıt noktası; gizli basamaklarla deniz fenerinin kayalığı (altın 2)
     c.put(118, FL - 1, 'Q')
-    c.rect(116, 8, 117, 11, '=')
-    c.put(124, 6, 'b')
-    c.put(124, 8, 'x'); c.put(125, 5, 'x')
-    c.row(3, range(126, 131), '-')
-    c.put(129, 2, 'g')                           # altın 2
 
-    # ---- SINA: dalgalar, sallar, bug'lar
-    c.put(134, FL - 1, 'Q')
-    kaya(137)
-    c.obj('dalga', x0=139, x1=168, lo=12.8, hi=9.4, per=5.6, high=1.6)
-    kaya(147); kaya(157, 10)
-    c.obj('sal', x=151, y=12.6, w=2)
-    c.obj('sal', x=161, y=12.6, w=2)
-    c.put(152, 5, 'g')                           # altın 3: yüksek suda salın tepesinde
-    c.put(153, FL - 1, 'e'); c.put(163, FL - 1, 'e')
-    kaya(168)
-    c.put(171, FL - 1, 'Q')
+    # ---- Dev Martı: dalgakıranın üstünde, geniş gökyüzü; ortada uzun ince iskele rafı (dalışından kaçılır). bölümün ortasında
+    ar = arena(c, 122, 'two-tier', width=24, goal=False)
 
-    # ---- Dev Martı arenası: sahil yolunda
-    a = 176
-    c.put(a, FL - 1, 'A')
-    c.row(8, range(a + 6, a + 9), '-')
-    c.row(8, range(a + 13, a + 16), '-')
-    c.put(a + 11, FL - 2, 'B')
-    c.put(a + 15, FL - 1, 'G')
-    c.rect(a + 18, 0, a + 18, Hm - 1, '=')
-    assert a + 18 == W - 1
-    return {'map': c.rows(), 'objs': c.objs, 'blok': 'kaya'}
+    # ---- sakin sahil: patrondan sonra açılan duvarın ardında; düşman yok
+    x = ar['R'] + 1
+    c.put(x + 5, FL - 1, 'Q')
+    # an: sahilde ağ onaran bir balıkçı @ 154,11
+    c.row(9, range(x + 9, x + 15, 2), 'b')
+
+    # ---- SINA: son dalga, iki sal, kayalar; tepede martı
+    kaya(163)
+    c.obj('dalga', x0=165, x1=186, lo=12.8, hi=9.4, per=5.6, high=1.6)
+    c.obj('sal', x=168, y=12.6, w=2)
+    kaya(173, 10)
+    c.obj('sal', x=178, y=12.6, w=2)
+    c.put(179, 5, 'g')                           # altın 3: yüksek suda salın tepesinde
+    c.put(176, FL - 1, 'e')
+    c.put(182, 5, 'm')
+    kaya(186)
+
+    # ---- son: Kız Kulesi'ne bakan iskele, düz
+    c.put(194, FL - 1, 'G')
+    c.rect(W - 1, 0, W - 1, Hm - 1, '=')
+    return {'map': c.rows(), 'objs': c.objs, 'blok': 'kaya', 'arenaMid': True}
 
 
 def build(sec, room=None):
