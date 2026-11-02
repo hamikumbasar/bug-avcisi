@@ -3,8 +3,11 @@
 // hiçbir ekran boyutunda piksellenmez. Sık kullanılan parçalar (karolar, arka planlar) önbelleğe alınır.
 (function (root) {
   'use strict';
-  const K = '#231d33';           // dış çizgi
-  const LW = 0.9;                // dış çizgi kalınlığı
+  const K0 = '#231d33', LW0 = 0.9;
+  let K = K0;                    // dış çizgi
+  let LW = LW0;                  // dış çizgi kalınlığı
+  // Hikâye sahneleri (Hopper ışığı) çizgiyi inceltip yumuşatır; oyun ekranı çizgi film kalınlığında kalır.
+  function setLine(k, lw) { K = k || K0; LW = lw || LW0; }
   let S = 3;                     // cihaz pikseli / mantıksal piksel
   const caches = [];
   function setScale(s) {
@@ -1489,7 +1492,7 @@
 
   root.BA_ART = {
     PIECES, drawPiece,
-    K, setScale, get S() { return S; }, mk, rr, box, circle, ellipse, poly, lin, limb, grad, rng, shade, eye, fs,
+    get K() { return K; }, setLine, setScale, get S() { return S; }, mk, rr, box, circle, ellipse, poly, lin, limb, grad, rng, shade, eye, fs,
     WORLD, GROUND, tile, drawHero, drawHead, drawSimit, drawCark, drawItem, drawShot, drawBug, drawVirus, drawSpam, drawMarti, drawSpark,
     drawBoss, crown, drawCheckpoint, drawDeploy, drawLift, drawCabin, drawGondola, drawTeleferik, drawBench, drawTrain, cache, clearAll, drawAntenna, drawMetroGate, drawEscalator, METRO, placeTiles, placeWater,
   };

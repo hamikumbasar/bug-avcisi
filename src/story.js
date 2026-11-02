@@ -29,6 +29,36 @@
     g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
 
+  // ---------------- Hopper dili: palet, sert ışık, sade gece ----------------
+  // Hopper'da ışık havada görünmez: duvara ve yere düşen, keskin kenarlı, düz renkli açık lekelerdir.
+  // Renkler soluk yeşil, okra, koyu bordo, petrol mavisi; gece lacivert değil, koyu petrol-yeşildir.
+  const HOP = {
+    petrol: '#1e4650', petrolD: '#132e36', petrolL: '#2f6470',   // gece göğü, gölgeli duvar
+    sage: '#8a9c80', sageD: '#5c6e58', sageL: '#b4c0a2',         // soluk yeşil duvar, iç mekân
+    ochre: '#c89a48', ochreL: '#e8c27a', ochreD: '#9a7034',      // lamba ve güneş ışığı, sıcak duvar
+    bordo: '#6a2a2c', bordoD: '#4a1c20',                          // koyu kırmızı: perde, tabure, cephe
+    cream: '#efe0bc', creamD: '#d8c49a',                          // güneşli duvar
+    ink: '#16201f',                                               // en koyu gölge (siyah değil)
+  };
+  const HOP_LINE = 'rgba(30,26,40,0.5)', HOP_LW = 0.35;   // hikâyede ince ve yumuşak dış çizgi
+  // Keskin kenarlı ışık lekesi (pencereden düşen güneş ya da lamba ışığı): düz renk, kenarı yumuşatılmaz.
+  // pts: [x0, y0, x1, y1, ...] çokgen; a: opaklık (0-1)
+  function lightPatch(g, pts, col, a) {
+    g.save(); g.globalAlpha *= a === undefined ? 1 : a;
+    g.fillStyle = col; g.beginPath(); g.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+    g.closePath(); g.fill(); g.restore();
+  }
+  // Pencereden giren ışık: pencere (wx, wy, ww, wh) ışığı (dx, dy) yönünde kaydırarak duvar/yerde bir paralelkenar bırakır
+  function windowLight(g, wx, wy, ww, wh, dx, dy, col, a) {
+    lightPatch(g, [wx + dx, wy + dy, wx + ww + dx, wy + dy, wx + ww + dx * 1.15, wy + wh + dy * 1.15, wx + dx * 1.15, wy + wh + dy * 1.15], col, a);
+  }
+  // Sade Hopper gecesi: koyu petrolden ufukta biraz daha açık petrole; yıldız yok ya da çok az
+  function hopperNight(g, w, h, horizonCol) {
+    g.fillStyle = grad(g, 0, 0, 0, h, [[0, HOP.petrolD], [0.7, HOP.petrol], [1, horizonCol || HOP.petrolL]]);
+    g.fillRect(0, 0, w, h);
+  }
+
   // ---------------- insanlar ----------------
   // Yan görünüş, sağa bakar (dir -1 sola). h: ayaktaki boy. Kahraman: turkuaz kapüşonlu, gözlüklü.
   const HERO = { shirt: '#1fae9a', shirtD: '#14806f', pants: '#3d5a92', hair: '#4a2a1a', skin: '#f6c39c', glasses: true };
@@ -1098,11 +1128,12 @@
     g.beginPath(); g.rect(0, 0, VW, VH); g.clip();
     g.fillStyle = '#08060e'; g.fillRect(0, 0, VW, VH);
     SC.pen(null);
-    S.draw(g, Math.min(t, S.dur), opt);
+    A.setLine(HOP_LINE, HOP_LW);   // hikâyede çizgi film çizgisi inceltilir
+    try { S.draw(g, Math.min(t, S.dur), opt); } finally { A.setLine(); }
     g.restore();
     // açılış ve kapanış kararması
     const a = Math.max(1 - t / 0.7, (t - (S.dur - 0.9)) / 0.9);
     if (a > 0) { g.fillStyle = `rgba(8,6,14,${clamp01(a)})`; g.fillRect(0, 0, VW, VH); }
   }
-  root.BA_STORY = { SCENES, draw, figure, hero, HERO, has: (id) => !!SCENES[id] };
+  root.BA_STORY = { SCENES, draw, figure, hero, HERO, HOP, has: (id) => !!SCENES[id] };
 })(window);
