@@ -1398,7 +1398,7 @@
     box(g, x + 2, y + H + 1, w - 4, 3, 1, '#5a6478', K, 0.6);
     void t;
   }
-  // tepedeki iki kişilik bank (Eyüp): ahşap oturak ve arkalık, dökme demir ayaklar. (cx, by): ortası ve zemin
+  // tepedeki bank (Eyüp): ahşap oturak ve arkalık, dökme demir ayaklar. (cx, by): ortası ve zemin
   function drawBench(g, cx, by) {
     const w = 30;
     for (const dx of [-w / 2 + 3, w / 2 - 3]) { lin(g, cx + dx, by, cx + dx, by - 9, K, 2.4); lin(g, cx + dx, by, cx + dx, by - 9, '#3a3e48', 1.2); lin(g, cx + dx, by - 9, cx + dx - 2, by - 18, K, 2); }

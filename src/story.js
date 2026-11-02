@@ -1,6 +1,7 @@
 // Bug Avcısı: İstanbul — yazısız hikâye sahneleri.
-// Kahraman Ümraniye'deki binasından çıkar: altta demir dövdüğü atölye, üstte gece kod yazdığı oda. İki işin arasında
-// kalmıştır; büyük şehirde bir yer arar. Sonunda aynı binaya döner ve ikisinin arasında, kapının önünde oturur.
+// Kahraman Ümraniye'de, mahalle fırınının üstünde oturan genç bir yazılımcıdır. Bütün geceyi bir deploy ile geçirmiş,
+// şafakta başı ekranda çıkar. Her dünyanın sonunda başını biraz daha kaldırır ve şehri çalışır tutanlardan birini görür;
+// sonunda deploy yeşile döner, laptopu kapatır ve fırının basamağında oturup sokağının çalışmasını seyreder.
 // Sahnelerde tek kelime yoktur: hikâyeyi ışık, kompozisyon, hareket ve ses anlatır.
 // Işık dili Edward Hopper'dan esinlidir (tablolar kopyalanmaz): sert güneş ve gölge, düz renk alanları,
 // cam arkasında tek başına insanlar, boş sokaklar.
@@ -36,7 +37,7 @@
     petrol: '#1e4650', petrolD: '#132e36', petrolL: '#2f6470',   // gece göğü, gölgeli duvar
     sage: '#8a9c80', sageD: '#5c6e58', sageL: '#b4c0a2',         // soluk yeşil duvar, iç mekân
     ochre: '#c89a48', ochreL: '#e8c27a', ochreD: '#9a7034',      // lamba ve güneş ışığı, sıcak duvar
-    bordo: '#6a2a2c', bordoD: '#4a1c20',                          // koyu kırmızı: perde, tabure, cephe
+    bordo: '#6a2a2c', bordoD: '#4a1c20',                          // koyu kırmızı: perde, vagon, cephe
     cream: '#efe0bc', creamD: '#d8c49a',                          // güneşli duvar
     ink: '#16201f',                                               // en koyu gölge (siyah değil)
   };
@@ -144,7 +145,6 @@
       A.circle(g, head[0] + hr * 0.62, gy, hr * 0.32, 'rgba(210,236,255,0.5)', A.K, Math.max(0.5, 0.9 * u));
     }
     arm(arms[1], o.shirt);
-    if (o.hold === 'folder') A.box(g, 9 * u, sh[1] + 14 * u, 4 * u, 14 * u, 0.8 * u, '#f2ead6');
     g.restore();
   }
   function hero(g, x, by, h, o) { figure(g, x, by, h, Object.assign({}, HERO, o)); }
@@ -208,16 +208,6 @@
       const sy = y + k * 8;
       rect(g, x, sy, w, 1, col);
       for (let lx = x + 2; lx < x + w - 4; lx += 5.5) if (r() < 0.85) A.ellipse(g, lx + 2, sy - 1.6, 2.4, 1.5, loaf, null);
-    }
-  }
-  function sparks(g, x, y, t, period, n, seed) {
-    const r = A.rng(seed);
-    for (let i = 0; i < n; i++) {
-      const born = Math.floor(t / period) * period, age = t - born;
-      if (age > 0.7) continue;
-      const a = -Math.PI / 2 + (r() - 0.5) * 2.4, v = 18 + r() * 34;
-      const px = x + Math.cos(a) * v * age, py = y + Math.sin(a) * v * age + 40 * age * age;
-      A.circle(g, px, py, 0.7, `rgba(255,${180 + Math.floor(r() * 60)},90,${1 - age / 0.7})`, null);
     }
   }
   function birds(g, t, y, n, col, speed) {
@@ -369,8 +359,7 @@
   SCENES.ara1 = {
     dur: 10, amb: 'plaza', cues: [[0.9, 'creak'], [3.6, 'creak'], [5.6, 'beep'], [6.6, 'ding']],
     draw(g, t) {
-      const glowFn = typeof screenGlow === 'function' ? screenGlow : () => {};   // geçici: birleştirmede ortak screenGlow
-      const scr = typeof SCREEN === 'object' ? SCREEN.ara1 : 0.9;
+      const scr = SCREEN.ara1;
       const camY = lerp(0, PLAZA_H - VH, seg(t, 0.4, 5.2));
       const cols = 6, cw = 42.6, rows = 12, rh = 30, top = 8;
       const EMPTY = [8, 4], BC = 3;   // BC: sepetin indiği sütun
@@ -467,7 +456,7 @@
         g.save(); g.globalAlpha = alpha;
         hero(g, hx, hy, 30, { pose, dir: 1, phase: t * 1.4, bag: true, hold: pose === 'stand' && up < 0.5, look: up > 0.5 ? 'up' : 'down' });
         if (pose === 'stand' && up < 0.5) rect(g, hx + 2.6, hy - 18.4, 2.4, 1.4, '#bfe8ff');   // telefonun ekranı
-        glowFn(g, hx, hy, 30, scr * (1 - up));
+        screenGlow(g, hx, hy, 30, scr * (1 - up), { dir: 1, pose, look: up > 0.5 ? null : 'down' });
         // bakınca yüzüne cephenin kremi düşer
         if (up > 0) A.circle(g, hx + 1.2, hy - 27.4, 2.6, `rgba(239,224,188,${0.65 * up})`, null);
         g.restore();
@@ -495,8 +484,7 @@
   SCENES.ara2 = {
     dur: 10.5, amb: 'uskudar', cues: [[0.8, 'horn'], [4.0, 'creak'], [5.3, 'creak'], [6.9, 'gull']],
     draw(g, t) {
-      const glowFn = typeof screenGlow === 'function' ? screenGlow : () => {};   // geçici: birleştirmede ortak screenGlow
-      const scr = typeof SCREEN === 'object' ? SCREEN.ara2 : 0.55;
+      const scr = SCREEN.ara2;
       const z = lerp(1, 1.08, seg(t, 0, 10)), fx = 186, fy = 196;
       const BOL = [238, 188];   // iskele babası
       const back = layer('ara2b', VW, 152, (b) => {
@@ -578,7 +566,7 @@
       hero(g, 184, 196, 38, { pose: 'sit', dir: 1, typing: t < 3.8, phase: t, look: t < 3.8 ? 'down' : null });
       A.box(g, 191, 184, 11, 2, 0.6, '#c9ccd4', A.K, 0.5); A.poly(g, [193, 184, 202, 184, 204, 176, 195, 176], '#2a2e38', A.K, 0.5);
       glow(g, 198, 180, 5, 'rgba(180,230,215,A)', 0.2);
-      glowFn(g, 184, 196, 38, scr * (t < 3.8 ? 1 : 0.6));
+      screenGlow(g, 184, 196, 38, scr * (t < 3.8 ? 1 : 0.6), { dir: 1, pose: 'sit', look: t < 3.8 ? 'down' : null });
       // alçak güneş yüzüne tam vurur
       A.circle(g, 187.4, 169.4, 2.8, 'rgba(239,224,188,0.45)', null);
       const stolen = t > 7.6;
@@ -632,11 +620,10 @@
     g.restore();
   }
   SCENES.ara4 = {
-    dur: 11.5, amb: 'tunel',
+    dur: 11.5, amb: 'istasyon',
     cues: [[3.4, 'ding'], [7.0, 'bell'], [9.9, 'ding'], [10.4, 'tram']],
     draw(g, t) {
-      const glowFn = typeof screenGlow === 'function' ? screenGlow : () => {};   // geçici: birleştirmede ortak screenGlow
-      const scr = typeof SCREEN === 'object' ? SCREEN.ara4 : 0.8;
+      const scr = SCREEN.ara4;
       const PY = 198, CAB = [158, 130, 34, 68], EX = [216, 102, 30, 96];   // peron, kumanda kabini, çıkış (x, y, w, h)
       const base = layer('ara4', VW, VH, (b) => {
         // tonoz: gölgede tuğla; tek bir taş kemer kaburgası
@@ -722,7 +709,7 @@
           hero(q, 96, -5, 34, { pose: 'sit', dir: -1, typing: t < 7, phase: t, look: up > 0.5 ? 'up' : 'down' });
           A.box(q, 80, -18.5, 10, 1.6, 0.5, '#c9ccd4', null); A.poly(q, [88, -18.5, 80, -18.5, 79, -26, 87, -26], '#2a2e38', null);
           rect(q, 80.6, -25, 5.6, 5.4, '#bfe8ff');
-          glowFn(q, 96, -5, 34, scr * (1 - up * 0.6));
+          screenGlow(q, 96, -5, 34, scr * (1 - up * 0.6), { dir: -1, pose: 'sit', look: up > 0.5 ? null : 'down' });
         }
       });
       // açık kapılardan perona düşen sarı ışık
@@ -756,8 +743,7 @@
     dur: 11, amb: 'sarnic',
     cues: [[2.5, 'kapak'], [3.6, 'drip'], [4.6, 'kapak'], [6.6, 'kapak'], [7.5, 'kapak'], [9.2, 'drip']],
     draw(g, t) {
-      const glowFn = typeof screenGlow === 'function' ? screenGlow : () => {};   // geçici: birleştirmede ortak screenGlow
-      const scr = typeof SCREEN === 'object' ? SCREEN.ara5 : 0.35;
+      const scr = SCREEN.ara5;
       const FRONT = [[194, 2.5], [110, 4.6], [26, 6.6]], BACKS = [13, 65, 117, 169, 221], backK = seg(t, 7.5, 7.9);
       const base = layer('ara5', VW, VH, (b) => {
         rect(b, 0, 0, VW, VH, '#0e1a1a');
@@ -823,7 +809,7 @@
       // kahraman kenarda diz çökmüş, elinde telefon
       hero(g, rx, 156, 44, { pose: 'kneel', dir: 1, look: phoneK > 0.5 ? 'down' : null, reach: phoneK > 0 ? [22, -30] : [24, -14] });
       if (phoneK > 0) rect(g, rx + 8.4, 142.2, 2.8, 1.6, '#bfe8ff');
-      glowFn(g, rx, 156, 44, scr * phoneK);
+      screenGlow(g, rx, 156, 44, scr * phoneK, { dir: 1, pose: 'sit', look: 'down' });   // diz çökmüş: oturur gibi alçak
     },
   };
 
@@ -836,8 +822,7 @@
     dur: 14, amb: 'kopru',
     cues: [[0.5, 'keys'], [1.8, 'keys'], [2.9, 'beep'], [3.9, 'beep'], [4.9, 'beep'], [6.5, 'kapak'], [10.2, 'durak']],
     draw(g, t) {
-      const glowFn = typeof screenGlow === 'function' ? screenGlow : () => {};   // geçici: birleştirmede ortak screenGlow
-      const scr = typeof SCREEN === 'object' ? SCREEN.ara7 : 0.25;
+      const scr = SCREEN.ara7;
       // otobüsün hızı: kapalı şeridin yanında yavaşlar, sonda durağa yaklaşıp yavaşlar; manzara alınan yol (s) ile kayar
       const vAt = (u) => (1 - 0.55 * Math.sin(Math.PI * clamp01((u - 2.2) / 4)) ** 2) * Math.max(0, 1 - 0.32 * Math.max(0, u - 11.5));
       let s = 0; for (let u = 0; u < t; u += 0.02) s += vAt(u) * Math.min(0.02, t - u);
@@ -927,7 +912,7 @@
         const ly = lerp(166, 172.6, lid), lx = lerp(-2, 0, lid);
         A.poly(g, [130, 174, 121, 174, 121 + lx, ly, 130 + lx, ly], lid < 1 ? '#2a2e38' : '#9aa0aa', A.K, 0.5);
         if (lid < 1) glow(g, 126, 167, 13, 'rgba(160,220,255,A)', 0.45 * (1 - lid));
-        glowFn(g, 134, 188, 46, scr * (1 - lid) * (away ? 0.3 : 1));
+        screenGlow(g, 134, 188, 46, scr * (1 - lid) * (away ? 0.3 : 1), { dir: -1, pose: 'sit', look: away ? null : 'down' });
       } else {
         // ayakta, çantası sırtında, yüzü gidilen yöne: direğe uzanıp düğmeye basar, sonra direğe tutunur
         const press = seg(t, 9.8, 10.2) * (1 - seg(t, 10.5, 10.9));
@@ -955,8 +940,7 @@
     dur: 11.5, amb: 'mesai',
     cues: A8.LIT.map((l) => [l[2], 'salter']).concat([[A8.SP[2], 'salter']]),
     draw(g, t) {
-      const glowFn = typeof screenGlow === 'function' ? screenGlow : () => {};   // geçici: birleştirmede ortak screenGlow
-      const scr = typeof SCREEN === 'object' ? SCREEN.ara8 : 0.7;
+      const scr = SCREEN.ara8;
       const base = layer('ara8' + dayKey(), VW, VH, (b) => {
         b.fillStyle = grad(b, 0, 0, 0, 120, [[0, HOP.petrolD], [0.6, HOP.petrol], [1, '#a08458']]); b.fillRect(0, 0, VW, 120);
         rect(b, 0, 120, VW, 120, HOP.ink);
@@ -1023,7 +1007,7 @@
       A.box(g, 80, 184, 12, 2, 0.6, '#c9ccd4', A.K, 0.5); A.poly(g, [82, 184, 92, 184, 94, 175, 84, 175], '#22282a', A.K, 0.5);
       A.poly(g, [83.4, 183, 91.4, 183, 93, 176.2, 85, 176.2], `rgba(190,232,255,${lerp(0.55, 0.22, dim)})`, null);
       glow(g, 86, 180, 6, 'rgba(170,230,215,A)', 0.45 * (1 - 0.5 * dim));
-      glowFn(g, 62, 208, 46, scr * (1 - 0.5 * dim));
+      screenGlow(g, 62, 208, 46, scr * (1 - 0.5 * dim), { dir: 1, pose: 'desk', look: waving ? null : 'down' });
       if (dim > 0) A.circle(g, 64.6, 175.8, 3, `rgba(232,194,122,${0.5 * dim})`, null);   // lambanın okrası yüzüne çıkar
     },
   };
@@ -1037,8 +1021,7 @@
   SCENES.atasehir = {
     dur: 13.5, amb: 'finans', cues: [[0.6, 'keys'], [1.7, 'keys'], [3.0, 'keys'], [5.8, 'salter'], [9.6, 'kapak']],
     draw(g, t) {
-      const glowFn = typeof screenGlow === 'function' ? screenGlow : () => {};   // geçici: birleştirmede ortak screenGlow
-      const scr = typeof SCREEN === 'object' ? SCREEN.atasehir : 0.5;
+      const scr = SCREEN.atasehir;
       const TW = [[6, 60, 34], [86, 166, 16], [174, 214, 64]];   // kuleler: sol, orta (LED panolu), sağ
       const TC = [['#173842', '#1f4650'], ['#1b3e48', '#24505a'], ['#132f38', '#1a3c46']];   // kule yüzleri: gölge, ışık alan kenar
       const P = [112, 44, 32, 20];   // LED pano: x, y, w, h
@@ -1139,7 +1122,7 @@
         const scrCol = red > 0.5 ? '#c83030' : warm > 0.5 ? HOP.ochreL : '#141c20';
         A.poly(g, [75.2, 195, 83.2, 195, 85, 188, 77, 188], scrCol, null);
         if (red <= 0.5 && warm <= 0.5) rect(g, 76.6, 193, 7 * bar, 0.9, HOP.ochre);
-        if (red < 1) glowFn(g, 64, 214, 44, scr * (1 - red));
+        if (red < 1) screenGlow(g, 64, 214, 44, scr * (1 - red), { dir: 1, pose: 'sit', look: 'down' });
       } else A.box(g, 72, 195, 12, 3, 0.8, '#c9ccd4', null);
       // gece bekçisi: koyu üniforma, kasket; tepside iki çay
       const wk = seg(t, 7.4, 10.0), gx = lerp(330, 108, wk), sit = t > 10.2;

@@ -165,7 +165,7 @@ PLACES = [
         {'parts': ['flat', 'blocks', 'blocks', 'pillars', 'gap', 'stairs', 'group', 'spikes'], 'vert': ['climb', 'descent']},
         {'parts': ['moving', 'moving', 'gap', 'blockgap', 'bridge', 'pillars', 'loop', 'flat']},
     ],
-    [  # Sanayi: İMES gece vardiyası, DES depoları, Kadosan dövme atölyeleri
+    [  # Sanayi: İMES gece vardiyası, DES depoları, Kadosan atölyeleri (tornacı, kalıpçı, motorcu)
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group'], 'ride': ride('minibus', '', '#1fb5ad', 'ŞİLE', 'DUDULLU', night=True), 'vert': ['climb', 'descent']},
         {'parts': ['pillars', 'pillars', 'vertical', 'blocks', 'gap', 'stairs', 'group', 'blockgap'], 'ceil': 2, 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group']},
@@ -781,7 +781,7 @@ class Lv:
 
 def make_quiet(lv, r):
     # Eyüp'ün tepesi: ~100 karo, düşman yok, patron ve kale yolu yok, süre işlemez, DEPLOY anteni yok.
-    # Yumuşak bir yokuş; birkaç simit; tepedeki iki kişilik banka varınca bölüm biter (W).
+    # Yumuşak bir yokuş; birkaç simit; tepedeki banka varınca bölüm biter (W).
     xs = lv.flat(8, enemies=False)
     lv.set(xs[2], lv.top() - 1, 'P')
     plan = ['flat', 'up', 'flat', 'up', 'flat', 'up', 'flat', 'down', 'flat', 'up', 'up', 'flat']

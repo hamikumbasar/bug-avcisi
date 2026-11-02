@@ -555,7 +555,7 @@
   }
   // Tünel vagonu (1875 füniküleri): ahşap gövde, iki renk (A kırmızı, B yeşil), sıcak ışıklı pencereler; tavanı ince
   // platformdur (oyuncu üstünde durur). car: { x, y, w } karo (tavanın sol üstü); slope: rampanın eğimi (dy/dx),
-  // id: 'A' | 'B' (ya da side 0 | 1), lit: false ise pencereler sönük, moving: farın halesi, usta: penceredeki usta silüeti.
+  // id: 'A' | 'B' (ya da side 0 | 1), lit: false ise pencereler sönük, moving: farın halesi.
   // tavandan raya en kısa yükseklik (px, vagonun yüksek ucu). Ray, vagonun sol ucunda tavan + FUNI_H + max(0, -eğim·w)
   // hizasından eğimle iner; drawFuniTrack aynı hesabı yapar. Gövde rampaya paralel bir kama: yüksek uç 18 px
   const FUNI_H = 23;
@@ -574,11 +574,6 @@
     g.fillStyle = '#efe4c8'; g.fillRect(x, y + 5, w, 11);
     for (let wx = x + 4, i = 0; wx + 7 <= x + w - 3; wx += 10, i++) {
       box(g, wx, y + 6.2, 7, 8.4, 1, lit ? grad(g, 0, y + 6, 0, y + 15, [[0, '#fff2c0'], [1, '#f0c870']]) : '#4a5466', null);
-      if (car.usta && i === 1) {
-        // karşı vagonun penceresinde iki saniyelik usta: kasketli baş ve omuz silüeti
-        g.fillStyle = 'rgba(50,34,26,0.85)'; g.beginPath(); g.arc(wx + 3.5, y + 10.4, 1.8, 0, Math.PI * 2); g.fill();
-        g.fillRect(wx + 1.2, y + 12.2, 4.6, 2.4); g.fillRect(wx + 1.4, y + 8.3, 4.2, 0.9);
-      }
       g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(wx + 1, y + 7, 1, 6.6);
     }
     for (let k = x + 3; k < x + w; k += 6) lin(g, k, y + 17, k, y + b0 + s * (k - x), 'rgba(0,0,0,0.18)', 0.5);
@@ -1275,7 +1270,7 @@
     hazard(g, x - 1, y + (pr.shock ? 14 : 12), w + 2, 3);
     g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(x, y + 2, w, 1.2);
     if (pr.shock) {
-      // şahmerdanın örsü
+      // şahmerdanın tabanı
       const by = (pr.bot + 1) * 16;
       poly(g, [x - 6, by, x + w + 6, by, x + w + 2, by - 3, x - 2, by - 3], '#3a3e48', K, 0.7);
     }

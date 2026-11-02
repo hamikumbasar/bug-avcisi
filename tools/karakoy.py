@@ -91,7 +91,7 @@ def bolum_2_1(room):
     # ---- sakin ara (%57): Bankalar Caddesi köşesi; düşman yok. kayıt noktası düzeneğin önünde değil, köşede
     c.put(103, ST - 1, 'R')
     c.put(106, ST - 1, 'Q')
-    # an: gölgede bir tabure, sağ yukarıda Galata Kulesi'nin silueti @ 110,16
+    # an: gölgede bir sandık, sağ yukarıda Galata Kulesi'nin silueti @ 110,16
     # Kamondo Merdivenleri: S biçimli çift kollu merdivenin sahanlıkları; tepede altın 2
     c.row(13, range(112, 116), '-')
     c.row(10, range(108, 112), '-')

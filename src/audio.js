@@ -406,14 +406,12 @@
     // giriş: şafakta Ümraniye; zemin kattaki fırının fanı sessizce uğuldar
     sabah: { beds: [['city', 0.06], ['hum', 0.04]], events: [['bird', 2.2], ['car', 9]] },
     plaza: { beds: [['city', 0.12], ['wind', 0.05]], events: [['step', 4], ['ding', 7], ['car', 6]] },
-    // Karaköy (Tersane Caddesi): hırdavatçılar, zincir, çekiç, kepenk, T1'in zili, kamyonet, Haliç'ten tek vapur düdüğü
+    // Karaköy (Tersane Caddesi): hırdavatçılar, zincir, tıngırtı, kepenk, T1'in zili, kamyonet, Haliç'ten tek vapur düdüğü
     karakoy: { beds: [['city', 0.08], ['murmur', 0.03]], events: [['chain', 5], ['clink', 4], ['shutter', 16], ['tram', 14], ['van', 10], ['horn', 24]] },
     // Tünel: halatın uğultusu, ray ekleri, yankılı damla
     tunel: { beds: [['cable', 0.1], ['cave', 0.08]], events: [['clack', 2.5], ['cable', 9], ['drip', 7], ['creak', 11]] },
     // Tünel Meydanı ve İstiklal: kalabalığın uğultusu, adımlar, T2'nin zili
     istiklal: { beds: [['murmur', 0.1], ['city', 0.05]], events: [['step', 3], ['talk', 4], ['t2', 12], ['bird', 9]] },
-    // eski ara4 (hanın üst katı): aşağıdan sokak, uzaktan tramvay; yeni ara4 'istasyon'u kullanır
-    atolye: { beds: [['city', 0.04], ['murmur', 0.015]], events: [['chain', 13], ['tram', 18], ['step', 15]] },
     // ara4: Tünel'in üst istasyonu; tuğla tonozda uğultu, peron kalabalığı, seyrek gıcırtı ve ray eki
     istasyon: { beds: [['hum', 0.05], ['murmur', 0.05]], events: [['creak', 9], ['clack', 7], ['step', 5]] },
     sarnic: { beds: [['cave', 0.14]], events: [['drip', 1.6]] },

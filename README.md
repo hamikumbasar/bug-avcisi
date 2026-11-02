@@ -37,11 +37,11 @@ kapatır ve sokağında şehrin çalışmasını seyreder.
 - **Eyüp:** oyunun en sessiz dünyası. Az düşman, sade müzik; 3. bölümde düşman, patron, süre ve müzik yok:
   tepeye yürürsün ve bölüm tepede bir bankta biter.
 - **Ufuktaki ev:** Çamlıca Kulesi birçok dünyanın ufkunda görünür; ilerledikçe yaklaşır.
-- **Hatıra parçaları:** Her dünyanın 2. bölümünde, yoldan ayrılan yüksek bir köşede şehri çalışır tutanlardan bir parça
+- **Hatıra parçaları:** Her dünyanın 2. bölümünde, o yere özgü bir dönüm noktasında şehri çalışır tutanlardan bir parça
   var: cam çekçeği, Tünel jetonu, asansör muayene etiketi, palamar düğümü, sigorta, yedek lamba, boya fırçası, ince belli
   çay bardağı, el feneri, torna talaşı, eski bir radyo, sıcak ekmek. Topladıkların kalıcı olarak kaydedilir; oyunun
   sonunda ve Bölüm seç ekranında yan yana görünür.
-- **Ses:** her bölümün kendi şehir sesi var (Karaköy'de zincir ve çekiç sesleri, Tünel'in halatı, metrobüs, vapur düdüğü ve martılar,
+- **Ses:** her bölümün kendi şehir sesi var (Karaköy'de zincir ve kepenk sesleri, Tünel'in halatı, metrobüs, vapur düdüğü ve martılar,
   damlayan su, teleferiğin halatı, gece yolunda tek tük araba, torna ve kaynak).
 
 ## Dünyalar
@@ -50,25 +50,31 @@ kapatır ve sokağında şehrin çalışmasını seyreder.
 ışığı, zemini, şehir sesi ve bölüm tipi vardır (dış mekânda koşu ve bloklar; iç mekânda tavanlı dar koridorlar;
 patron bölümlerinde kale gibi tuzaklar). Eyüp dışındaki her dünyanın 3. bölümünün sonunda bir patron var (11 patron).
 
-Bölümlerin hepsi elle tasarlandı. Her dünyanın kendine özgü düzenekleri var; her bölüm aynı sırayla kurulur:
-düzeneği **tanıt** (güvenli bir yerde göster), **geliştir** (zorlaştır), **ters köşe** (düzeneği beklenmedik bir
-şekilde kullan), **sına** (hepsini bir arada iste). Her bölümde üç **altın çark**, bir gizli yol, en az iki kayıt
-noktası ve gülümseten küçük anlar var. Süre 300'den 430 saniyeye çıkar.
+Bölümlerin hepsi elle tasarlandı. Her dünyanın kendine özgü düzenekleri var. Bir düzenek önce **tanıtılır** (güvenli
+bir yerde gösterilir), sonra **geliştirilir** (zorlaşır), bir **ters köşe** ile beklenmedik biçimde kullanılır ve en
+sonda **sınanır**; ama bölümler aynı kalıbı tekrarlamaz. Bazıları tek uzun fikirdir (2-2'nin füniküler tırmanışı,
+5-1'in borsa panoları, 6-3'ün yükselen suyu, 10-1'in üretim hattı), bazıları palindromdur (1-2, 4-2, 7-2, 9-2, 10-2:
+ikinci yarı ilkinin aynası), bazılarında kural ortada değişir (2-2'de makine durur, 3-3'te ışıklar söner, 5-2'de alarm
+kapıları açar, 9-1'de lambalar biter). Her dünyada düşmansız sakin bir ara, her bölümün başında farklı bir açılış var.
+Her bölümde üç **altın çark**, dünyanın kendi düzeneğinden çıkan bir gizli yol, en az iki kayıt noktası ve şehri çalışır
+tutanların arka planda işini yaptığı küçük anlar var. Patron arenası her patronun kişiliğine göre kurulur (düz, basamaklı,
+iki katlı, çukurlu, sütunlu); altı patron bölümün ortasındadır (2-3, 3-3, 4-3, 7-3, 9-3, 10-3) ve ardından sakin bir
+dönüş gelir. Süre 300'den 430 saniyeye çıkar.
 
 | Dünya | Düzenekler |
 |---|---|
-| 1 Maslak | kartlı cam kapılar, soğutma fanları, sıcak kabinler, gazete bayiinin tentesi, uyuyan ve kaçan bug'lar |
+| 1 Maslak | cephe servis sepeti, kartlı cam kapılar (Toplantı Katı'nın ikinci yarısında okuyucu kapıyı kapatır), soğutma fanları, sıcak kabinler, gazete bayiinin tentesi, uyuyan ve kaçan bug'lar |
 | 2 Tünel | palangalar (bir kancaya yük binince öbürü kalkar), Tünel'in tek halata bağlı iki vagonu (biri çıkarken öbürü iner; önce tarifeyle gider, 2-2'nin ortasında makine durunca ağırlıkla çalışan bir bulmacaya döner), sırtında rulman sandığı taşıyan yük bug'ı (kancada ve vagonda daha ağır gelir) |
-| 3 Şişli | yaya ışığında sıkışan trafik (tavanlar köprü olur), kata giden asansörler, döner kapı, sensörlü lambalar |
+| 3 Şişli | yaya ışığında sıkışan trafik (tavanlar köprü olur), kata ve makine dairesine giden asansörler, döner kapı, sensörlü lambalar, fotokopi makinesi, kibar bug'lar |
 | 4 Üsküdar | vapurlar, binince giden kayıklar, çark kapan martılar, gazete bayilerinin tenteleri ve yuvarlanan karpuzlar, dalgalar ve sallar |
-| 5 Ataşehir | yanıp sönen borsa panoları, canlı grafik, lazer alarmı (kapılar iner, yangın kapakları köprü olur), şalterler, elektrikli ızgaralar |
+| 5 Ataşehir | yanıp sönen borsa panoları, canlı grafik, lazer alarmı (5-2'nin ortasından sonra alarm kapıları açar, yangın kapakları köprü olur), şalterler, elektrikli ızgaralar |
 | 6 Yerebatan | zıpladıkça itilen sandallar ve akıntılar, Medusa'nın bakışı (bug taşa döner, basamak olur), yükselen su ve pompalar |
 | 7 Köprü | yan rüzgâr ve kirişlerin korunağı, halat makaraları ve fırlatan tampon, rüzgârla sallanan bakım sepetleri |
 | 8 Eyüp | yükseğe sektiren çamaşır ipleri, teleferik ve direk kolları, sessiz tepe |
-| 9 Şile | farların aydınlattığı yol (araç tavanında yolculuk; dolmuş durakta binilene dek bekler), oto yıkama fırçaları ve köpük baloncukları, fener ışığında beliren basamaklar |
-| 10 Sanayi | yürüyen bantlar, presler, şahmerdan |
+| 9 Şile | farların aydınlattığı yol (lambalar bitince araçlar arkadan gelir, tavanlarında yolculuk; dolmuş durakta binilene dek bekler), oto yıkama fırçaları ve köpük baloncukları, fener ışığında beliren basamaklar |
+| 10 Sanayi | yürüyen ve ters akan bantlar, kaldırma tablaları ve presler, şahmerdan, tornacının talaş bandı, motorcunun palangaları |
 | 11 Çamlıca | sisle beliren cam teraslar, dolap asansörler, fırlatan yayın dalgaları |
-| 12 Ümraniye | şafakla açılan kepenkler ve tezgâhlar, vinç kancaları, önceki dünyaların düzenekleriyle eve giden yol |
+| 12 Ümraniye | şafakla açılan kepenkler ve tezgâhlar, erik dalı, inşaat vinçlerinin kancaları, önceki dünyaların düzenekleriyle eve giden yol |
 
 **Amaç:** Maslak'tan başlayıp şehri bir gün ve gecede geçerek Ümraniye'ye, eve varmak; yol boyunca 12 hatıra
 parçasını toplamak. Her bölümün başındaki İstanbul haritası rotayı, bulunduğun semti ve topladığın parçaları gösterir.
@@ -136,10 +142,13 @@ Her bölümde birkaç **commit noktası** var: ölürsen en son geçtiğinden de
 
 - **Hız ve zıplama:** yavaş yavaş hızlanırsın, bırakınca biraz kayarsın, ters yöne basınca savrulursun.
   Koşarken zıplarsan daha yükseğe ve uzağa gidersin.
-- **Tırmanış ve iniş:** normal bölümlerin çoğunda kamera yukarı-aşağı da kayar. Zikzak platformlarla
-  bir kat yukarı tırmanırsın (plaza lobisi, köprü kulesi, Çamlıca'nın asansör boşluğu) ya da çarkların aşağı
-  aktığı bir boşluktan inersin (Yerebatan'ın derinlikleri).
-- **Gizli blok:** her normal bölümde bir tane görünmez blok var; alttan vurunca disket (5000 puan) çıkar.
+- **Tırmanış ve iniş:** on beş bölüm dikeydir; kamera yukarı-aşağı da kayar. Füniküler tünelinde, plazanın kat
+  kat kesitinde, Ataşehir kulesinin cephesinde, Medusa'nın sarnıcında, yükselen suda, köprünün halatlarında,
+  teleferikte, fenerin kayalığında, DES'in raflarında, Çamlıca'nın yamacında ve asansör kulesinde, inşaat iskeletinde
+  tırmanır ya da inersin.
+- **Gizli yollar:** görünmez blok yok. Her bölümün gizli yeri o dünyanın kendi düzeneğinden çıkar: palangadaki yük,
+  vapurun üst güvertesi, Medusa'nın taşa çevirdiği bug, en yüksek su, rüzgârla sallanan sepet, sisle beliren cam,
+  ters akan bandın yığdığı koliler. Gizli yerlerde altın çark ve çoğu zaman bir disket bloğu bulunur.
 - **Çok çarklı blok:** bazı çatlak bloklar kırılmaz; birkaç saniye boyunca her vuruşta çark verir.
 - **Bonus binişleri:** on bir bölümde bir durak ya da istasyon girişi var. Üstünde ↓'ye bas: bekleyen aracın
   tavanına çıkınca araç kalkar ve seni bölümün epey ilerisine götürür. Biniş kolaydır: düşman yok, yol boyunca
@@ -205,6 +214,7 @@ oynamak için zip'ini indirip yerelde aç (`python3 -m http.server`).
 
 | Sürüm | Tarih | İçerik | Kaynak |
 |---|---|---|---|
+| v2.3 | 2 Kasım 2026 | Yeni hikâye "Şehri ayakta tutanlar" (fırının üstündeki yazılımcı, her dünyanın sonunda şehri çalışır tutan biri); 12 yeni hatıra parçası (kayıt sürümü 6: toplanan parçalar sıfırlanır, ilerleme ve altın çarklar kalır); bölümlerde şehri çalışır tutanların küçük anları; 36 bölüm tekrarsız yeniden tasarlandı (görünmez basamak yok, farklı açılışlar, dikey bölümler, palindromlar, ortada arena, her patrona kendi arenası); Sanayi'nin kızgın demiri çıktı | bu dal (henüz sürüm commit'i yok) |
 | v2.2 | 30 Ekim 2026 | Elle tasarlanmış 36 bölüm: her dünyanın kendi düzeneği (terazi, trafik, vapur, borsa panoları, sandal ve Medusa, rüzgâr, çamaşır ipi, dolmuş durağı, presler, sis, vinç), her bölümde gizli yer, 3 altın simit ve kayıt noktaları; canlar sonsuz (oyun bitmez) | [`ef9a3df`](https://github.com/hamiKumbasae/bug-avcisi/tree/ef9a3df7067d2a691ab086680b6b356098524a50) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/ef9a3df7067d2a691ab086680b6b356098524a50.zip) |
 | v2.1 | 29 Ekim 2026 | Yeni son, 12-3 Çatı, Kadosan'ın dükkân sırası, İMES'te CNC; İstanbul ağaçları (çınar, erguvan, erik, fıstık çamı); Eyüp'te ve Şile'de görünmeyen ay düzeldi, 12-1 şafakta | [`bad79db`](https://github.com/hamiKumbasae/bug-avcisi/tree/bad79dbe653d6926ca00d016f02082529b5a2061) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/bad79dbe653d6926ca00d016f02082529b5a2061.zip) |
 | v2.0 | 29 Ekim 2026 | Yeni hikâye ve yapı: iki katmanlı İstanbul, tek gün ve gece, 12 dünya yeni sırayla (Şişli, Üsküdar, Eyüp, Şile, Sanayi yeni), Eyüp'ün sessiz tepesi, 11 patron, 11 biniş (Marmaray, gece dolmuşları), o günün gerçek ayı, yeni sahneler ve 12 yeni hatıra parçası; kedi, bayrak ve gereksiz camiler çıktı | [`6509f80`](https://github.com/hamiKumbasae/bug-avcisi/tree/6509f80dbdbe385ec1f642c11827f887f3562bee) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/6509f80dbdbe385ec1f642c11827f887f3562bee.zip) |

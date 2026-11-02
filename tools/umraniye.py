@@ -49,7 +49,7 @@ def bolum_12_1(room):
     stairs_down(c, 61, 6, 5, FL)
 
     # ---- sakin ara: çay ocağı. kayıt noktası, çay bloğu, minibüs durağı
-    # an: çay ocağı, çaycı semaveri yakar; önünde tabureler yok, ocak tezgâhı @ 74,9
+    # an: çay ocağı, çaycı semaveri yakar, ocak tezgâhı @ 74,9
     c.put(70, FL - 1, 'Q')
     c.put(75, 8, 'U')
     c.put(82, FL - 1, 'E')
