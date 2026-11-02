@@ -228,6 +228,135 @@ python3 tools/bolumler.py   # bölümleri yeniden üret (src/levels.js)
 
 Her `main` gönderiminde GitHub Actions üç testi çalıştırır ve siteyi GitHub Pages'e yayınlar.
 
+## Yapılacaklar (sonraki ajan için)
+
+Bu bölüm, işi başka bir sohbette ya da ajanla sürdürmek için yazıldı. Önce bütün bölümü oku; kararlar ve kısıtlar burada.
+
+### Durum özeti (2 Kasım 2026)
+
+- **Bu dal (`claude/degerlendirme`)** her şeyi bir arada içerir: hata düzeltmeleri, Hopper dilindeki hikâye sahneleri,
+  Kapalıçarşı yerine **Tünel** dünyası, yeni hikâye ("Şehri ayakta tutanlar"), tekrarsız 36 bölüm ve alternatif müzik (17 parça).
+  Testler yeşil: `core: 469`, `levels: 36 bölüm geçilebilir`, `ay: 30`.
+- **Öbür dallar:**
+  - `claude/clever-ride-m1w3as`: bu dalın müziksiz hâli (müzik dosyaları hariç her şey).
+  - `claude/alternatif-muzik`: alternatif müziğin eski temele göre hâli (bu dala birleştirildi; artık ayrıca kullanma).
+  - `claude/muzik-adaylar`: kod yok; müzik **adaylarının** önizlemeleri, özgün beatlerin ve ney taksiminin kaynakları,
+    kullanıcının geri bildirimleri (`README.md`). Müzik işine başlamadan önce onu oku.
+- `main`'e henüz hiçbir şey birleşmedi. Site (GitHub Pages) yalnız `main`'i yayınlar; APK da `main`'den derlenir.
+
+### Değişmeyecek kararlar (kullanıcı verdi)
+
+1. **Hikâye:** genç bir yazılımcı başta hep ekrana bakar; her dünyanın sonunda başını kaldırıp şehri çalışır tutan birini
+   (cam temizlikçisi, Tünel operatörü, gemici, teknisyen, fener görevlisi, gece vardiyası, fırıncı…) fark eder; sonda laptopu
+   kapatıp sokağın çalışmasını izler. Mesaj yalnız görüntüyle verilir, vaaz yok. Sahnelerde **tek kelime yok**.
+2. **Demircilik ve yas tamamen kalktı** (atölye, ocak, örs, keski, usta, iki tabure, ikinci çay bardağı, kızgın demir). Geri getirme.
+3. **Oryantalizm yok:** kubbe, minare, çini, fener, halı, baharat, "çarşı/bazaar" klişesi, "Arap gecesi" müziği kullanma.
+   Kapalıçarşı oyundan çıktı. (Eyüp için müzikte **gerçek** Anadolu/tasavvuf karakteri isteniyor; bu klişe değil, bkz. aşağı.)
+4. **Görsel dil:** hikâye sahneleri Edward Hopper'dan esinli (tablolar kopyalanmaz): ince çizgi, düz renk alanları, havada
+   görünmeyen ışık (duvara/yere düşen sert kenarlı lekeler), petrol mavisi / soluk yeşil / okra / bordo / krem paleti.
+   Yardımcılar `src/story.js` başında: `HOP`, `lightPatch`, `windowLight`, `hopperNight`, `screenGlow`, `SCREEN`.
+5. **Müzik lisansı:** yalnız **CC0** ya da **CC-BY 3.0/4.0** (CC-BY-SA, GPL, NC kullanma). Sanatçı adı ve atıf isteği
+   `src/muzik/KAYNAKLAR.md`'ye ve oyun içi atıf sayfasına (NASIL OYNANIR → 2. sayfa) yazılır.
+6. **Telif:** kullanıcı Sagopa Kajmer'in "Vazgeçtim" altyapısının **hissini** seviyor; o ya da başka bir şarkının ezgisi,
+   akorları, bası, davul kalıbı ya da örneği **kopyalanmaz**. Yalnız tür ve duygu.
+
+### 1. Müzik (öncelik: yüksek; kullanıcı kararı bekliyor)
+
+Kullanıcının zevki (ilk turdaki yorumlarından): **sevdikleri** Gris'e benzeyen duygusal piyano ("Emotional Piano"), karanlık
+nabızlı ambiyans ("Heartbeat"), endüstriyel elektronik ("Factory on Mercury"), synthwave ("Mist City"), havadar synth
+("Planetrise"). **Sevmedikleri:** jenerik mutlu çiptün, rock, tiyatral/orkestral, Barış Manço'yu andıran eski usul folk-rock,
+zil gibi tınılar, fazla cızırtı, fazla piyano.
+
+Ana dosyalar: `src/muzik/parcalar.js` (şarkı adı → dosya, sanatçı, lisans, `ses`), `src/muzik/KAYNAKLAR.md`,
+`src/audio.js` (`playFile`, `fileTrack`, `setStyle`, `storyMusic`, sentez yedekleri `ALT`), `src/main.js` (atıf sayfası).
+Dosyalar OGG + MP3 yedeği, stereo 44.1 kHz, `loudnorm I=-18:TP=-1.5`, OGG `-q:a 2`, MP3 `-q:a 5`, her biri ≤ 2,5 MB.
+
+| No | Şarkı adı (`parcalar.js`) | Şu an | Kullanıcı | Yapılacak |
+|---|---|---|---|---|
+| 01 | `title` | Hush Hamlet | beğenmedi | Tur 2'den seç: **Yoiyami Core Theme** (CC0) ya da **Beyond the Stars** (HitCtrl, CC-BY 3.0) |
+| 02 | `hikaye` | Emotional Piano | **beğendi** | kalsın |
+| 03 | `hopper` | Another August | tiyatral buldu | Tur 2: **Contemplation** (Joth, CC0) ya da **Glass Forest** (tcarisland, CC-BY 4.0) |
+| 04 | `maslak` | Rainbow Rush | jenerik | Tur 2: **Peaks of Winter** (Aesaire) ya da **Providence** (symphony), ikisi CC-BY 4.0 |
+| 05 | `tunel` | Clockwork Jester | beğendi ama cızırtılı | Aynı parça, yumuşatılmış: `highshelf=f=4500:g=-7,lowpass=f=7500` sonra loudnorm (önizleme `claude/muzik-adaylar` → `tur2/05_…YUMUSAK.mp3`) |
+| 06 | `sisli` | Midnight Cruiser | fazla rock | Tur 2: **Neon Metropolis** (Eric Matyas) ya da **Atmospheric House II** (Bogart VGM), ikisi CC-BY 3.0 |
+| 07 | `uskudar` | Barque sur le lac | beğenmedi | Tur 2: **Eyes of the Ocean** (CC-BY 4.0) ya da **Lights at Night** (CC0), ikisi Tsorthan Grove |
+| 08 | `atasehir` | Mist City | fena değil | kalsın (başta birkaç sn sessizlik var; kırpılabilir) |
+| 09 | `sarnic` | Heartbeat | **beğendi** | kalsın |
+| 10 | `kopru` | Touch The Sky | kötü | Tur 2: **Stratosphere** (Eric Matyas) ya da **Leave The World Tonight** (Kim Lightyear), ikisi CC-BY 3.0 |
+| 11 | `eyup` | Contemplation | Eyüp'e değil; **daha Anadolulu, İslami temalı** olsun | Önerilen: özgün **Uşşak ney taksimi + Sofyan usulü** (kaynak `claude/muzik-adaylar` → `eyup/ney.js`, `window.EYUP_NEY(ac, out, t0)`); ya `audio.js`'e sentez şarkısı olarak taşı ya da işleyip OGG yap. Yalnız enstrümantal; ezan, tilavet, ilahi sözü yok. OpenGameArt'ta gerçek makam/ney parçası bulunamadı. |
+| 12 | `sile` | Driving In The Rain | kötü | Tur 2: **Cyberpunk Streets in the Dead of Night** (Eric Matyas, CC-BY 3.0) ya da **Night City Lights** (Alexandr Zhelanov, CC-BY 4.0) |
+| 13 | `sanayi` | Factory on Mercury | **beğendi** | kalsın |
+| 14 | `camlica` | Planetrise | fena değil | kalsın |
+| 15 | `umraniye` | A Distant Sunrise | yorum yok | kullanıcıya sor |
+| 16 | `boss` | CPU Showdown | yorum yok | kullanıcıya sor |
+| 17 | `son` | Calm Piano 1 | yorum yok | eski hikâyeye göre seçildi; yeni sona (fırın, sabah sokağı) uyuyor mu, kullanıcıya sor |
+
+- **Kullanıcıya sorulacak:** tur 2'de her yer için hangisi (dinleme dosyaları `claude/muzik-adaylar` → `tur2/`).
+  İkisini de beğenmediği yerler için aynı zevk profiliyle yeni arama (opengameart.org; ortamın ağ izninde `opengameart.org` açık olmalı).
+- **Özgün beatler:** A (çok piyano), B (zil gibi) elendi. **C** beğenildi ama geliştirilecekti: **C2** (karanlık, çello) ve
+  **C3** (analog synth + boğuk Rhodes) hazır (`claude/muzik-adaylar` → `beat/C2`, `beat/C3`, önizlemeler `tur2/`).
+  Kullanıcı hangisini ve **nerede** (ana menü, hikâye sahneleri, bir dünya, alternatif müziğin teması) istediğini söylemedi; sor.
+  Seçileni ya `audio.js`'e sentez şarkısı olarak taşı (beat.js yalnız Web Audio düğümleri kullanır) ya da OfflineAudioContext ile
+  işleyip OGG yap (`beat/*/render.html` + `run.js`).
+- Tur 2 parçalarının **tam** dosyaları depoda yok; sayfa bağlantıları `claude/muzik-adaylar/README.md`'de. İndir, lisansı sayfadan
+  yeniden doğrula, dönüştür, `parcalar.js` + `KAYNAKLAR.md` + atıf sayfasını güncelle, eski dosyayı sil.
+- **Boyut:** `src/muzik` ≈ 58 MB (OGG 26 + MP3 34). Küçültmek için OGG `-q:a 1.5`, MP3 `-q:a 7`; ya da MP3 yedeklerini kaldırıp
+  eski Safari'yi sentez yedeğine bırak. `mobil/hazirla.js` MP3'leri APK'ya koymaz.
+- **Döngü:** döngü olarak yazılmamış parçalar sonda başa sıçrar; gerekirse sona 1–2 sn fade ekle ya da döngü noktası bul.
+- **Atıf açıkları:** Bogart VGM Facebook bağlantısı istiyor (KAYNAKLAR.md'de var, oyun içi sayfada yok); FoxSynergy kullanıldığı
+  yeri öğrenmek istiyor. Gerçek bir Safari'de MP3 yedeği hiç denenmedi.
+
+### 2. Oyun içi "küçük anlar" (öncelik: orta)
+
+Bölüm dosyalarında `# an: <ne> @ x,y` yorumları, şehri çalışır tutanların arka planda görünmesi için yer işaretidir
+(oynanışa dokunmaz, yalnız çizim). Çizimler `src/places.js`, `src/places2.js`, `src/scenes.js`, `src/rides.js`'te,
+mekânların `anim`/katman kancalarıyla yapılır. **Çizilmiş:** 1-1, 1-3, 2-1 (esnaf), 3-1, 4-1, 4-3, 5-3 (termoslu nöbetçi),
+6-1, 8-1, 9-2, 9-3, 10-1, 11-1, 12-3. Köprü'nün kafa lambalı bakımcısı 7-1 yerine 7-2'de çiziliyor.
+**Çizilecek:** 1-2, 2-2, 3-2, 3-3, 4-2, 5-1, 5-2, 5-3'teki şalter anı (teknisyen başparmağını kaldırır), 6-3, 7-3, 8-3,
+10-2, 10-3, 11-2, 12-1, 12-2; ayrıca Tünel binişi kalkarken kabindeki operatörün okra ışığı ve zil (`bell`).
+`grep -n "# an:" tools/*.py` ile hepsini listele; her dünyada en fazla iki an.
+
+### 3. Görsel hatalar (öncelik: orta)
+
+- **9-2 benzin istasyonu:** kanopi (saçak) damı beton blok gibi çiziliyor; ince çelik saçak gibi görünmeli.
+- **9-3 fener:** uzaktaki fener kulesi ekranın kenarında kalıyor; kadraja al.
+- **5-1:** `grafik` nesnesinin `o.bot` değerinin çizimde kullanıldığı doğrulanmadı; kontrol et.
+- **2-2 Tünel:** makine (`sw`) vagonlar hattın ortasındayken durursa oyuncunun vagona yetişebildiğini elle dene (çözücü bu durumu
+  kesin yakalamıyor; bölüm buna göre tasarlandı ama elle oynanmadı).
+- `tools/onizle.html?m=pieces` sayfası geniş ekranda son iki parçayı kesiyor olabilir; kontrol et.
+
+### 4. Elle oyun testi (öncelik: yüksek, kullanıcıyla)
+
+36 bölüm yalnız otomatik çözücüyle ve patron botuyla test edildi; **hiçbiri elle oynanmadı.** Zorluk eğrisi (özellikle yeni
+dikey bölümler, ortadaki arenalar, Kilitlenme, Tünel'in ağırlık bulmacası), kayıt noktalarının yerleri, sakin anlar ve
+hatıra parçalarının bulunabilirliği oynanarak değerlendirilmeli. Kullanıcının notlarına göre düzelt.
+
+### 5. Birleştirme ve sürüm (öncelik: kullanıcı onaylayınca)
+
+- Kullanıcı onaylarsa bu dalı `main`'e pull request ile birleştir (doğrudan `main`'e gönderme). PR'dan önce üç test.
+- README "Sürümler" tablosundaki **v2.3** satırının "Kaynak" sütunu boş; birleşme commit'inin sha'sı ve zip bağlantısıyla doldur.
+- Kayıt sürümü **6**: toplanan hatıra parçaları sıfırlanır (eski parçalar yeni hikâyeye ait değil); ilerleme ve altın çarklar kalır.
+  `src/main.js`'teki kayıt göçünü bozma.
+- README'deki v2.1 satırından "demircilik" ifadeleri silindi; tarihçenin olduğu gibi kalması isteniyorsa geri koy (kullanıcıya sor).
+
+### Nasıl çalışılır
+
+```
+python3 -m http.server                # http://localhost:8000 ; N tuşu: özgün / alternatif müzik
+node tests/core.test.js               # kurallar, 11 patron (bot her patronu kendi arenasında yener)
+node tests/levels.test.js             # 36 bölüm gerçek zıplama fiziğiyle geçilebilir mi (birkaç dakika)
+node tests/moon.test.js
+python3 tools/bolumler.py             # tools/*.py'den src/levels.js'i yeniden üret (elle düzenleme)
+```
+
+- Bölüm tasarımı `tools/<dünya>.py` (`tools/elle.py` yardımcıları: `arena(c, a, shape, …)`, `opening(c, kind)`, `stairs`).
+  Kurallar: her bölümde 3 altın çark, en az 2 kayıt noktası (Eyüp 8-3 hariç), her X-2'de hatıra parçası `h`,
+  görünmez `x` basamağı kullanma, açılışları ve arenaları birbirine benzetme.
+- Tünel düzenekleri: `palanga` (terazi türevi), `funi` (tek halatta iki vagon; `mode: 'tarife'|'agirlik'`, `sw` ile ortada kip değişimi),
+  yük bug'ı (harita karakteri `a`), patron `kilit` (Kilitlenme), `arenaMid` (patron bölüm ortasında, ölünce duvar açılır).
+- Hikâye sahneleri `src/story.js` (`SCENES.<id>`); `tools/onizle.html?m=story&k=<id>&t=<sn>` ile tek kare görüntülenir.
+- Kod yorumları Türkçe ve kısa; commit mesajları Türkçe.
+
 ## Sürümler
 
 Oyun büyük değişikliklerden önce saklanır: her sürüm bir commit'e bağlıdır. Site her zaman son hâli gösterir; eski bir sürümü
