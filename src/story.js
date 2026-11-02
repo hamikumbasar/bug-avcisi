@@ -813,110 +813,111 @@
     },
   };
 
-  // Ataşehir'den sonra — gece, finans merkezinin meydanı: fidye yazılımı kuleleri karartmış, dev LED cephede kırmızı kilit.
-  // Kahraman alçak duvarda laptopuyla son satırları yazar; kilit açılır, kuleler kat kat yeniden yanar. Cephe yeniden
-  // açılır (siyah ekranda imleç, dolan çubuk), sonra şehrin ekranı geri gelir. Gece bekçisi iki ince belli çayla gelir,
-  // birini ona uzatır, yan yana otururlar. Uzakta tepede Çamlıca Kulesi'nin ışığı yanıp söner: sıradaki yer.
+  // Ataşehir'den sonra — gece, finans merkezinin meydanı: fidye yazılımı kuleleri karartmış, cephedeki LED pano ölü bir
+  // kırmızıya kilitlenmiş; laptopun ışığı da kahramanın yüzüne kırmızı vurur. Kahraman alçak duvarda son satırları yazar;
+  // ışık ılır, kuleler kat kat yeniden yanar (seyrek, tek tük pencere). Pano kararır, ince bir çubuk dolar, sonra sıcak
+  // bir renge döner; lobinin ışığı meydana keskin bir leke düşürür. Gece bekçisi iki ince belli çayla gelir, yan yana
+  // otururlar. Uzakta tepede Çamlıca Kulesi'nin ışığı yanıp söner: sıradaki yer.
   SCENES.atasehir = {
     dur: 13.5, amb: 'finans', cues: [[0.6, 'keys'], [1.7, 'keys'], [2.9, 'ding'], [5.8, 'ding'], [9.6, 'kapak']],
     draw(g, t) {
-      const TW = [[6, 60, 34], [86, 166, 16], [174, 214, 64]];   // kuleler: sol, orta (LED cepheli), sağ
+      const TW = [[6, 60, 34], [86, 166, 16], [174, 214, 64]];   // kuleler: sol, orta (LED panolu), sağ
+      const TC = [['#173842', '#1f4650'], ['#1b3e48', '#24505a'], ['#132f38', '#1a3c46']];   // kule yüzleri: gölge, ışık alan kenar
+      const P = [112, 44, 32, 20];   // LED pano: x, y, w, h
+      const FX = 20, S = 0.8;        // ön plan küçültülür: duvar ve figürler (FX, 214) çevresinde S ile ölçeklenir
       const base = layer('atasehir' + dayKey(), VW, VH, (b) => {
-        b.fillStyle = grad(b, 0, 0, 0, 200, [[0, '#04081e'], [0.7, '#141a48'], [1, '#3a2a5a']]); b.fillRect(0, 0, VW, 200);
-        const r = A.rng(14); for (let i = 0; i < 40; i++) A.circle(b, r() * VW, r() * 70, 0.3 + r() * 0.5, `rgba(255,255,240,${0.3 + r() * 0.6})`, null);
-        moonIn(b, 'gece', 244, 160, 14, 8);
+        hopperNight(b, VW, 200, '#3a5a58');
+        const r = A.rng(14); for (let i = 0; i < 4; i++) A.circle(b, 20 + r() * 220, 4 + r() * 24, 0.4, 'rgba(240,230,200,0.6)', null);
+        moonIn(b, 'gece', 244, 160, 14, 6);
         // uzakta tepede Çamlıca Kulesi
-        b.fillStyle = '#0e1238'; b.beginPath(); b.moveTo(190, 200); b.quadraticCurveTo(236, 158, 262, 170); b.lineTo(262, 200); b.closePath(); b.fill();
-        K.camlicaTower(b, 238, 170, 0.36, { wall: '#5a6088', wallD: '#4a5078', glass: '#2a3a78', band: '#6a8ac8', lit: '#9ad8ff' });
-        // kuleler: karanlık cam
-        for (const [x0, x1, top] of TW) {
-          b.fillStyle = grad(b, x0, 0, x1, 0, [[0, '#1c2a4a'], [0.5, '#141e38'], [1, '#0c1428']]); b.fillRect(x0, top, x1 - x0, 200 - top);
-          b.fillStyle = 'rgba(255,255,255,0.05)'; for (let y = top + 4; y < 200; y += 7) b.fillRect(x0, y, x1 - x0, 0.6);
-          A.box(b, (x0 + x1) / 2 - 3, top - 5, 6, 5, 0.8, '#1c2a4a', null);
+        b.fillStyle = '#12303a'; b.beginPath(); b.moveTo(190, 200); b.quadraticCurveTo(236, 158, 262, 170); b.lineTo(262, 200); b.closePath(); b.fill();
+        K.camlicaTower(b, 238, 170, 0.36, { wall: '#4a6a68', wallD: '#3a5856', glass: '#1e4650', band: '#7a9a88', lit: '#e8c27a' });
+        // kuleler: düz renk kütleler, bir kenarı biraz daha açık
+        for (let k = 0; k < TW.length; k++) {
+          const [x0, x1, top] = TW[k];
+          rect(b, x0, top, x1 - x0, 200 - top, TC[k][0]); rect(b, x1 - 6, top, 6, 200 - top, TC[k][1]);
+          rect(b, (x0 + x1) / 2 - 3, top - 5, 6, 5, TC[k][0]);
         }
-        // LED cephenin çerçevesi
-        A.box(b, 96, 38, 60, 46, 2, '#06080e', '#2a3448', 0.8);
-        // meydan ve alçak duvar
-        b.fillStyle = grad(b, 0, 196, 0, 240, [[0, '#2a3048'], [1, '#141828']]); b.fillRect(0, 196, VW, 44);
-        for (let x = 0; x < VW; x += 22) A.lin(b, x, 196, x - 30, 240, 'rgba(255,255,255,0.05)', 0.6);
-        A.box(b, 20, 206, 120, 12, 2, '#5a6278', '#2a3048', 0.8); A.lin(b, 22, 207, 138, 207, 'rgba(255,255,255,0.3)', 0.8);
+        // LED panonun çerçevesi (küçük, cephenin bir parçası)
+        rect(b, P[0] - 1, P[1] - 1, P[2] + 2, P[3] + 2, '#0c1a1e');
+        // orta kulenin lobisi (ışığı sonra yanar)
+        rect(b, 100, 184, 52, 12, '#0e2228');
+        // meydan: düz renk; duvar sade beton
+        rect(b, 0, 196, VW, 44, '#22383a'); rect(b, 0, 196, VW, 1, '#2e4846');
+        rect(b, FX, 214 - 8 * S, 120 * S, 12 * S, '#5a6a64'); rect(b, FX, 214 - 8 * S, 120 * S, 1, '#7a8a80');
       });
       img(g, base, 0, 0);
-      // kuleler kat kat yeniden yanar (aşağıdan yukarı, kule kule)
+      // kuleler kat kat yeniden yanar (aşağıdan yukarı, kule kule) — ama seyrek: tek tük pencere
       for (let k = 0; k < TW.length; k++) {
         const [x0, x1, top] = TW[k], r = A.rng(70 + k);
         for (let y = 196 - 7, f = 0; y > top + 2; y -= 7, f++) {
           const on = t > 3.1 + k * 0.45 + f * 0.07;
           for (let x = x0 + 3; x < x1 - 4; x += 6) {
-            const lit = r() < 0.62;
-            if (on && lit) g.fillStyle = r() < 0.85 ? '#ffd98a' : '#9ad8ff'; else { r(); g.fillStyle = 'rgba(40,52,90,0.6)'; }
-            if (k === 1 && y > 36 && y < 86 && x > 94 && x < 158) continue;
-            g.fillRect(x, y + 1, 3.4, 3.6);
+            const lit = r() < 0.09, warm = r() < 0.85;
+            if (!on || !lit) continue;
+            if (k === 1 && y > P[1] - 8 && y < P[1] + P[3] + 2 && x > P[0] - 4 && x < P[0] + P[2] + 2) continue;
+            if (k === 1 && y > 180) continue;
+            g.fillStyle = warm ? HOP.ochreL : '#a8c8b8'; g.fillRect(x, y + 1, 3.4, 3.6);
           }
         }
         // ikaz lambası hep yanar
-        A.circle(g, (x0 + x1) / 2, top - 6, 1.1, Math.floor(t * 1.6 + k) % 2 ? '#ff4a4a' : '#7a1a1a', null);
+        A.circle(g, (x0 + x1) / 2, top - 6, 0.9, Math.floor(t * 1.6 + k) % 2 ? '#d84a3a' : '#5a1a1a', null);
       }
-      // LED cephe: kırmızı kilit → açılır → sistem yeniden açılır → şehrin ekranı
-      g.save(); g.beginPath(); g.rect(98, 40, 56, 42); g.clip();
-      const cx = 126, cy = 64;
+      // LED pano: ölü kırmızı düz renk → kararır, ince çubuk dolar → sıcak renk (simge yok)
+      const [px, py, pw, ph] = P;
       if (t < 4.6) {
-        g.fillStyle = '#2a060a'; g.fillRect(98, 40, 56, 42);
-        const open = seg(t, 2.6, 3.4), fade = 1 - seg(t, 3.8, 4.6);
-        g.globalAlpha = fade;
-        g.strokeStyle = open > 0.5 ? '#7cff6a' : '#ff4a4a'; g.lineWidth = 3.4;
-        g.beginPath(); g.arc(cx + open * 6, cy - 6 - open * 6, 8, Math.PI, 0); g.stroke();
-        A.box(g, cx - 12, cy - 6, 24, 18, 3, open > 0.5 ? '#3fae2c' : '#e8443a', null);
-        A.circle(g, cx, cy + 1, 2.4, '#1a0a0a', null);
-        g.globalAlpha = 1;
+        const cold = 1 - seg(t, 2.8, 3.6);
+        rect(g, px, py, pw, ph, '#05090a');
+        g.globalAlpha = cold * (0.85 + 0.15 * (Math.floor(t * 1.4) % 2)); rect(g, px, py, pw, ph, '#8a1e22'); g.globalAlpha = 1;
       } else if (t < 8.4) {
-        // yeniden açılış: siyah ekranda yanıp sönen imleç ve dolan çubuk
-        const a = seg(t, 4.6, 5.0) * (1 - seg(t, 7.9, 8.4));
-        g.fillStyle = '#05080c'; g.fillRect(98, 40, 56, 42);
-        g.globalAlpha = a;
-        g.fillStyle = '#7cff6a'; g.font = '600 10px Fredoka, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-        g.fillText('>', cx - 22, cy - 8);
-        if (Math.floor(t * 3) % 2) g.fillRect(cx - 14, cy - 4, 6, 1.8);
-        A.box(g, cx - 22, cy + 6, 44, 6, 1.6, '#0c1a10', '#3a7a3a', 0.6);
-        rect(g, cx - 21, cy + 7, 42 * seg(t, 5.2, 7.6), 4, '#7cff6a');
+        rect(g, px, py, pw, ph, '#05090a');
+        g.globalAlpha = seg(t, 4.6, 5.0) * (1 - seg(t, 7.9, 8.4));
+        rect(g, px + 4, py + ph - 6, (pw - 8) * seg(t, 5.2, 7.6), 1.4, HOP.ochre);
         g.globalAlpha = 1;
       } else {
-        // şehrin ekranı: dalgalanan ışık şeritleri
-        const a = seg(t, 8.4, 9.2);
-        g.fillStyle = '#081a2a'; g.fillRect(98, 40, 56, 42);
-        g.globalAlpha = a;
-        for (let k = 0; k < 4; k++) { g.strokeStyle = ['#3ae0ff', '#7cff6a', '#ffd98a', '#c88aec'][k]; g.lineWidth = 1.6; g.beginPath(); for (let x = 98; x <= 154; x += 3) g.lineTo(x, 50 + k * 8 + Math.sin(x * 0.12 + t * 2 + k) * 3); g.stroke(); }
+        rect(g, px, py, pw, ph, '#05090a');
+        g.globalAlpha = seg(t, 8.4, 9.2);
+        rect(g, px, py, pw, ph, HOP.ochre); rect(g, px, py + ph * 0.62, pw, ph * 0.38, HOP.sageL);
         g.globalAlpha = 1;
       }
-      g.restore();
-      // Çamlıca'nın ışığı: sonda yanıp söner
+      // lobinin ışığı: içi okra, meydana keskin kenarlı açık bir leke düşer
+      const lob = seg(t, 3.1, 3.8);
+      if (lob > 0) {
+        g.globalAlpha = lob; rect(g, 100, 184, 52, 12, HOP.ochre); rect(g, 125, 184, 1.2, 12, '#7a5a2a'); g.globalAlpha = 1;
+        lightPatch(g, [100, 196, 152, 196, 176, 226, 108, 226], '#c8a868', 0.28 * lob);
+      }
+      // Çamlıca'nın ışığı: sonda yanıp söner (küçük nokta)
       const cl = 0.4 + 0.6 * seg(t, 10.6, 11.4) * (0.6 + 0.4 * Math.sin(t * 5));
-      glow(g, 238, 117, 12, 'rgba(160,230,255,A)', cl * 0.8);
-      A.circle(g, 238, 117, 1.4, '#e8f8ff', null);
-      // kahraman: duvarda laptopla; çay gelince kapağı kapatır
-      const tea = t > 10.2;
+      glow(g, 238, 117, 4, 'rgba(232,194,122,A)', cl * 0.8);
+      A.circle(g, 238, 117, 1, '#f4e4c0', null);
+      // ön plan: duvar, kahraman, bekçi — küçük ve solda; meydanın çoğu boş kalır
+      g.save(); g.translate(FX, 214); g.scale(S, S); g.translate(-FX, -214);
+      // kahraman: duvarda laptopla; çay gelince kapağı kapatır. Ekranın ışığı önce kırmızı, kilit açılınca ılık.
+      const tea = t > 10.2, warmK = seg(t, 2.8, 3.6);
+      if (t < 9.6) glow(g, 76, 186, 14, warmK > 0.5 ? 'rgba(232,194,122,A)' : 'rgba(200,40,40,A)', 0.45 * Math.abs(warmK * 2 - 1));
       hero(g, 64, 214, 44, { pose: 'sit', dir: 1, typing: t < 9.4, phase: t });
       if (t < 9.6) {
-        A.box(g, 72, 196, 12, 2, 0.6, '#c9ccd4', A.K, 0.5); A.poly(g, [74, 196, 84, 196, 86, 187, 76, 187], '#2a2e38', A.K, 0.5);
-        glow(g, 78, 192, 14, 'rgba(160,220,255,A)', 0.5);
-      } else A.box(g, 72, 195, 12, 3, 0.8, '#c9ccd4', A.K, 0.5);
-      // gece bekçisi: lacivert üniforma, kasket; tepside iki çay
-      const wk = seg(t, 7.4, 10.0), gx = lerp(290, 108, wk), sit = t > 10.2;
-      const guard = { shirt: '#3a5088', shirtD: '#2a3c6a', pants: '#262e4a', hair: '#a8a8ae', skin: '#d8a888' };
+        A.box(g, 72, 196, 12, 2, 0.6, '#c9ccd4', null); A.poly(g, [74, 196, 84, 196, 86, 187, 76, 187], '#2a2e38', null);
+        A.poly(g, [75.2, 195, 83.2, 195, 85, 188, 77, 188], warmK > 0.5 ? HOP.ochreL : '#c83030', null);
+      } else A.box(g, 72, 195, 12, 3, 0.8, '#c9ccd4', null);
+      // gece bekçisi: koyu üniforma, kasket; tepside iki çay
+      const wk = seg(t, 7.4, 10.0), gx = lerp(330, 108, wk), sit = t > 10.2;
+      const guard = { shirt: '#2e4654', shirtD: '#22363f', pants: '#1e2c32', hair: '#a8a8ae', skin: '#d8a888' };
       if (!sit) figure(g, gx, 214, 46, { ...guard, pose: wk > 0 && wk < 1 ? 'walk' : 'stand', dir: -1, phase: t * 1.5 });
       else figure(g, 108, 214, 46, { ...guard, pose: 'sit', dir: -1, phase: t });
       const hx = sit ? 108 - 2.8 : gx - 0.9, hy = sit ? 214 - 32.2 : 214 - 41.4;   // başın merkezi (figure: u = 0.46)
-      A.box(g, hx - 4.2, hy - 5.6, 8.4, 3, 1, '#24305a', A.K, 0.4);   // kasket ve arması
-      A.box(g, hx - 6.6, hy - 3.4, 4.4, 1.2, 0.5, '#1a2244', null); A.circle(g, hx, hy - 4.2, 0.7, '#f4c531', null);
+      A.box(g, hx - 4.2, hy - 5.6, 8.4, 3, 1, '#1c2c32', null);   // kasket ve arması
+      A.box(g, hx - 6.6, hy - 3.4, 4.4, 1.2, 0.5, '#142226', null); A.circle(g, hx, hy - 4.2, 0.7, HOP.ochre, null);
       // çay bardakları
       const glass = (x, y) => {
-        A.poly(g, [x - 1.8, y - 5, x + 1.8, y - 5, x + 1, y - 2.6, x + 1.8, y, x - 1.8, y, x - 1, y - 2.6], 'rgba(200,90,40,0.85)', A.K, 0.4);
+        A.poly(g, [x - 1.8, y - 5, x + 1.8, y - 5, x + 1, y - 2.6, x + 1.8, y, x - 1.8, y, x - 1, y - 2.6], 'rgba(200,90,40,0.85)', null);
         A.box(g, x - 2.6, y, 5.2, 1, 0.4, '#e8e4dc', null);
         for (let k = 0; k < 2; k++) { const ph = (t * 0.7 + k * 0.5) % 1; g.strokeStyle = `rgba(255,255,255,${0.4 * (1 - ph)})`; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x, y - 6 - ph * 6); g.quadraticCurveTo(x + 1.6, y - 8 - ph * 6, x, y - 10 - ph * 6); g.stroke(); }
       };
       if (!tea) { if (wk > 0) { A.box(g, gx - 16, 214 - 29, 12, 1.4, 0.6, '#c8ccd4', null); glass(gx - 13, 214 - 29); glass(gx - 7, 214 - 29); } }
       else { glass(84, 206); glass(95, 206); }   // duvarın üstünde, ikisinin arasında
-      birds(g, t, 50, 2, '#1a1a3a', 8);
+      g.restore();
+      birds(g, t, 50, 2, '#10262c', 8);
     },
   };
 
@@ -930,56 +931,64 @@
     }
   }
 
-  // Eyüp'ten sonra — oyunun kalbi. Gece yarısı tepede iki kişilik bir bank; aşağıda Haliç ve şehrin ışıkları.
+  // Eyüp'ten sonra — oyunun kalbi. Gece yarısı tepede iki kişilik bir bank; aşağıda Haliç ve karşı kıyının seyrek ışıkları.
   // Kahraman elinde iki ince belli çayla gelir, birini bankın öbür ucuna koyar, bir ucuna oturur. Rüzgâr, bir yaprak.
   // Bir süre oturur; sonra kalkar ve yürür. İkinci bardak bankta, buharı tüterek kalır. Müzik yok.
+  // Bank sağda, sokak lambasının yere düşürdüğü keskin ışık lekesinin içinde; solda boş gök ve servi.
   SCENES.eyup = {
     dur: 15, amb: 'eyupTepe', cues: [[3.3, 'glass']],
     draw(g, t) {
+      const BX = 56;   // bank sağ üçte bire kaydırıldı
       const base = layer('eyup' + dayKey(), VW, VH, (b) => {
-        b.fillStyle = grad(b, 0, 0, 0, 150, [[0, '#04061a'], [0.7, '#10183e'], [1, '#22285a']]); b.fillRect(0, 0, VW, 150);
-        const r = A.rng(81); for (let i = 0; i < 110; i++) A.circle(b, r() * VW, r() * 110, 0.3 + r() * 0.5, `rgba(255,255,240,${0.3 + r() * 0.7})`, null);
-        moonIn(b, 'geceyarisi', 196, 130, 16, 9);
-        // karşı kıyı: tepeler ve yanan pencereler, tepede bir kubbe ve iki ince minare (Eyüp'ün kendisi)
-        b.fillStyle = '#0c1032'; b.beginPath(); b.moveTo(0, 150); b.quadraticCurveTo(70, 118, 150, 132); b.quadraticCurveTo(210, 140, 256, 122); b.lineTo(256, 160); b.lineTo(0, 160); b.closePath(); b.fill();
-        for (let i = 0; i < 260; i++) { const x = r() * VW, y = 128 + Math.pow(r(), 0.7) * 30; if (y < 120 + Math.abs(x - 150) * 0.05) continue; b.fillStyle = ['#ffd27a', '#fff0c0', '#ffb070'][Math.floor(r() * 3)]; b.globalAlpha = 0.3 + r() * 0.6; b.fillRect(x, y, 0.9, 0.9); }
-        b.globalAlpha = 1;
+        hopperNight(b, VW, 150, '#3a5e58');
+        const r = A.rng(81); for (let i = 0; i < 5; i++) A.circle(b, r() * VW, 6 + r() * 60, 0.45, 'rgba(240,230,200,0.6)', null);
+        moonIn(b, 'geceyarisi', 196, 130, 16, 7);
+        // karşı kıyı: sakin, düz koyu kütle; tepede bir kubbe ve iki ince minare (Eyüp'ün kendisi), seyrek okra ışıklar
+        b.fillStyle = '#12282c'; b.beginPath(); b.moveTo(0, 150); b.quadraticCurveTo(70, 132, 150, 138); b.quadraticCurveTo(210, 142, 256, 132); b.lineTo(256, 160); b.lineTo(0, 160); b.closePath(); b.fill();
         SC.pen(null);
-        K.dome(b, 60, 128, 6, { roof: '#141842', alem: '#141842' }, 0.9);
-        for (const mx of [50, 70]) K.minaret(b, mx, 128, 22, 1.4, { wall: '#141842', roof: '#141842', trim: '#141842' }, 1);
-        // Haliç: karanlık su, köprünün ışık çizgisi ve yansımalar
-        b.fillStyle = grad(b, 0, 158, 0, 196, [[0, '#14183e'], [1, '#080a20']]); b.fillRect(0, 158, VW, 40);
-        for (let x = 90; x < 230; x += 3) rect(b, x, 158, 1.6, 0.8, '#fff0c0');
-        for (let i = 0; i < 70; i++) { const x = r() * VW, y = 162 + r() * 30; b.fillStyle = `rgba(255,214,140,${0.12 + r() * 0.2})`; b.fillRect(x, y, 2 + r() * 5, 0.7); }
-        // tepe: çimen, iki servi
-        b.fillStyle = '#060818'; b.beginPath(); b.moveTo(0, 240); b.lineTo(0, 196); b.quadraticCurveTo(128, 186, 256, 198); b.lineTo(256, 240); b.closePath(); b.fill();
-        for (const [x, h] of [[18, 92], [232, 70], [246, 54]]) { b.fillStyle = '#04050f'; b.beginPath(); b.ellipse(x, 200 - h / 2, h * 0.13, h / 2, 0, 0, TAU); b.fill(); }
-        // iki kişilik bank
-        for (const x of [100, 166]) { A.lin(b, x, 214, x, 202, '#1a1c28', 2.2); A.lin(b, x, 202, x - 2, 182, '#1a1c28', 1.8); }
-        A.box(b, 90, 199, 86, 4, 1, '#5a4030', A.K, 0.6);
-        for (const y of [184, 190]) A.box(b, 92, y, 82, 3.4, 1, '#644634', A.K, 0.5);
+        K.dome(b, 60, 138, 6, { roof: '#12282c', alem: '#12282c' }, 0.9);
+        for (const mx of [50, 70]) K.minaret(b, mx, 138, 22, 1.4, { wall: '#12282c', roof: '#12282c', trim: '#12282c' }, 1);
+        const lights = [];
+        for (let i = 0; i < 18; i++) { const x = 6 + r() * 244, y = 146 + r() * 11; lights.push(x); b.fillStyle = r() < 0.8 ? HOP.ochre : HOP.ochreL; b.fillRect(Math.round(x), Math.round(y), 1, 1); }
+        // Haliç: düz koyu petrol su, köprünün ince ışık çizgisi, birkaç ışığın yansıması
+        rect(b, 0, 158, VW, 40, '#16343a'); rect(b, 0, 176, VW, 22, '#122c32');
+        rect(b, 90, 158, 140, 0.8, 'rgba(200,154,72,0.55)');
+        for (let i = 0; i < 7; i++) { const x = lights[i * 2]; b.fillStyle = 'rgba(200,154,72,0.22)'; b.fillRect(x - 1, 162 + r() * 22, 3 + r() * 3, 0.7); }
+        // tepe: düz koyu çimen; solda iki servi (düz, sivri biçimler)
+        b.fillStyle = '#0e2022'; b.beginPath(); b.moveTo(0, 240); b.lineTo(0, 196); b.quadraticCurveTo(128, 186, 256, 198); b.lineTo(256, 240); b.closePath(); b.fill();
+        for (const [x, h] of [[22, 96], [40, 64]]) {
+          b.fillStyle = '#0a1618'; b.beginPath(); b.moveTo(x, 200 - h); b.quadraticCurveTo(x + h * 0.15, 200 - h * 0.6, x + h * 0.11, 200); b.lineTo(x - h * 0.11, 200); b.quadraticCurveTo(x - h * 0.15, 200 - h * 0.6, x, 200 - h); b.fill();
+        }
+        // sokak lambası (bankın sağında): ampulde küçük bir ışık; yere keskin kenarlı açık leke, bankın sert gölgesi sola düşer
+        lightPatch(b, [136, 203, 252, 201, 256, 230, 118, 232], HOP.ochreD, 0.3);
+        lightPatch(b, [BX + 88, 214, BX + 176, 214, BX + 168, 220, BX + 76, 220], '#0a1618', 0.7);
+        rect(b, 242, 140, 1.6, 64, '#0a1618'); rect(b, 238, 138, 9, 2.4, '#0a1618');
+        glow(b, 242.5, 141.5, 5, 'rgba(232,194,122,A)', 0.55); rect(b, 240, 140.4, 5, 1.4, HOP.ochreL);
+        // iki kişilik bank: bordo-kahve tahta, lambadan gelen ışık üst kenarlarda
+        for (const x of [BX + 100, BX + 166]) { A.lin(b, x, 214, x, 202, '#141a1c', 2.2); A.lin(b, x, 202, x - 2, 182, '#141a1c', 1.8); }
+        rect(b, BX + 90, 199, 86, 4, HOP.bordo); rect(b, BX + 90, 199, 86, 0.8, HOP.ochreD);
+        for (const y of [184, 190]) { rect(b, BX + 92, y, 82, 3.4, '#5e2a26'); rect(b, BX + 92, y, 82, 0.7, HOP.ochreD); }
       });
       img(g, base, 0, 0);
-      // gece rüzgârı: servilerin ucu hafifçe sallanır
       const sit = t >= 3 && t < 10.6;
       // ikinci bardak: bankın öbür ucunda
-      if (t >= 3.2) teaGlass(g, 160, 199, 1.1, t, 1 - seg(t, 13, 15) * 0.4);
+      if (t >= 3.2) teaGlass(g, BX + 160, 199, 1.1, t, 1 - seg(t, 13, 15) * 0.4);
       if (t < 3) {
         const k = clamp01(t / 2.9);
-        hero(g, lerp(-24, 112, k), 214, 46, { pose: 'walk', dir: 1, phase: t * 1.2, reach: [14, -50] });
-        const hx = lerp(-24, 112, k) + 5;
+        hero(g, lerp(-24, BX + 112, k), 214, 46, { pose: 'walk', dir: 1, phase: t * 1.2, reach: [14, -50] });
+        const hx = lerp(-24, BX + 112, k) + 5;
         teaGlass(g, hx + 2, 194, 1, t, 0.8); teaGlass(g, hx + 6, 195, 1, t, 0.8);
       } else if (sit) {
-        hero(g, 108, 214, 46, { pose: 'sit', dir: 1, reach: [20, -36] });
-        teaGlass(g, 117, 197, 1, t, 0.9);
+        hero(g, BX + 108, 214, 46, { pose: 'sit', dir: 1, reach: [20, -36] });
+        teaGlass(g, BX + 117, 197, 1, t, 0.9);
       } else {
         const k = clamp01((t - 10.6) / 3.6);
-        hero(g, lerp(118, 290, k), 214, 46, k <= 0.02 ? { pose: 'stand', dir: 1 } : { pose: 'walk', dir: 1, phase: t * 1.2 });
+        hero(g, lerp(BX + 118, 290, k), 214, 46, k <= 0.02 ? { pose: 'stand', dir: 1 } : { pose: 'walk', dir: 1, phase: t * 1.2 });
       }
       // rüzgârda bir yaprak
       if (t > 5 && t < 10) {
         const k = (t - 5) / 5, lx = lerp(-10, 270, k), ly = 150 + k * 40 + Math.sin(t * 3) * 8;
-        A.ellipse(g, lx, ly, 2.2, 1, '#8a6a3a', null, 0, t * 4);
+        A.ellipse(g, lx, ly, 2.2, 1, HOP.ochreD, null, 0, t * 4);
       }
     },
   };
