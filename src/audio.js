@@ -204,6 +204,11 @@
       case 'fall': stopTrain(); osc('triangle', 900, t, 0.55, 0.1, B, 0.22); break;
       case 'leap': osc('square', 210, t, 0.17, 0.05, B, 2.8); noise(t, 0.08, 0.08, 4200, B, true); break;
       case 'lockon': osc('square', 1400, t, 0.04, 0.05, B); osc('square', 900, t + 0.07, 0.06, 0.05, B); noise(t + 0.07, 0.05, 0.12, 3800, B, true); break;
+      // v2.2 Tünel: kalkış zili, makinenin yavaşlayıp durması, asma kilit, birbirini bekleyen iki motor
+      case 'funi': for (const d of [0, 0.34]) { osc('sine', 880, t + d, 0.9, 0.06, B, 1, 0.003); osc('sine', 1318, t + d, 0.6, 0.025, B, 1, 0.003); osc('sine', 2637, t + d, 0.2, 0.01, B, 1, 0.003); } break;
+      case 'funistop': osc('sawtooth', 96, t, 1.8, 0.07, B, 0.28, 0.02); osc('sine', 48, t, 1.9, 0.12, B, 0.4, 0.02); noise(t, 1.4, 0.08, 500, B); osc('triangle', 90, t + 1.7, 0.2, 0.25, B, 0.6); noise(t + 1.7, 0.12, 0.12, 1800, B); break;
+      case 'kilit': osc('square', 1500, t, 0.03, 0.05, B); osc('triangle', 190, t + 0.03, 0.14, 0.26, B, 0.55); noise(t + 0.03, 0.07, 0.16, 2600, B); break;
+      case 'deadlock': osc('sawtooth', 70, t, 1.3, 0.07, B, 1.18, 0.15); osc('sawtooth', 74, t, 1.3, 0.07, B, 1.12, 0.15); noise(t, 1.2, 0.08, 380, B); for (let i = 0; i < 4; i++) osc('square', 1200 + i * 90, t + 0.3 + i * 0.22, 0.03, 0.02, B); break;
       case 'win': [72, 72, 76, 79, 84, 79, 84, 88, 91].forEach((n, i) => { osc('pulse', mid(n), t + i * 0.14, 0.16, 0.1, B); osc('triangle', mid(n - 12), t + i * 0.14, 0.16, 0.22, B); }); break;
     }
   }
@@ -215,9 +220,9 @@
       lead: 'G4 . C5 . E5 . G5 . | G5 - F5 E5 D5 . B4 . | C5 . E5 . A5 . G5 E5 | F5 - E5 D5 C5 . . . | G4 . C5 . E5 . G5 . | B5 - A5 G5 D5 . G5 . | A5 . G5 . F5 . E5 D5 | C5 - - . G4 . . .' },
     maslak: { bpm: 150, chords: 'C Am F G C Am Dm G', drums: 'k.h.s.h.k.k.s.h.',
       lead: 'E5 . G5 . C6 - B5 A5 | G5 - E5 . A4 C5 E5 . | F5 . A5 . C6 . A5 F5 | G5 - - . D5 - . . | E5 . G5 . C6 - B5 A5 | G5 - E5 . C5 . E5 . | D5 F5 A5 . G5 F5 E5 D5 | C5 - - . . . G4 .' },
-    // Kapalıçarşı: öğle kalabalığı; diğer dünyalarla aynı dil (D doğal minör), "Doğu" işareti yok
-    carsi: { bpm: 132, chords: 'Dm C Bb C Dm F Gm A', drums: 'k.hks.h.k.hks.hh',
-      lead: 'D5 . F5 A5 . G5 F5 . | E5 . G5 C6 . Bb5 A5 G5 | F5 . D5 . Bb4 . D5 F5 | E5 - - . C5 . E5 . | D5 . F5 A5 . D6 C6 A5 | C6 . A5 . F5 . A5 C6 | Bb5 . A5 G5 . F5 E5 D5 | E5 - C#5 . A4 . . .' },
+    // Tünel: öğle, mızıka bandosu gibi D majör; davul halat makarasının tık-tığı (makam ya da "Doğu" süsü yok)
+    tunel: { bpm: 144, chords: 'D G A D Bm G E A', drums: 'k.hhs.hhk.hhs.hk',
+      lead: 'A4 . D5 . F#5 . A5 F#5 | G5 - B5 . D6 - B5 G5 | A5 . C#6 . E6 . C#6 A5 | D6 - - . A5 . F#5 . | F#5 . D5 . B4 . D5 F#5 | G5 . B5 . D6 . C#6 B5 | G#5 - B5 . E5 - G#5 . | A5 - - . E5 . C#5 .' },
     sarnic: { bpm: 92, chords: 'Am F C G Am Dm Em Am', drums: 'k.......s.......',
       lead: 'A4 - - . E5 - . . | F5 - E5 . C5 - . . | E5 - . G5 E5 - D5 . | D5 - B4 . G4 - - . | A4 - - . E5 - . . | F5 - E5 . D5 - . . | E5 D5 B4 . G4 . B4 . | A4 - - - . . . .' },
     kopru: { bpm: 158, chords: 'Em C D B Em C Am B', drums: 'k.hks.hkk.hks.hh',
@@ -251,7 +256,7 @@
       lead: 'C5 - F5 . A5 - G5 F5 | E5 - G5 . C6 - . . | D5 - F5 . A5 - G5 F5 | F5 - D5 . Bb4 - . . | C5 - F5 . A5 - C6 . | Bb5 - A5 . G5 - E5 . | D5 . E5 . F5 . G5 . | F5 - - - . . . .' },
   };
   // dünya sırasıyla şarkılar (v2.0)
-  const WORLD_SONG = ['maslak', 'carsi', 'sisli', 'uskudar', 'atasehir', 'sarnic', 'kopru', 'eyup', 'sile', 'sanayi', 'camlica', 'umraniye'];
+  const WORLD_SONG = ['maslak', 'tunel', 'sisli', 'uskudar', 'atasehir', 'sarnic', 'kopru', 'eyup', 'sile', 'sanayi', 'camlica', 'umraniye'];
   function chordNotes(ch) {
     const m = /^([A-G])(#|b)?(m?)/.exec(ch);
     const root = NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
@@ -350,6 +355,14 @@
         break;
       }
       case 'rain': nz('highpass', 2600, 0.4, 0.9); nz('bandpass', 900, 0.8, 0.4); break;
+      case 'cable': {
+        // Tünel'in halatı: alçak makara vınlaması, makaralardan gelen ince hışırtı
+        const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+        o.type = 'sawtooth'; o.frequency.value = 58; f.type = 'lowpass'; f.frequency.value = 220; g.gain.value = 0.14;
+        o.connect(f).connect(g).connect(out); o.start(); nodes.push(o); lfo(0.23, 4, o.frequency);
+        nz('bandpass', 320, 1.2, 0.5); nz('lowpass', 120, 0.6, 0.8);
+        break;
+      }
     }
     return { out, nodes };
   }
@@ -365,12 +378,11 @@
       case 'step': for (let i = 0; i < 4; i++) noise(t + i * 0.42, 0.06, 0.12, 500, B); break;
       case 'ding': osc('sine', 1318, t, 0.6, 0.06, B); osc('sine', 988, t + 0.18, 0.8, 0.06, B); break;
       case 'keys': for (let i = 0; i < 6 + Math.floor(Math.random() * 8); i++) noise(t + i * (0.06 + Math.random() * 0.1), 0.02, 0.07, 3500, B, true); break;
-      case 'carve': for (let i = 0; i < 3; i++) noise(t + i * 0.5, 0.35, 0.06, 2600, B, true); break;
       case 'car': { const s = loopNoise(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.linearRampToValueAtTime(900, t + 1.2); f.frequency.linearRampToValueAtTime(250, t + 2.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.18, t + 1.2); g.gain.linearRampToValueAtTime(0.0001, t + 2.6); s.connect(f).connect(g).connect(B); s.start(t); s.stop(t + 2.7); break; }
       case 'shutter': for (let i = 0; i < 16; i++) noise(t + i * 0.05, 0.04, 0.08 * (1 - i / 18), 1800, B, true); break;            // kepenk
       case 'glass': osc('sine', 3200, t, 0.12, 0.03, B); osc('sine', 4100, t + 0.09, 0.1, 0.02, B); for (let i = 0; i < 3; i++) osc('sine', 5200, t + 0.4 + i * 0.12, 0.04, 0.012, B); break; // çay bardağı ve kaşık
       case 'tram': for (const d of [0, 0.3]) { osc('sine', 1568, t + d, 0.5, 0.022, B); osc('sine', 2093, t + d, 0.3, 0.008, B); } break; // uzaktan tramvay
-      case 'talk': for (let i = 0; i < 4 + Math.floor(Math.random() * 5); i++) osc('triangle', 170 + Math.random() * 110, t + i * (0.11 + Math.random() * 0.08), 0.1, 0.03, B, 0.85 + Math.random() * 0.4, 0.02); break; // konuşma, pazarlık
+      case 'talk': for (let i = 0; i < 4 + Math.floor(Math.random() * 5); i++) osc('triangle', 170 + Math.random() * 110, t + i * (0.11 + Math.random() * 0.08), 0.1, 0.03, B, 0.85 + Math.random() * 0.4, 0.02); break; // konuşma
       case 'bus': { ev('car'); noise(t + 2.2, 0.45, 0.07, 3000, B, true); break; }                                                // metrobüs: geçiş ve hava freni
       case 'lathe': osc('sawtooth', 260, t, 1.8, 0.01, B, 1.7, 0.4); noise(t + 0.3, 1.2, 0.05, 3400, B, true); break;            // torna
       case 'weld': for (let i = 0; i < 18; i++) noise(t + Math.random() * 1.2, 0.015, 0.12, 5000, B, true); break;               // kaynak
@@ -381,6 +393,14 @@
       case 'thunder': { noise(t, 2.4, 0.5, 220, B); noise(t + 0.05, 0.4, 0.3, 900, B); break; }
       case 'tick': for (let i = 0; i < 8; i++) noise(t + i * 0.5, 0.02, i % 2 ? 0.08 : 0.12, i % 2 ? 2600 : 3400, B, true); break;
       case 'creak': osc('sawtooth', 90 + Math.random() * 40, t, 0.6, 0.02, B, 1.5, 0.2); break;
+      // Karaköy ve Tünel
+      case 'chain': for (let i = 0; i < 6 + Math.floor(Math.random() * 6); i++) { const d = i * (0.045 + Math.random() * 0.03); osc('sine', 2200 + Math.random() * 1600, t + d, 0.05, 0.018, B, 0.9, 0.002); noise(t + d, 0.02, 0.04, 4200, B, true); } break; // palanga zinciri
+      case 'clink': for (const [d, f] of [[0, 1900], [0.28, 2400]]) { osc('sine', f, t + d, 0.35, 0.03, B, 1, 0.002); osc('sine', f * 2.7, t + d, 0.15, 0.01, B, 1, 0.002); noise(t + d, 0.03, 0.08, 3600, B, true); } break; // çekiç, alet
+      case 'grind': noise(t, 1.3, 0.07, 5200, B, true); osc('sawtooth', 820, t, 1.3, 0.008, B, 1.15, 0.2); for (let i = 0; i < 8; i++) noise(t + 0.1 + Math.random() * 1.1, 0.012, 0.06, 7000, B, true); break; // bileği taşı
+      case 'van': { ev('car'); osc('square', 415, t + 1.1, 0.1, 0.02, B); osc('square', 523, t + 1.1, 0.1, 0.015, B); break; }    // dar sokakta kamyonet
+      case 'cable': osc('sawtooth', 70, t, 2.4, 0.016, B, 1.5, 0.6); noise(t, 2.2, 0.04, 600, B); break;                             // halatın gerilip gevşemesi
+      case 'clack': for (const d of [0, 0.13]) { osc('triangle', 150, t + d, 0.08, 0.1, B, 0.6); noise(t + d, 0.04, 0.08, 2400, B); } break; // ray eki: ta-dak
+      case 't2': for (const d of [0, 0.42]) { osc('sine', 740, t + d, 1.2, 0.035, B, 1, 0.003); osc('sine', 1110, t + d, 0.8, 0.016, B, 1, 0.003); } break; // T2'nin zili
     }
   }
   // ad: { katmanlar: [[tür, ses]], olaylar: [[tür, ortalama aralık sn]] }
@@ -388,9 +408,14 @@
     // giriş: şafakta Ümraniye; atölyenin ocağı sessizce yanar
     sabah: { beds: [['city', 0.06], ['fire', 0.05]], events: [['bird', 2.2], ['car', 9]] },
     plaza: { beds: [['city', 0.12], ['wind', 0.05]], events: [['step', 4], ['ding', 7], ['car', 6]] },
-    // Kapalıçarşı: kepenkler, esnaf konuşmaları, pazarlık, çaycının bardakları, uzaktan tramvay
-    carsi: { beds: [['murmur', 0.08]], events: [['talk', 3], ['glass', 5], ['shutter', 10], ['tram', 18], ['step', 6]] },
-    han: { beds: [['murmur', 0.04], ['fire', 0.05]], events: [['carve', 5], ['glass', 6], ['talk', 7], ['step', 6]] },
+    // Karaköy (Tersane Caddesi): hırdavatçılar, zincir, çekiç, kepenk, T1'in zili, kamyonet, Haliç'ten tek vapur düdüğü
+    karakoy: { beds: [['city', 0.08], ['murmur', 0.03]], events: [['chain', 5], ['clink', 4], ['shutter', 16], ['tram', 14], ['van', 10], ['horn', 24]] },
+    // Tünel: halatın uğultusu, ray ekleri, yankılı damla
+    tunel: { beds: [['cable', 0.1], ['cave', 0.08]], events: [['clack', 2.5], ['cable', 9], ['drip', 7], ['creak', 11]] },
+    // Tünel Meydanı ve İstiklal: kalabalığın uğultusu, adımlar, T2'nin zili
+    istiklal: { beds: [['murmur', 0.1], ['city', 0.05]], events: [['step', 3], ['talk', 4], ['t2', 12], ['bird', 9]] },
+    // ara4: hanın üst katındaki bileyici; aşağıdan sokak, uzaktan tramvay ve vapur
+    atolye: { beds: [['city', 0.04], ['murmur', 0.015]], events: [['chain', 13], ['tram', 18], ['step', 15]] },
     sarnic: { beds: [['cave', 0.14]], events: [['drip', 1.6]] },
     kopru: { beds: [['engine', 0.16], ['wind', 0.06]], events: [['car', 3]] },
     camlica: { beds: [['wind', 0.1]], events: [['bird', 5], ['car', 12]] },
@@ -400,7 +425,6 @@
     sunucu: { beds: [['hum', 0.16]], events: [['beep', 2.5], ['keys', 9]] },
     pazar: { beds: [['murmur', 0.1], ['city', 0.04]], events: [['gull', 5], ['glass', 6], ['talk', 6], ['step', 4]] },
     firtina: { beds: [['sea', 0.28], ['wind', 0.2], ['rain', 0.1]], events: [['thunder', 9], ['horn', 22]] },
-    bedesten: { beds: [['cave', 0.08], ['murmur', 0.02]], events: [['step', 8], ['shutter', 16], ['talk', 20]] },
     karanlik: { beds: [['cave', 0.18]], events: [['drip', 3.5]] },
     halat: { beds: [['wind', 0.24]], events: [['horn', 18], ['gull', 11]] },
     tepe: { beds: [['wind', 0.18], ['engine', 0.04]], events: [['car', 7]] },
@@ -433,15 +457,15 @@
     veri: { beds: [['hum', 0.2], ['wind', 0.03]], events: [['beep', 1.8], ['keys', 11]] },
     kontrol: { beds: [['hum', 0.1], ['murmur', 0.03]], events: [['beep', 2.2], ['keys', 5], ['ding', 12]] },
   };
-  const WORLD_AMB = ['plaza', 'carsi', 'sisli', 'uskudar', 'finans', 'sarnic', 'kopru', 'balat', 'sile', 'imes', 'camlica', 'mahalle'];
+  const WORLD_AMB = ['plaza', 'karakoy', 'sisli', 'uskudar', 'finans', 'sarnic', 'kopru', 'balat', 'sile', 'imes', 'camlica', 'mahalle'];
   // bölümün çizimi ('yer') → şehir sesi; bölüm 'ses' ile değiştirebilir
   const AMB_OF = {
-    asansor: 'asansor', balatGece: 'balat', bedesten: 'bedesten', benzin: 'benzin',
-    camlica: 'camlica', carsi: 'carsi', carsiAksam: 'pazar', cati: 'cati', des: 'des', fener: 'firtina', finans: 'finans',
-    halatlarGece: 'halat', han: 'han', imes: 'imes', iskeleAksam: 'uskudar', kadosan: 'kadosan', karanlikSu: 'karanlik',
+    asansor: 'asansor', balatGece: 'balat', benzin: 'benzin',
+    camlica: 'camlica', carsiAksam: 'pazar', cati: 'cati', des: 'des', fener: 'firtina', finans: 'finans',
+    halatlarGece: 'halat', imes: 'imes', iskeleAksam: 'uskudar', istiklal: 'istiklal', kadosan: 'kadosan', karakoy: 'karakoy', karanlikSu: 'karanlik',
     kontrol: 'kontrol', kopruGece: 'kopru', kopruTepe: 'tepe', maslak: 'plaza', mecidiyekoy: 'sisli', medusa: 'sarnic',
     mesaiSonu: 'mesai', plazaLobi: 'lobi', sahil: 'uskudar', sarnic: 'sarnic', sileYol: 'sile', sunucu: 'sunucu',
-    teleferik: 'teleferik', tepe: 'eyupTepe', toplanti: 'ofis', umraniyeCarsi: 'mahalle', umraniyeSafak: 'mahalle', veri: 'veri', yayin: 'yayin',
+    teleferik: 'teleferik', tepe: 'eyupTepe', toplanti: 'ofis', tunel: 'tunel', umraniyeCarsi: 'mahalle', umraniyeSafak: 'mahalle', veri: 'veri', yayin: 'yayin',
     yeniPlazalar: 'plazadis',
   };
   const placeAmb = (L) => (L && (L.ses || AMB_OF[L.yer])) || 'plaza';

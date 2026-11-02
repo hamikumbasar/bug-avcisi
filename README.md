@@ -1,7 +1,7 @@
 # Bug Avcısı: İstanbul
 
 Bilgisayar mühendisi bir kahramanla İstanbul'da geçen, tarayıcıda çalışan özgün bir platform oyunu.
-Bütün oyun tek bir gün ve gecede geçer: sabah Maslak'ın plazalarında başlar, öğlen Kapalıçarşı'ya iner,
+Bütün oyun tek bir gün ve gecede geçer: sabah Maslak'ın plazalarında başlar, öğlen Karaköy'e iner ve Tünel'le Beyoğlu'na çıkar,
 gün batımında Üsküdar sahilindedir, gece yarısı Eyüp'ün tepesine varır, şafakta Ümraniye'ye, evine döner.
 Her bölümün sonundaki **DEPLOY** terminaline ulaş, her dünyanın sonunda patronu yen.
 
@@ -11,8 +11,8 @@ Kurulum gerekmez: düz HTML, CSS ve JavaScript. Bütün çizimler, müzikler ve 
 
 Çizimler çizgi film tarzında ve vektördür: oyun ekranın gerçek çözünürlüğünde çizildiği için telefonda da
 4K ekranda da pürüzsüz görünür. İstanbul bugün yaşanan bir şehir olarak gösterilir: cam kuleler, ofis katları,
-kuyumcular, hanlar, iskeleler, sanayi siteleri, mahalle çatıları; Kız Kulesi, Boğaz Köprüsü, Şile Feneri,
-Çamlıca Kulesi, metrobüs, Marmaray, tramvay, dolmuş, simitçi ve martılar. Ağaçlar İstanbul'un ağaçlarıdır:
+hırdavatçılar, hanlar, iskeleler, sanayi siteleri, mahalle çatıları; Kız Kulesi, Boğaz Köprüsü, Şile Feneri,
+Çamlıca Kulesi, Tünel, metrobüs, Marmaray, tramvay, dolmuş, simitçi ve martılar. Ağaçlar İstanbul'un ağaçlarıdır:
 caddelerde ve sahilde alacalı gövdeli çınarlar ve pembe-mor erguvanlar, mahallelerde beyaz çiçekli erikler,
 Çamlıca'nın sırtlarında fıstık çamları, Eyüp'te serviler. Gökyüzündeki ay, oynadığın gün İstanbul'dan nasıl
 görünüyorsa öyle çizilir.
@@ -24,12 +24,13 @@ kod yazdığı oda. İki iş, iki dünya; ikisinin arasında kalmıştır. Büy�
 İçinde bir yas taşır; kimin için olduğu hiçbir yerde söylenmez.
 
 İstanbul iki katmanlıdır. **Yukarıda** bugünün şehri var: Maslak, Şişli, Ataşehir'in kuleleri, Boğaz Köprüsü,
-Çamlıca. **Aşağıda** eski İstanbul: Kapalıçarşı, Üsküdar, Yerebatan, Eyüp, Şile, sanayi. Kahraman iki katman
-arasında metrobüs, metro, Marmaray, tramvay, dolmuş ve taksiyle gidip gelir. Yukarıda çalışarak kaçar,
+Çamlıca. **Aşağıda** eski İstanbul: Karaköy, Üsküdar, Yerebatan, Eyüp, Şile, sanayi. Kahraman iki katman
+arasında metrobüs, metro, Marmaray, tramvay, Tünel, dolmuş ve taksiyle gidip gelir. Yukarıda çalışarak kaçar,
 aşağı indikçe yüzleşir. Oyun bu ikiliği çözmez: sonunda kahraman aynı binaya döner ve atölyeyle odasının
 arasında, kapının önündeki taburelerden birine oturur. Öbür tabure boş kalır.
 
-Demircilik oyunda az ve yerinde görünür: girişte atölyenin ocağı, Kapalıçarşı'dan sonra ustanın uzattığı keski,
+Demircilik oyunda az ve yerinde görünür: girişte atölyenin ocağı, Tünel'den sonra Karaköy'de eski bir hanın üst katında
+yaşlı bileyicinin uzattığı keski (yanında boş bir tabure durur),
 Yerebatan'ın suyunda örsün başındaki kendi yansıması, Kadosan'daki tek dövmeci ve sondaki atölye.
 
 - **Sahneler:** oyunun başında, her dünyanın sonunda ve en sonda kısa, sessiz sahneler var. Tek kelime yok;
@@ -40,10 +41,10 @@ Yerebatan'ın suyunda örsün başındaki kendi yansıması, Kadosan'daki tek d�
   tepeye yürürsün ve bölüm iki kişilik bir bankta biter.
 - **Ufuktaki ev:** Çamlıca Kulesi birçok dünyanın ufkunda görünür; ilerledikçe yaklaşır.
 - **Hatıra parçaları:** her dünyanın 2. bölümünde, yoldan ayrılan yüksek bir köşede bir parça var:
-  eski bir kartvizit, keski, eski bir ulaşım kartı, ince belli çay bardağı, anahtar, gözlük, eski bir fotoğraf,
+  eski bir kartvizit, keski (Tünel'in duvarındaki bakım nişinde), eski bir ulaşım kartı, ince belli çay bardağı, anahtar, gözlük, eski bir fotoğraf,
   kurumuş karanfil, deniz kabuğu, demirci çekici, lale, eski bir radyo. Topladıkların kalıcı olarak kaydedilir;
   oyunun sonunda ve Bölüm seç ekranında yan yana görünür.
-- **Ses:** her bölümün kendi şehir sesi var (kepenkler ve pazarlık, metrobüs, vapur düdüğü ve martılar,
+- **Ses:** her bölümün kendi şehir sesi var (Karaköy'de zincir ve çekiç sesleri, Tünel'in halatı, metrobüs, vapur düdüğü ve martılar,
   damlayan su, teleferiğin halatı, gece yolunda tek tük araba, torna ve kaynak).
 
 ## Dünyalar
@@ -60,7 +61,7 @@ noktası ve gülümseten küçük anlar var. Süre 300'den 430 saniyeye çıkar.
 | Dünya | Düzenekler |
 |---|---|
 | 1 Maslak | kartlı cam kapılar, soğutma fanları, sıcak kabinler, gazete bayiinin tentesi, uyuyan ve kaçan bug'lar |
-| 2 Kapalıçarşı | kuyumcu terazileri (yüksekten düşünce sapan olur), çürük tahtalar, tepsisine binilen çaycı, kepenkler |
+| 2 Tünel | palangalar (bir kancaya yük binince öbürü kalkar), Tünel'in tek halata bağlı iki vagonu (biri çıkarken öbürü iner; önce tarifeyle gider, 2-2'nin ortasında makine durunca ağırlıkla çalışan bir bulmacaya döner), sırtında rulman sandığı taşıyan yük bug'ı (kancada ve vagonda daha ağır gelir) |
 | 3 Şişli | yaya ışığında sıkışan trafik (tavanlar köprü olur), kata giden asansörler, döner kapı, sensörlü lambalar |
 | 4 Üsküdar | vapurlar, binince giden kayıklar, çark kapan martılar, gazete bayilerinin tenteleri ve yuvarlanan karpuzlar, dalgalar ve sallar |
 | 5 Ataşehir | yanıp sönen borsa panoları, canlı grafik, lazer alarmı (kapılar iner, yangın kapakları köprü olur), şalterler, elektrikli ızgaralar |
@@ -78,7 +79,7 @@ parçasını toplamak. Her bölümün başındaki İstanbul haritası rotayı, b
 | Dünya | Yer | Katman | Saat | Bölümler | Patron |
 |---|---|---|---|---|---|
 | 1 | Maslak | yukarı | sabah | Büyükdere Caddesi · Toplantı Katı (gökdelenin içi) · Sunucu Katı | Kral Bug |
-| 2 | Kapalıçarşı | aşağı | öğle | Kuyumcular (floresan, altın panoları) · Han (gümüş ve altın atölyeleri, hamallar, çay ocağı) · Bedesten (yarı boş taş salon) | Truva Atı |
+| 2 | Tünel (Karaköy, 1875) | aşağı | öğle | Tersane Caddesi (hırdavatçılar, zincirciler, palangalar) · Tünel (füniküler tünelin içi) · İstiklal (Tünel Meydanı, T2 nostaljik tramvayı) | Kilitlenme |
 | 3 | Şişli | yukarı | öğleden sonra → akşamüstü | Mecidiyeköy Meydanı · Plaza Lobisi · Mesai Sonu (ışıklar teker teker söner) | Spam Kraliçesi |
 | 4 | Üsküdar | aşağı | gün batımı | İskele · Çarşı · Sahil (Kız Kulesi) | Dev Martı |
 | 5 | Ataşehir | yukarı | gece | Finans Merkezi (cam kuleler, cephe asansörleri, dev LED cephe) · Veri Merkezi · Kontrol Odası | Fidye Yazılımı |
@@ -89,6 +90,12 @@ parçasını toplamak. Her bölümün başındaki İstanbul haritası rotayı, b
 | 10 | Sanayi (Dudullu) | yukarı + aşağı | gece yarısından sonra → şafak öncesi | İMES (gece vardiyası: torna, kaynak, CNC) · DES (depo rafları, forkliftler) · Kadosan (tornacı, kalıpçı, tek bir dövmeci, motorcu; dolaşık kablolar) | Spagetti Kod |
 | 11 | Çamlıca | yukarı | şafak öncesi | Tepe Yolu (fıstık çamları) · Asansör (cam boşluk) · Yayın Odası | Mavi Ekran |
 | 12 | Ümraniye | ev | şafak → sabah | Çarşı (şafakta; bakkal, fırın, çay ocağı, erik ağacı) · Yeni Plazalar (M5) · Çatı (apartmanın çatısı: su depoları, güneş panelleri, güvercinlik) | Teknik Borç |
+
+**Tünel** 1875'te açıldı; mühendisi Eugène-Henri Gavand'dır. Karaköy ile Beyoğlu arasındaki yaklaşık 573 metrelik
+hatta tek halata bağlı iki vagon çalışır: biri çıkarken öbürü iner. Londra metrosundan (1863) sonra dünyanın en eski
+ikinci yer altı kent demiryolu sayılır; 1971'de elektriğe geçti. 2. dünya bu yokuşu Karaköy'den Tünel Meydanı'na
+çıkar. Patronu **Kilitlenme** (deadlock) iki gövdedir: ortadaki çukurun iki yanında, her biri öbürünün beklediği
+asma kilidi kucaklayarak durur.
 
 Ana menüdeki **Bölüm seç** ile 36 bölümden istediğine doğrudan başlayabilirsin.
 
@@ -134,7 +141,7 @@ Her bölümde birkaç **commit noktası** var: ölürsen en son geçtiğinden de
   Koşarken zıplarsan daha yükseğe ve uzağa gidersin.
 - **Tırmanış ve iniş:** normal bölümlerin çoğunda kamera yukarı-aşağı da kayar. Zikzak platformlarla
   bir kat yukarı tırmanırsın (plaza lobisi, köprü kulesi, Çamlıca'nın asansör boşluğu) ya da çarkların aşağı
-  aktığı bir boşluktan inersin (Yerebatan'ın derinlikleri, hanın mahzeni).
+  aktığı bir boşluktan inersin (Yerebatan'ın derinlikleri).
 - **Gizli blok:** her normal bölümde bir tane görünmez blok var; alttan vurunca disket (5000 puan) çıkar.
 - **Çok çarklı blok:** bazı çatlak bloklar kırılmaz; birkaç saniye boyunca her vuruşta çark verir.
 - **Bonus binişleri:** on bir bölümde bir durak ya da istasyon girişi var. Üstünde ↓'ye bas: bekleyen aracın
@@ -145,7 +152,7 @@ Her bölümde birkaç **commit noktası** var: ölürsen en son geçtiğinden de
   | Bölüm | Araç | Güzergâh |
   |---|---|---|
   | 1-1 Büyükdere Caddesi | körüklü metrobüs (34) | Zincirlikuyu → Mecidiyeköy |
-  | 2-1 Kuyumcular | tramvay (T1), Divanyolu'nda Çemberlitaş sütununun önünden | Beyazıt → Çemberlitaş |
+  | 2-1 Tersane Caddesi | tramvay (T1), öğle, Karaköy'e iniş | Tophane → Karaköy |
   | 3-1 Mecidiyeköy Meydanı | metro (M2) | Taksim → Şişli-Mecidiyeköy |
   | 4-1 İskele | Marmaray (B1), deniz altından | Sirkeci → Üsküdar |
   | 5-1 Finans Merkezi | turkuaz minibüs, gece | Üsküdar → Ataşehir |
@@ -180,7 +187,7 @@ python3 tools/bolumler.py   # bölümleri yeniden üret (src/levels.js)
 - `src/scenes.js`: İstanbul arka planları (iki katmanlı, kaydırmalı), başlık ekranı, ay çizimi ve ışık sistemi:
   bir çizimin başka saatteki hâli (akşamüstü sarısı, gece laciverdi; lamba haleleri ve pencereler yeniden yanar).
   İstanbul ağaçları da burada: `cinar`, `erguvan`, `erik`, `fistikCami` (her biri kendi tohumuyla, renkleri değiştirilebilir).
-- `src/places.js`: bölüm mekânları (gökdelenin içi, sunucu odası, han, bedesten, sarnıç, fırtına, Ataşehir...).
+- `src/places.js`: bölüm mekânları (gökdelenin içi, sunucu odası, sarnıç, fırtına, Ataşehir...).
 - `src/places2.js`: v2.0 mekânları: eski çizimlerin başka ışıktaki hâlleri ve yeni çizimler (plaza lobisi,
   Eyüp'ün teleferiği ve tepesi, Şile yolu, benzin istasyonu, Şile Feneri, DES, Kadosan'ın atölye sırası,
   Ümraniye'nin şafağı ve çatıları).
