@@ -40,6 +40,7 @@
   // DEPLOY anteni: zeminden 10 karo boy; ayakların değdiği yüksekliğe göre bonus eşikleri
   const GOAL_MAST = 10, GOAL_STEPS = [2, 4, 6, 8, 9.5];
   const CONTENT = { K: 'simit', U: 'guc', S: 'kahve', L: 'disket' };
+  const WALKER = { bug: true, virus: true, yuk: true };   // yerde yürüyen düşmanlar (birbirine çarpınca döner)
   const COMBO = [100, 200, 400, 800, 1000, 2000, 4000, 8000];
   const STAR_TIME = 10;
 
@@ -48,7 +49,7 @@
     kralbug:   { hp: 4, w: 2, h: 1.75 },   // v2.1: canı yarıya inince tacından bug'lar çıkar, fanlar kesik kesik çalışır
     spam:      { hp: 3, w: 2, h: 1.5 },
     marti:     { hp: 3, w: 2, h: 1.25 },
-    truva:     { hp: 4, w: 2.25, h: 2 },
+    kilit:     { hp: 3, w: 1.75, h: 1.75 },   // Kilitlenme: iki gövde (w, h bir gövdenin boyu)
     sizinti:   { hp: 4, w: 2, h: 1.5 },
     dongu:     { hp: 4, w: 1.5, h: 1.5 },
     ddos:      { hp: 5, w: 2.5, h: 1.5 },
@@ -100,7 +101,7 @@
       // el yapımı bölümler: altın çarklar, kayıt noktaları, kart okuyucular ve kapılar, fanlar, süsler
       hand: !!L.hand, golds: [], checkpoints: [], readers: [], doors: [], fans: [], decor: [], look: new Map(), dark: null,
       marks: new Map(), carts: new Set(), cartT: new Map(), fanT: 0, fanPulse: false, hasHot: false,
-      scales: [], npcs: [], crumb: new Map(), shutters: [],
+      scales: [], funis: [], crumb: new Map(), shutters: [],
       lanes: [], cars: [], lifts: [], doors2: [], lamps: [],
       boats: [], spawners: [], tides: [],
       boards: [], lasers: [], agates: [], vents: [], alarm: 0, alarmCD: 0, levers: [], zaps: [], zapAt: new Map(), power: {},
@@ -154,6 +155,7 @@
           case 'z': G.spawns.push({ kind: 'bug', x, y, done: false, sleep: true }); G.decor.push({ k: 'bank', x, y, cup: true }); break;
           case 'w': G.spawns.push({ kind: 'bug', x, y, done: false, meet: true }); break;
           case 'n': G.spawns.push({ kind: 'bug', x, y, done: false, slide: true }); break;
+          case 'a': G.spawns.push({ kind: 'yuk', x, y, done: false }); break;   // yük bug'ı: sırtında rulman sandığı (ağırlık 1,5)
           case 'q': G.spawns.push({ kind: 'hirsiz', x, y, done: false }); break;
           case 'u': G.decor.push({ k: 'masa', x, y }); break;
           case 'k': G.grid[i] = T.CART; break;
@@ -171,7 +173,7 @@
           case 'y': G.grid[i] = T.PLANTER; break;
           case '~': G.grid[i] = T.CRUMBLE; break;   // çürük tahta: basınca çöker, sonra yerine gelir
           case 'W': G.bench = { x, y }; break;
-          case 'A': G.arena = { ax: x, locked: false, cam: x + 3 }; break;
+          case 'A': G.arena = { ax: x, locked: false, started: false, opened: false, cam: x + 3, L: x + 3, R: x + 18 }; break;
           case 'B': G.bossSpawn = { x, y }; break;
           case 'h': G.piece = { x: x + 0.125, y: y + 0.1, w: 0.75, h: 0.8, taken: false }; break;
         }
@@ -199,8 +201,10 @@
         p.a = p.y; p.b = p.y + 4; p.sp = 1.6; p.dir = 1;
       }
     }
-    // haritanın dışında tanımlanan nesneler: teraziler, çaycı, kepenkler
+    // haritanın dışında tanımlanan nesneler: teraziler, palangalar, füniküler, kepenkler
     for (const o of L.objs || []) addObj(G, o);
+    // arenanın sağ duvarı: A'nın sağındaki ilk tam boy katı sütun (arenaMid bölümlerinde patrondan sonra açılır)
+    if (G.arena) G.arena.R = arenaWall(G, G.arena.ax);
     if (G.boards.length) updateBoards(G);
     for (const g of G.agates) if (g.inv) { g.k = 1; g.solid = true; for (let y = g.y0; y <= g.y1; y++) for (let x = g.x0; x <= g.x1; x++) G.grid[y * W + x] = T.GATE; }
     // karanlık arka planlı bölgeler (tavan arası, taban altı): yalnız çizim içindir
@@ -234,6 +238,11 @@
     G.player.gFeet = G.player.y + G.player.h;
     { const cx = colAt(G, G.player.x + G.player.w / 2); G.camY = clamp(G.player.y + G.player.h - G.camOff[cx], G.camLo[cx], G.camHi[cx]); }
     G.base0 = G.camY;
+    // arenası ortada olan bölümde arenanın ardındaki kayıt noktasından dönülürse patron yenilmiş sayılır
+    if (G.arena && L.arenaMid && start.x > G.arena.R) {
+      G.arena.started = true; openArena(G); G.shake = 0; G.ev.length = 0;
+      if (G.goal) G.goal.active = true;
+    }
     return G;
   }
   const colAt = (G, x) => clamp(Math.floor(x), 0, G.W - 1);
@@ -275,11 +284,16 @@
       for (let tx = x0; tx <= x1; tx++) {
         const t = tile(G, tx, ty);
         if (SOLID[t] || (oneway && t === T.ONEWAY && prevBottom <= ty + 0.002)) {
-          b.y = ty - b.h; res.down = true; return res;
+          b.y = ty - b.h; res.down = true;
+          // zeminle aynı hizada duran füniküler vagonu: üstündekini taşısın diye zemin değil vagon sayılır
+          if (oneway && G.funis.length) for (const p of G.plats) if (p.kind === 'funi' && Math.abs(p.y - ty) < 0.02 && b.x < p.x + p.w && b.x + b.w > p.x) { res.plat = p; break; }
+          return res;
         }
       }
       if (oneway) {
-        for (const p of G.plats) {
+        // üstünde durulan platform önce denenir (karşılaşan iki vagondan öbürüne geçilmez)
+        const cur = b.plat && G.plats.includes(b.plat) ? b.plat : null;
+        for (const p of cur ? [cur, ...G.plats] : G.plats) {
           if (b.x < p.x + p.w && b.x + b.w > p.x && prevBottom <= p.y + 0.002 + Math.abs(p.dy) && b.y + b.h >= p.y) {
             b.y = p.y - b.h; res.down = true; res.plat = p; return res;
           }
@@ -364,22 +378,31 @@
     }
   }
 
-  // ---------------- nesneler (v2.1 Kapalıçarşı ve sonrası) ----------------
+  // ---------------- nesneler (v2.1 ve sonrası; el yapımı bölümlerin objs listesi) ----------------
   function addObj(G, o) {
-    if (o.k === 'terazi') {
+    if (o.k === 'terazi' || o.k === 'palanga') {
       // kuyumcu terazisi: iki kefe birbirine bağlı; ağır gelen kefe iner, öbürü kalkar, boşken dengeye döner.
       // inv: ters makara (basılan kefe kalkar). loadA/loadB: kefedeki sabit ağırlık (pirinç tartı)
-      const sc = { d: 0, r: o.r || 3, inv: !!o.inv, loadA: o.loadA || 0, loadB: o.loadB || 0, snap: 0, y: o.y };
-      const pan = (x, side) => ({ kind: 'pan', x, y: o.y, w: 3, h: 0.5, tx: x, ty: o.y, dx: 0, dy: 0, base: o.y, side, sc, a: 0, b: 0 });
+      // palanga (Karaköy): aynı kural; kirişten zincirle sarkan iki kanca olarak çizilir (sc.look)
+      const sc = { d: 0, r: o.r || 3, inv: !!o.inv, loadA: o.loadA || 0, loadB: o.loadB || 0, snap: 0, y: o.y, look: o.k === 'palanga' ? 'palanga' : o.look || null };
+      const pan = (x, side) => ({ kind: 'pan', x, y: o.y, w: o.w || 3, h: 0.5, tx: x, ty: o.y, dx: 0, dy: 0, base: o.y, side, sc, a: 0, b: 0 });
       sc.A = pan(o.xa, 1); sc.B = pan(o.xb, -1);
       sc.d = scaleTarget(G, sc);
       sc.A.y = o.y + sc.d; sc.B.y = o.y - sc.d;
       G.plats.push(sc.A, sc.B); G.scales.push(sc);
-    } else if (o.k === 'cayci') {
-      // çaycı: avluda iki uç arasında gidip gelir, başının üstündeki askılı tepsiye binilir; ilk binene çay ikram eder
-      const n = { k: 'cayci', x: o.x0, x0: o.x0, x1: o.x1, y: o.y, dir: 1, wait: 0.6, t: 0, served: false, v: o.v || 1.6 };
-      n.tray = { kind: 'tray', x: n.x - 0.6, y: o.y - 2.1, w: 2, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, npc: n, a: 0, b: 0 };
-      G.plats.push(n.tray); G.npcs.push(n);
+    } else if (o.k === 'funi') {
+      // Tünel (1875): tek halata bağlı iki vagon. A vagonunun tavanının ortası (x0,y0)→(x1,y1) doğrusunda s konumunda,
+      // B aynı doğruda 1 - s'de (biri çıkarken öbürü iner, ortada karşılaşırlar). Tavanlarına basılır; vagon iter, ezmez.
+      // tarife: makine çalışır, vagonlar per saniyede bir uçtan öbürüne gider, uçlarda wait saniye bekler (ph: evre).
+      // agirlik: makine durmuş; ağır gelen vagon iner, öbürü çıkar, denkken durur. sw: oyuncu bu sütunu geçince makine durur
+      const fn = { x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y1, w: o.w || 4, mode: o.mode || 'tarife', per: o.per || 6, wait: o.wait === undefined ? 1.5 : o.wait,
+        ph: o.ph || 0, sw: o.sw === undefined ? null : o.sw, s: o.s0 || 0, v: 0, t: 0, ch: o.ch || 1.6, loadA: o.loadA || 0, loadB: o.loadB || 0, stopped: false };
+      fn.L = Math.max(0.01, Math.hypot(o.x1 - o.x0, o.y1 - o.y0));
+      fn.down = o.y1 >= o.y0 ? 1 : -1;   // A vagonu s arttıkça iniyor mu
+      if (fn.mode === 'tarife') fn.s = funiTimetable(fn);
+      const car = (k) => ({ kind: 'funi', car: k, fn, x: 0, y: 0, w: fn.w, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, a: 0, b: 0 });
+      fn.A = car('A'); fn.B = car('B'); placeFuniCar(fn.A); placeFuniCar(fn.B);
+      G.plats.push(fn.A, fn.B); G.funis.push(fn);
     } else if (o.k === 'yol') {
       // trafik şeridi: araçlar x0'dan x1'e akar; yaya ışığı yeşilken çizginin önünde durur
       // durak: dolmuş orada durur, tavanına biri binene dek bekler (dolmadan kalkmaz)
@@ -417,8 +440,6 @@
     } else if (o.k === 'dalga') {
       // dalga: deniz belli aralıkla kıyıya vurur; su yükselince kumsal yolu kapanır
       G.tides.push({ x0: o.x0, x1: o.x1, lo: o.lo, hi: o.hi, per: o.per || 6, high: o.high || 1.6, ph: o.ph || 0, y: o.lo });
-    } else if (o.k === 'kiris') {
-      G.decor.push({ k: 'kiris', x: o.x0, x1: o.x1, y: o.y });   // galerinin korkuluk kirişi: yalnız süs, üstünde durulmaz
     } else if (o.k === 'pano') {
       // borsa panosu: belli aralıkla yanar (üstüne basılır), söner (boşluk); sönmeden önce kırmızı yanıp söner
       G.boards.push({ x0: o.x0, x1: o.x1 === undefined ? o.x0 + 1 : o.x1, y: o.y, per: o.per || 3, on: o.on || 1.8, ph: o.ph || 0, lit: false, warn: false, sym: o.sym || 0 });
@@ -577,11 +598,12 @@
       G.plats.push(hk.plat); G.hooks.push(hk);
     }
   }
+  // kefedeki (vagondaki) ağırlık: oyuncu 1, bug 0,6, rulman sandığı taşıyan yük bug'ı 1,5
   function panWeight(G, pan) {
     let w = 0;
     const p = G.player;
     if (p && !p.dead && p.plat === pan && p.onGround) w += 1;
-    for (const e of G.ents) if (!e.dead && e.plat === pan && e.onGround) w += 0.6;
+    for (const e of G.ents) if (!e.dead && e.plat === pan && e.onGround) w += e.kind === 'yuk' ? 1.5 : 0.6;
     return w;
   }
   function scaleTarget(G, sc) {
@@ -597,6 +619,46 @@
       const up = sc.d > prev ? sc.B : sc.d < prev ? sc.A : null;
       if (up) for (const e of G.ents) if (!e.dead && e.plat === up) { killEnemy(G, e, true, 400); e.vy = -17; e.vx = (G.rand() - 0.5) * 3; ev(G, 'fling'); }
     }
+  }
+  // ---------------- Tünel: füniküler ----------------
+  const FUNI = { vmax: 2.6, acc: 3.2, kick: 3 };
+  function funiTimetable(fn) {
+    const cyc = 2 * (fn.per + fn.wait), u = (((fn.t / cyc + fn.ph) % 1) + 1) % 1 * cyc;
+    const ease = (k) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(k, 0, 1));
+    if (u < fn.wait) return 0;
+    if (u < fn.wait + fn.per) return ease((u - fn.wait) / fn.per);
+    if (u < 2 * fn.wait + fn.per) return 1;
+    return 1 - ease((u - 2 * fn.wait - fn.per) / fn.per);
+  }
+  function placeFuniCar(c) {
+    const fn = c.fn, s = c.car === 'A' ? fn.s : 1 - fn.s;
+    c.x = fn.x0 + (fn.x1 - fn.x0) * s - fn.w / 2; c.y = fn.y0 + (fn.y1 - fn.y0) * s;
+  }
+  function updateFuni(G, fn, dt) {
+    const p = G.player;
+    if (fn.mode === 'tarife' && fn.sw !== null && !p.dead && p.x + p.w / 2 > fn.sw) {
+      // makine durur: kural değişir, bundan sonra vagonları ağırlık oynatır
+      fn.mode = 'agirlik'; fn.v = 0; fn.stopped = true; ev(G, 'funistop', { x: fn.sw });
+    }
+    if (fn.mode === 'tarife') { fn.t += dt; fn.s = funiTimetable(fn); return; }
+    const diff = panWeight(G, fn.A) + fn.loadA - panWeight(G, fn.B) - fn.loadB;
+    const want = Math.abs(diff) < 0.05 ? 0 : Math.sign(diff) * fn.down * FUNI.vmax;
+    fn.v = approach(fn.v, want, FUNI.acc * dt);
+    fn.s += fn.v * dt / fn.L;
+    if (fn.s <= 0) { fn.s = 0; fn.v = Math.max(0, fn.v); }
+    if (fn.s >= 1) { fn.s = 1; fn.v = Math.min(0, fn.v); }
+  }
+  // vagonun gövdesi (tavanın altı) önündekini iter; duvara sıkışan oyuncu ezilmez, gövdenin içinden geçer
+  function funiPush(G, c) {
+    const p = G.player;
+    if (p.dead || p.plat === c || (Math.abs(c.dx) < 1e-5 && Math.abs(c.dy) < 1e-5)) return;
+    const body = { x: c.x, y: c.y + 0.3, w: c.w, h: c.fn.ch - 0.3 };
+    if (!overlap(p, body)) return;
+    const dir = Math.abs(c.dx) > 1e-5 ? Math.sign(c.dx) : (p.x + p.w / 2 < c.x + c.w / 2 ? -1 : 1);
+    const need = dir > 0 ? c.x + c.w - p.x + 0.01 : -(p.x + p.w - c.x + 0.01);
+    if (Math.abs(need) > 1.2) return;
+    // küçük adımlarla: ince duvarın içinden geçirmez
+    for (let rem = need; Math.abs(rem) > 1e-6;) { const d = clamp(rem, -0.4, 0.4); if (moveX(G, p, d)) break; rem -= d; }
   }
   // ---------------- Şişli: trafik, asansör, döner kapı, sensörlü lambalar ----------------
   const CAR = { taksi: [3, 1.3], dolmus: [4, 1.8], otobus: [7, 2.3] };
@@ -777,13 +839,6 @@
       }
       for (const e of G.ents) if (!e.dead && !e.harmless && inX(e) && e.y + e.h > d.y + 0.3) { killEnemy(G, e, true, 100); ev(G, 'splash'); }
     }
-  }
-  function updateCayci(G, n, dt) {
-    n.t += dt;
-    if (n.wait > 0) { n.wait -= dt; return; }
-    n.x += n.dir * n.v * dt;
-    if (n.x >= n.x1) { n.x = n.x1; n.dir = -1; n.wait = 1.2; }
-    if (n.x <= n.x0) { n.x = n.x0; n.dir = 1; n.wait = 1.2; }
   }
   function updateShutters(G) {
     for (const s of G.shutters) {
@@ -1525,6 +1580,7 @@
   function makeEnemy(G, kind, x, y, s) {
     const e = { kind, x: x + 0.0625, y: y + 0.125, w: 0.875, h: 0.875, vx: 0, vy: 0, t: G.rand() * 3, dead: false, deadT: 0, flip: false, onGround: false, minion: false, st: 0 };
     if (kind === 'bug') e.vx = -2;
+    if (kind === 'yuk') e.vx = -1.3;   // sandık ağır: yavaş yürür
     if (s && s.sleep) { e.state = 'sleep'; e.vx = 0; }            // bankta çay bardağıyla uyuyan bug
     if (s && s.meet) { e.state = 'meet'; e.vx = 0; }             // toplantı masasındaki bug'lar
     if (s && s.slide) { e.slide = true; e.vx = 4.2; }            // kablo kanalında sağa kayan bug (oyuncunun önüne düşer)
@@ -1574,7 +1630,7 @@
     const p = G.player;
     const toward = p.x + p.w / 2 < e.x + e.w / 2 ? -1 : 1;
     switch (e.kind) {
-      case 'bug': case 'virus':
+      case 'bug': case 'virus': case 'yuk':
         e.st += dt;
         if (e.state === 'sleep') {
           walker(G, e, dt, true);
@@ -2031,9 +2087,9 @@
       if (!wasGround && G.pumps.length) for (let tx = Math.floor(p.x + 0.001); tx <= Math.floor(p.x + p.w - 0.001); tx++) if (tile(G, tx, ty) === T.PUMP) { pressPump(G, tx, ty); break; }
       // şalterin koluna inmek: elektriği keser ya da verir
       if (!wasGround && G.levers.length) for (let tx = Math.floor(p.x + 0.001); tx <= Math.floor(p.x + p.w - 0.001); tx++) if (tile(G, tx, ty) === T.LEVER) { flipLever(G, tx, ty); break; }
-      // yüksekten terazi kefesine düşmek: sapan; çaycının tepsisine ilk binişte çay ikramı
+      // yüksekten terazi kefesine (palanga kancasına) düşmek: sapan; durmuş füniküler vagonuna düşmek öbürünü birden çeker
       if (r.plat && r.plat.kind === 'pan' && fallV > 10) r.plat.sc.snap = 0.4;
-      if (r.plat && r.plat.kind === 'tray' && !r.plat.npc.served) { r.plat.npc.served = true; powerUp(G, 'cay', { x: p.x, y: p.y - 0.5, w: 1, h: 1 }); ev(G, 'serve'); }
+      if (!wasGround && r.plat && r.plat.kind === 'funi' && r.plat.fn.mode === 'agirlik' && fallV > 10) { const fn = r.plat.fn; fn.v += (r.plat.car === 'A' ? 1 : -1) * fn.down * FUNI.kick; ev(G, 'creak'); }
     }
     if (p.onGround && p.plat === null) G.combo = 0;
     p.airTop = p.onGround || p.airTop === undefined ? p.y : Math.min(p.airTop, p.y);   // havadayken en yüksek nokta (ip sekmesi için)
@@ -2166,22 +2222,162 @@
   const shrink = (b, m) => ({ x: b.x + m, y: b.y + m, w: b.w - 2 * m, h: b.h - 2 * m });
 
   // ---------------- patronlar ----------------
+  // Arenalar sabit biçimli değildir: 'A' giriş; sağ duvar A'nın sağındaki ilk tam boy (0..11. satır) katı sütun.
+  // Patron 12. satırın zeminine doğar; yapay zekâlar sınırlarını G.arena'dan (L = ax + 3, R = sağ duvar) alır.
+  const standOn = (G, tx, ty) => { const t = tile(G, tx, ty); return SOLID[t] || t === T.ONEWAY; };
+  function arenaWall(G, ax) {
+    for (let x = ax + 3; x < G.W; x++) {
+      let full = true;
+      for (let y = 0; y < Math.min(12, G.H) && full; y++) if (!SOLID[G.grid[y * G.W + x]]) full = false;
+      if (full) return x;
+    }
+    return G.W;
+  }
+  // x0..x1 sütunlarında y satırından aşağı ilk basılabilir karonun satırı (yoksa 12: çukurun üstü de zemin sayılır).
+  // solid: ince platformlar sayılmaz (uçan patronlar raflardan geçip zemine iner)
+  function floorBelow(G, x0, x1, y, solidOnly) {
+    for (let ty = Math.max(0, Math.floor(y)); ty < Math.min(G.H, 14); ty++)
+      for (let tx = Math.floor(x0); tx <= Math.floor(x1 - 0.001); tx++) if (solidOnly ? solid(G, tx, ty) : standOn(G, tx, ty)) return ty;
+    return 12;
+  }
+  // arenada w genişliğinde durulabilen yüzeyler [x, satır]: patronun belireceği yerler, test botunun çıkacağı raflar
+  function arenaSpots(G, w) {
+    const a = G.arena, out = [], n = Math.max(1, Math.ceil(w || 1));
+    for (let y = 3; y <= 12; y++) for (let x = a.L; x + n <= a.R; x++) {
+      let ok = true;
+      for (let k = 0; k < n && ok; k++) if (!standOn(G, x + k, y) || solid(G, x + k, y - 1) || solid(G, x + k, y - 2)) ok = false;
+      if (ok) out.push([x, y]);
+    }
+    return out;
+  }
+  // arenaMid: patron yenilince sağ duvar (varsa yalnız içindeki D kapısı) açılır, kamera serbest kalır, bölüm sürer
+  function openArena(G) {
+    const a = G.arena, x = a.R;
+    a.opened = true; a.locked = false;
+    const doors = G.doors.filter((d) => d.x === x);
+    if (doors.length) {
+      for (const d of doors) for (let y = d.y0; y <= d.y1; y++) setTile(G, x, y, T.EMPTY);
+      G.doors = G.doors.filter((d) => d.x !== x);
+    } else {
+      for (let y = Math.min(11, G.H - 1); y >= 0; y--) { if (y < 11 && solid(G, x - 1, y)) break; setTile(G, x, y, T.EMPTY); }
+    }
+    G.shake = 0.4;
+    ev(G, 'arenaopen', { x });
+  }
   function spawnBoss(G) {
     const kind = G.bossKind, D = BOSS[kind], sp = G.bossSpawn;
     const a = G.arena;
     const b = {
       kind, x: sp.x + 0.5 - D.w / 2, y: 12 - D.h, w: D.w, h: D.h, vx: 0, vy: 0, hp: D.hp, maxHp: D.hp,
       hurtT: 0, flash: 0, state: 'intro', st: 0, t: 0, face: -1, onGround: true, dead: false,
-      L: a.ax + 3, R: a.ax + 18, cyc: 0, phase: 0,
+      L: a.L, R: a.R, cyc: 0, phase: 0, sx: sp.x,
     };
+    b.amp = Math.max(3, (b.R - b.L) / 2 - 2);   // uçanların gezinme genişliği (15 karoluk arenada 5,5)
     if (kind === 'spam' || kind === 'ddos' || kind === 'fidye') b.y = 3;
     if (kind === 'marti') { b.y = 3; b.x = b.R - b.w - 1; }
     if (kind === 'dongu') { b.y = 5.5; b.cx = (b.L + b.R) / 2 - b.w / 2; b.orb = 0; b.wv = 0.55; }
     if (kind === 'glitch') { b.state = 'intro'; }
     // Kral Bug'ın peşinden ayrılmayan küçük taklitçi: tacı da var, zıplayışı da; dövüşe karışmaz
     if (kind === 'kralbug') b.prince = { x: b.x + b.w + 0.6, y: 12 - 0.55, vy: 0, face: -1, t: 0, ground: true };
+    if (kind === 'kilit') initKilit(G, b);
     G.boss = b;
     ev(G, 'bossintro');
+  }
+
+  // Kilitlenme (deadlock): iki gövde, her biri öbürünün beklediği asma kilide sarılmış; ortadaki çukurun iki yanında
+  // katı zeminde durur (patron platforma basmaz). Oyuncu çukuru palanga kancalarıyla ya da vagonla geçer.
+  // 1. evre (bekçi zamanlayıcısı): oyuncu kıpırdadıkça gövdeler de kıpırdar (kendi yanındaki ona, öbürü aynasına yürür);
+  //    oyuncu yerde durursa ikisi de donar ve ibre (b.wd) dolar. İbre dolunca oyuncunun yanındaki kilit açılır: tepesine bas.
+  // 2. evre: sırası gelen gövde (b.turn) kendi yanında bir uçtan öbürüne hücum eder, uca çarpınca sersemler ve kilidi açılır.
+  //    Vurulan gövdeden sonra sıra öbürüne geçer: karşıya geçmek gerekir.
+  // Çizim için durum: b.L, b.R gövdeler {x, y, w, h, face, state, lock 0..1, flash, hits}; b.phase 1|2; b.wd ibre 0..1;
+  // b.open 'L'|'R'|null, b.lockOpen 0..1 (açık kilidin açıklığı); b.turn; b.pit {a, b} çukurun sütunları; b.lo, b.hi arena.
+  const KILIT = { wd: 2.2, wdDrop: 0.9, open: 3.2, stun: 2.6, walk: 1.8, charge: 7.5, wait: 1.1, wind: 0.7, p2: 2 };
+  function initKilit(G, b) {
+    const D = BOSS.kilit, lo = b.L, hi = b.R;
+    let pa = -1, pb = -1, best = 0;
+    for (let x = lo; x < hi;) {
+      if (standOn(G, x, 12)) { x++; continue; }
+      let k = x; while (k < hi && !standOn(G, k, 12)) k++;
+      if (k - x > best) { best = k - x; pa = x; pb = k; }
+      x = k;
+    }
+    if (!best) pa = pb = Math.round((lo + hi) / 2);
+    const body = (side, x0, x1) => ({ side, x0, x1: Math.max(x0 + D.w, x1), x: 0, y: 12 - D.h, w: D.w, h: D.h, vx: 0, vy: 0, onGround: true,
+      face: -side, lock: 0, flash: 0, state: 'freeze', st: 0, dir: -side, hits: 0 });
+    b.lo = lo; b.hi = hi; b.pit = { a: pa, b: pb };
+    b.L = body(-1, lo, pa); b.L.x = Math.max(lo, pa - D.w - 0.6);
+    b.R = body(1, pb, hi); b.R.x = Math.min(hi - D.w, pb + 0.6);
+    b.phase = 1; b.wd = 0; b.open = null; b.openT = 0; b.lockOpen = 0; b.turn = 'R';
+    kilitBox(b);
+  }
+  function kilitBox(b) {
+    const A = b.L, B = b.R;
+    b.x = Math.min(A.x, B.x); b.y = Math.min(A.y, B.y);
+    b.w = Math.max(A.x + A.w, B.x + B.w) - b.x; b.h = Math.max(A.y + A.h, B.y + B.h) - b.y;
+  }
+  function kilitStun(G, b, o) {
+    o.state = 'open'; o.st = 0; o.vx = 0; o.dir = -o.dir;
+    b.open = o === b.L ? 'L' : 'R'; b.openT = KILIT.stun;
+    G.shake = 0.25; ev(G, 'thud'); ev(G, 'kilitacik');
+  }
+  function updateKilit(G, b, dt) {
+    const p = G.player, mid = (b.pit.a + b.pit.b) / 2, pcx = p.x + p.w / 2;
+    const bodies = [b.L, b.R], pside = pcx < mid ? b.L : b.R;
+    for (const o of bodies) { o.st += dt; o.flash = Math.max(0, o.flash - dt); }
+    const still = !p.dead && p.onGround && Math.abs(p.vx) < 0.4;
+    if (b.open) {
+      b.openT -= dt;
+      if (b.openT <= 0) { const o = b[b.open]; o.state = 'freeze'; o.st = 0; b.open = null; b.wd = 0; ev(G, 'kilitkapan'); }
+    }
+    if (b.phase === 1) {
+      if (!b.open) {
+        b.wd = still ? Math.min(1, b.wd + dt / KILIT.wd) : Math.max(0, b.wd - dt / KILIT.wdDrop);
+        if (b.wd >= 1) { b.open = pside === b.L ? 'L' : 'R'; b.openT = KILIT.open; pside.state = 'open'; pside.st = 0; ev(G, 'watchdog'); ev(G, 'kilitacik'); }
+      }
+      for (const o of bodies) {
+        if (b.open || still) { o.vx = 0; if (o.state !== 'open') o.state = 'freeze'; continue; }
+        const tx = (o === pside ? pcx : 2 * mid - pcx) - o.w / 2;
+        o.state = 'walk'; o.vx = clamp((tx - o.x) * 3, -KILIT.walk, KILIT.walk);
+      }
+    } else {
+      const o = b[b.turn], q = b.turn === 'L' ? b.R : b.L;
+      q.vx = 0; if (q.state !== 'freeze') { q.state = 'freeze'; q.st = 0; }
+      if (o.state === 'freeze' || o.state === 'walk') { o.state = 'wait'; o.st = 0; }
+      o.vx = 0;
+      if (o.state === 'wait') { o.face = o.dir; if (o.st > KILIT.wait) { o.state = 'wind'; o.st = 0; ev(G, 'charge'); } }
+      else if (o.state === 'wind') { if (o.st > KILIT.wind) { o.state = 'charge'; o.st = 0; } }
+      else if (o.state === 'charge') o.vx = o.dir * KILIT.charge;
+    }
+    for (const o of bodies) {
+      const r = bossGravity(G, o, dt), lo = o.x0, hi = o.x1 - o.w;
+      let end = !!r.hx;
+      if (o.x < lo || o.x > hi) { o.x = clamp(o.x, lo, hi); end = true; }
+      if (o.vx) o.face = Math.sign(o.vx);
+      if (end && o.state === 'charge') kilitStun(G, b, o);
+      if (o.y > 14) { o.x = clamp(o.x, lo, hi); o.y = 12 - o.h - 2; o.vy = 0; }   // düşerse yerine döner
+      o.lock = approach(o.lock, b.open && b[b.open] === o ? 1 : 0, dt / 0.25);
+    }
+    b.lockOpen = approach(b.lockOpen, b.open ? 1 : 0, dt / 0.25);
+    kilitBox(b);
+    // oyuncuyla temas: açık kilide basmak vurur; kapalı kilide basmak sektirir; yürüyen ya da hücum eden gövde can yakar
+    if (p.dead || b.hurtT > 0) return;
+    for (const o of bodies) {
+      if (!overlap(p, shrink(o, 0.08))) continue;
+      const stomp = p.vy > 0 && p.prevBottom <= o.y + 0.45;
+      if (stomp && b.open && b[b.open] === o && o.lock > 0.5) {
+        o.hits++; o.flash = 1; o.state = 'freeze'; o.st = 0; b.open = null; b.wd = 0;
+        p.vy = -13; p.jumping = true; p.y = Math.min(p.y, o.y - p.h);
+        damageBoss(G, 1, true);
+        if (!b.dead) {
+          b.turn = o === b.L ? 'R' : 'L';
+          if (b.phase === 1 && b.hp <= KILIT.p2 + 0.01) { b.phase = 2; ev(G, 'roar'); }
+        }
+        return;
+      }
+      if (stomp) { p.vy = -10; p.jumping = false; p.y = o.y - p.h; ev(G, 'clank'); return; }
+      if (o.state === 'walk' || o.state === 'charge') { hurt(G); return; }
+    }
   }
 
   function damageBoss(G, amount, stomp) {
@@ -2232,7 +2428,8 @@
   function updatePrince(G, b, pr, dt) {
     pr.t += dt;
     pr.vy = Math.min(PH.maxFall, pr.vy + PH.gFall * dt); pr.y += pr.vy * dt;
-    if (pr.y >= 12 - 0.55) { pr.y = 12 - 0.55; pr.vy = 0; pr.ground = true; } else pr.ground = false;
+    const fy = floorBelow(G, pr.x + 0.1, pr.x + 0.8, pr.y + 0.3, true) - 0.55;
+    if (pr.y >= fy && pr.vy >= 0) { pr.y = fy; pr.vy = 0; pr.ground = true; } else pr.ground = false;
     const L = b.L - 0.8, R = b.R - 0.6;
     if (b.dead) {
       // kral düşünce prens telaşla en uzak köşeye kaçıp titrer
@@ -2254,6 +2451,13 @@
     b.flash = Math.max(0, b.flash - dt);
     if (b.prince) updatePrince(G, b, b.prince, dt);
     if (b.dead) {
+      if (b.kind === 'kilit') {
+        // kilitler açılır, iki gövde birlikte düşer
+        b.lockOpen = 1;
+        for (const o of [b.L, b.R]) { o.lock = 1; o.vy = Math.min(PH.maxFall, (o.vy || -8) + 30 * dt); o.y += o.vy * dt; }
+        kilitBox(b);
+        return;
+      }
       b.vy = Math.min(PH.maxFall, b.vy + 30 * dt); b.y += b.vy * dt;
       return;
     }
@@ -2261,8 +2465,16 @@
     const toward = pcx < bcx ? -1 : 1;
     const anger = 1 - b.hp / b.maxHp; // 0 → 1
     const set = (s) => { b.state = s; b.st = 0; };
+    if (b.kind === 'kilit') {
+      if (b.state === 'intro') {
+        for (const o of [b.L, b.R]) { o.vx = 0; bossGravity(G, o, dt); }
+        kilitBox(b);
+        if (b.st > 1.4) set('go');
+      } else updateKilit(G, b, dt);
+      return;
+    }
     if (b.state === 'intro') {
-      if (b.kind === 'kralbug' || b.kind === 'truva' || b.kind === 'sizinti' || b.kind === 'maviekran' || b.kind === 'spagetti' || b.kind === 'teknikborc') bossGravity(G, b, dt);
+      if (b.kind === 'kralbug' || b.kind === 'sizinti' || b.kind === 'maviekran' || b.kind === 'spagetti' || b.kind === 'teknikborc') bossGravity(G, b, dt);
       if (b.st > 1.4) set(b.kind === 'glitch' ? 'hide' : 'go');
       return;
     }
@@ -2291,16 +2503,18 @@
       case 'spam': {
         if (b.state === 'go') {
           const cx = (b.L + b.R) / 2 - b.w / 2;
-          b.x = approach(b.x, cx + Math.sin(b.t * (0.8 + anger * 0.5)) * 5.5, 6 * dt);
+          b.x = approach(b.x, cx + Math.sin(b.t * (0.8 + anger * 0.5)) * b.amp, 6 * dt);
           b.y = approach(b.y, 3.2 + Math.sin(b.t * 1.7) * 0.6, 4 * dt);
           b.cyc += dt;
           if (b.cyc > 2.4 - anger * 0.8 && minionCount(G) < 2) { b.cyc = 0; addMinion(G, 'spam', bcx - 0.4, b.y + b.h, toward * 2.6); ev(G, 'spawn'); }
-          if (b.st > 5.5 - anger * 1.5) { set('dive'); b.tx = clamp(pcx - b.w / 2, b.L, b.R - b.w); }
+          if (b.st > 5.5 - anger * 1.5) { set('dive'); b.tx = clamp(pcx - b.w / 2, b.L, b.R - b.w); b.ty = floorBelow(G, b.tx, b.tx + b.w, 4.6, true) - b.h; }
         } else if (b.state === 'dive') {
-          b.x = approach(b.x, b.tx, 8 * dt); b.y = approach(b.y, 12 - b.h, 11 * dt);
-          if (b.y >= 12 - b.h - 0.01) set('low');
+          b.x = approach(b.x, b.tx, 8 * dt); b.y = approach(b.y, b.ty, 11 * dt);
+          if (b.y >= b.ty - 0.01) set('low');
         } else if (b.state === 'low') {
+          // alçakta oyuncuya süzülür; altındaki yüzeyin (raf, basamak) üstünde kalır
           b.x = clamp(b.x + toward * 1.5 * dt, b.L, b.R - b.w);
+          b.y = approach(b.y, floorBelow(G, b.x, b.x + b.w, 4.6, true) - b.h, 6 * dt);
           if (b.st > 1.5) set('rise');
         } else if (b.state === 'rise') {
           b.y = approach(b.y, 3.2, 7 * dt);
@@ -2312,12 +2526,12 @@
         const perchL = b.L + 0.5, perchR = b.R - b.w - 0.5;
         if (b.state === 'go') { // tünekte bekle
           b.y = approach(b.y, 2.5, 6 * dt);
-          if (b.st > 1.1 - anger * 0.5) { set('dive'); b.tx = clamp(pcx - b.w / 2, b.L, b.R - b.w); b.face = b.tx > b.x ? 1 : -1; ev(G, 'cawk'); }
+          if (b.st > 1.1 - anger * 0.5) { set('dive'); b.tx = clamp(pcx - b.w / 2, b.L, b.R - b.w); b.ty = floorBelow(G, b.tx, b.tx + b.w, 4, true) - b.h; b.face = b.tx > b.x ? 1 : -1; ev(G, 'cawk'); }
         } else if (b.state === 'dive') {
           const sp = 9 + anger * 3;
-          const dx = b.tx - b.x, dy = (12 - b.h) - b.y, d = Math.hypot(dx, dy) || 1;
+          const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy) || 1;
           b.x += dx / d * sp * dt; b.y += dy / d * sp * dt;
-          if (d < 0.3) { b.y = 12 - b.h; set('skim'); }
+          if (d < 0.3) { b.y = b.ty; set('skim'); }
         } else if (b.state === 'skim') {
           b.x += b.face * (6 + anger * 2) * dt;
           if (b.x <= b.L || b.x + b.w >= b.R || b.st > 1.6) { b.x = clamp(b.x, b.L, b.R - b.w); set('climb'); b.face = b.x < (b.L + b.R) / 2 ? -1 : 1; }
@@ -2326,29 +2540,6 @@
           b.x = approach(b.x, tx, 7 * dt); b.y = approach(b.y, 2.5, 6 * dt);
           if (Math.abs(b.x - tx) < 0.05 && b.y <= 2.51) { set('go'); b.face = -b.face; }
         }
-        break;
-      }
-      case 'truva': {
-        if (b.state === 'go') {
-          b.face = toward; b.vx = toward * (1.4 + anger);
-          b.cyc += dt;
-          if (b.cyc > 3 - anger && minionCount(G) < 3) { b.cyc = 0; set('open'); }
-          else if (b.st > 6.5 - anger * 2) set('shake');
-        } else if (b.state === 'open') {
-          b.vx = 0;
-          if (b.st > 0.4 && !b.spawned) { addMinion(G, 'bug', bcx - 0.45, b.y + b.h - 0.9, toward * 2.2); b.spawned = true; ev(G, 'spawn'); }
-          if (b.st > 0.9) { b.spawned = false; set('go'); }
-        } else if (b.state === 'shake') {
-          b.vx = 0; b.face = toward;
-          if (b.st > 0.7) { set('charge'); ev(G, 'charge'); }
-        } else if (b.state === 'charge') {
-          b.vx = b.face * (9 + anger * 2);
-        } else if (b.state === 'stun') {
-          b.vx = approach(b.vx, 0, 10 * dt);
-          if (b.st > 1.1) set('go');
-        }
-        const r = bossGravity(G, b, dt);
-        if (r.hx && b.state === 'charge') { G.shake = 0.3; ev(G, 'thud'); b.vx = -b.face * 2; b.vy = -5; set('stun'); }
         break;
       }
       case 'sizinti': {
@@ -2363,15 +2554,15 @@
         if (b.state === 'air' && r.landed) {
           G.shake = 0.2; ev(G, 'splat'); set('go');
           const sp = 4.5 + anger * 2;
-          bshot(G, { kind: 'drop', x: b.x - 0.4, y: 12 - 0.5, vx: -sp, life: 3.5 });
-          bshot(G, { kind: 'drop', x: b.x + b.w - 0.1, y: 12 - 0.5, vx: sp, life: 3.5 });
+          bshot(G, { kind: 'drop', x: b.x - 0.4, y: b.y + b.h - 0.5, vx: -sp, life: 3.5 });
+          bshot(G, { kind: 'drop', x: b.x + b.w - 0.1, y: b.y + b.h - 0.5, vx: sp, life: 3.5 });
         }
         break;
       }
       case 'dongu': {
         b.wv = 0.55 + anger * 0.45;
         b.ang = (b.ang || 0) + b.wv * dt;
-        b.x = b.cx + Math.sin(b.ang) * 5.5;
+        b.x = b.cx + Math.sin(b.ang) * b.amp;
         b.y = 6.2 + Math.sin(b.ang * 2) * 2.4;
         b.orb += (2.4 + anger * 1.2) * dt;
         // dönen kıvılcımlar
@@ -2390,9 +2581,9 @@
           b.cyc += dt;
           const burst = (b.st % 3.2) < 2.2;
           if (burst && b.cyc > 0.36 - anger * 0.1) { b.cyc = 0; bshot(G, { kind: 'packet', x: b.x + 0.3 + G.rand() * (b.w - 0.8), y: b.y + b.h - 0.2, vy: 2, g: 18, w: 0.45, h: 0.45, solidKill: true }); ev(G, 'drip'); }
-          if (b.st > 6.2) set('tired');
+          if (b.st > 6.2) { set('tired'); b.ty = floorBelow(G, b.x, b.x + b.w, b.y + b.h, true) - b.h - 0.4; }
         } else if (b.state === 'tired') {
-          b.y = approach(b.y, 12 - b.h - 0.4, 6 * dt);
+          b.y = approach(b.y, b.ty, 6 * dt);
           if (b.st > 2.3) set('up');
         } else if (b.state === 'up') {
           b.y = approach(b.y, 2.2, 6 * dt);
@@ -2403,11 +2594,11 @@
       case 'glitch': {
         if (b.state === 'hide') {
           if (b.st > 0.45) {
-            // yeni yer: zemin ya da platformlar
-            const spots = [[b.L + 1, 12], [b.L + 4, 12], [b.R - 3, 12], [b.R - 6, 12], [G.arena.ax + 6.4, 8], [G.arena.ax + 13.4, 8], [(b.L + b.R) / 2 - 0.6, 12]];
-            let s, tries = 0;
-            do { s = spots[Math.floor(G.rand() * spots.length)]; tries++; } while (tries < 8 && Math.abs(s[0] - pcx) < 2.5);
-            b.x = s[0]; b.y = s[1] - b.h; set('appear'); ev(G, 'glitch');
+            // yeni yer: arenada durulabilen herhangi bir yüzey (zemin, raf, basamak)
+            const spots = b.spots || (b.spots = arenaSpots(G, b.w));
+            let s = [(b.L + b.R) / 2 - 0.6, 12], tries = 0;
+            if (spots.length) do { s = spots[Math.floor(G.rand() * spots.length)]; tries++; } while (tries < 8 && Math.abs(s[0] - pcx) < 2.5);
+            b.x = s[0] + (Math.ceil(b.w) - b.w) / 2; b.y = s[1] - b.h; set('appear'); ev(G, 'glitch');
           }
         } else if (b.state === 'appear') {
           if (b.st > 0.45) { set('go'); b.shotN = 0; }
@@ -2467,8 +2658,8 @@
             bshot(G, { kind: 'box', x, y: -0.6 - k * 1.3, vy: 0, g: 14, w: 0.8, h: 0.8, solidKill: true, life: 4 });
           }
           if (anger > 0.45) {
-            bshot(G, { kind: 'bolt', x: b.x - 0.6, y: 11.35, vx: -6, w: 0.6, h: 0.5, life: 3 });
-            bshot(G, { kind: 'bolt', x: b.x + b.w, y: 11.35, vx: 6, w: 0.6, h: 0.5, life: 3 });
+            bshot(G, { kind: 'bolt', x: b.x - 0.6, y: b.y + b.h - 0.65, vx: -6, w: 0.6, h: 0.5, life: 3 });
+            bshot(G, { kind: 'bolt', x: b.x + b.w, y: b.y + b.h - 0.65, vx: 6, w: 0.6, h: 0.5, life: 3 });
           }
         }
         break;
@@ -2485,17 +2676,17 @@
             b.cyc = 0; b.locks = (b.locks || 0) + 1;
             const xs = [clamp(pcx - 0.9, b.L, b.R - 1.8)];
             if (anger > 0.3) { let x = b.L + G.rand() * (b.R - b.L - 1.8); if (Math.abs(x - xs[0]) < 2.2) x = clamp(xs[0] + (xs[0] < (b.L + b.R) / 2 ? 4 : -4), b.L, b.R - 1.8); xs.push(x); }
-            for (const x of xs) bshot(G, { kind: 'lock', x, y: 12 - 0.7, w: 1.8, h: 0.7, arm: 0.9, life: 2.5 });
+            for (const x of xs) bshot(G, { kind: 'lock', x, y: floorBelow(G, x, x + 1.8, p.y + p.h - 0.2) - 0.7, w: 1.8, h: 0.7, arm: 0.9, life: 2.5 });
             ev(G, 'lockon');
           }
-          if (b.locks >= (anger >= 0.6 ? 2 : 3) && b.cyc > 0.8) { b.locks = 0; set('down'); }
+          if (b.locks >= (anger >= 0.6 ? 2 : 3) && b.cyc > 0.8) { b.locks = 0; set('down'); b.ty = floorBelow(G, b.x, b.x + b.w, b.y + b.h, true) - b.h; }
         } else if (b.state === 'down') {
-          b.y = approach(b.y, 12 - b.h, 8 * dt);
-          if (b.y >= 12 - b.h - 0.01 && !b.fired) {
+          b.y = approach(b.y, b.ty, 8 * dt);
+          if (b.y >= b.ty - 0.01 && !b.fired) {
             b.fired = true; G.shake = 0.2; ev(G, 'thud');
             if (anger > 0.4) {
-              bshot(G, { kind: 'file', x: b.x - 0.7, y: 11.4, vx: -5.5, w: 0.7, h: 0.6, life: 3 });
-              bshot(G, { kind: 'file', x: b.x + b.w, y: 11.4, vx: 5.5, w: 0.7, h: 0.6, life: 3 });
+              bshot(G, { kind: 'file', x: b.x - 0.7, y: b.y + b.h - 0.6, vx: -5.5, w: 0.7, h: 0.6, life: 3 });
+              bshot(G, { kind: 'file', x: b.x + b.w, y: b.y + b.h - 0.6, vx: 5.5, w: 0.7, h: 0.6, life: 3 });
             }
           }
           if (b.st > 2.6 - anger * 0.6) { set('up'); b.fired = false; }
@@ -2516,7 +2707,7 @@
           if (r.hx) b.face = -b.face;
           if (b.state === 'hop' && r.landed) { G.shake = 0.3; ev(G, 'thud'); set('go'); }
         } else {
-          if (!b.phase) { b.phase = 1; set('jump'); b.vy = -12; b.vx = 0; b.target = pcx < (b.L + b.R) / 2 ? b.R - b.w - 0.5 : b.L + 0.5; addMinion(G, 'bug', (b.L + b.R) / 2, 11.1, toward * 2); ev(G, 'bossjump'); }
+          if (!b.phase) { b.phase = 1; set('jump'); b.vy = -12; b.vx = 0; b.target = pcx < (b.L + b.R) / 2 ? b.R - b.w - 0.5 : b.L + 0.5; addMinion(G, 'bug', (b.L + b.R) / 2, floorBelow(G, (b.L + b.R) / 2, (b.L + b.R) / 2 + 0.9, 3, true) - 0.9, toward * 2); ev(G, 'bossjump'); }
           if (b.state === 'jump') {
             b.vx = clamp((b.target - b.x) * 1.6, -7, 7);
             const r = bossGravity(G, b, dt);
@@ -2526,7 +2717,7 @@
             bossGravity(G, b, dt);
             if (b.st > 0.7 + b.shotN * 0.85 && b.shotN < 4) {
               const high = b.shotN % 2 === 1;
-              bshot(G, { kind: 'sad', x: b.face > 0 ? b.x + b.w : b.x - 1, y: high ? 9.25 : 11.15, w: 1, h: 0.6, vx: b.face * 6.5, life: 4 });
+              bshot(G, { kind: 'sad', x: b.face > 0 ? b.x + b.w : b.x - 1, y: b.y + b.h - (high ? 2.75 : 0.85), w: 1, h: 0.6, vx: b.face * 6.5, life: 4 });
               b.shotN++; ev(G, 'zap');
             }
             if (b.st > 4.4) { set('jump'); b.vy = -12.5; b.target = b.x < (b.L + b.R) / 2 ? b.R - b.w - 0.5 : b.L + 0.5; ev(G, 'bossjump'); }
@@ -2536,6 +2727,8 @@
       }
     }
     b.x = clamp(b.x, b.L, b.R - b.w);
+    // yürüyen patron çukura düşerse doğduğu yerin üstünden yeniden iner
+    if (b.y > 14.5) { b.x = clamp(b.sx + 0.5 - b.w / 2, b.L, b.R - b.w); b.y = 0; b.vy = 0; b.vx = 0; b.onGround = false; }
 
     // oyuncuyla temas
     if (!p.dead && b.hurtT <= 0 && b.state !== 'intro' && b.state !== 'hide' && b.state !== 'appear' && overlap(p, shrink(b, 0.08))) {
@@ -2686,9 +2879,9 @@
         // elektrik yok: raylı platform yerinde durur
       } else if (pl.kind === 'lift') {
         updateLift(G, pl.lift, dt);
-      } else if (pl.kind === 'tray') {
-        updateCayci(G, pl.npc, dt);
-        pl.x = pl.npc.x - 0.6; pl.y = pl.npc.y - 2.1;
+      } else if (pl.kind === 'funi') {
+        if (pl.car === 'A') updateFuni(G, pl.fn, dt);
+        placeFuniCar(pl);
       } else if (pl.train) {
         if (pl.state === 'wait') {
           // oyuncu tavanda yarım saniye durunca kapılar kapanır, tren kalkar
@@ -2712,6 +2905,7 @@
       }
       pl.dx = pl.x - ox; pl.dy = pl.y - oy;
     }
+    for (const fn of G.funis) { funiPush(G, fn.A); funiPush(G, fn.B); }
     for (const bar of G.bars) bar.a += bar.sp * dt;
     if (G.fans.length) updateFans(G, dt);
     if (G.shutters.length) updateShutters(G);
@@ -2773,7 +2967,9 @@
       // metro hattında kamera yatayda oyuncuyu izler
       G.cam = clamp(approach(G.cam, p.x - 6.5, 30 * dt), G.room.x0, G.room.x1 - VW); G.camY = G.room.y0;
     } else if (G.arena && G.arena.locked) {
-      G.cam = approach(G.cam, G.arena.cam, 10 * dt);
+      // arena ekrandan genişse kamera oyuncuyu duvarlar arasında izler
+      const a = G.arena, hi = Math.max(a.cam, a.R + 1 - VW);
+      G.cam = approach(G.cam, clamp(p.x + p.w / 2 - VW / 2, a.cam, hi), 10 * dt);
     } else {
       const target = p.x - 6.5;
       if (target > G.cam) G.cam = target;
@@ -2796,13 +2992,13 @@
     // yuvarlanan karpuz önüne çıkan bug'ı devirir
     for (const k of G.ents) {
       if (k.kind !== 'karpuz' || k.dead) continue;
-      for (const b of G.ents) if (b !== k && !b.dead && (b.kind === 'bug' || b.kind === 'virus') && overlap(k, b)) killEnemy(G, b, true, 100);
+      for (const b of G.ents) if (b !== k && !b.dead && WALKER[b.kind] && overlap(k, b)) killEnemy(G, b, true, 100);
     }
     // düşman-düşman: yürüyenler birbirine çarpınca döner
     for (let i = 0; i < G.ents.length; i++) {
-      const a = G.ents[i]; if (a.dead || (a.kind !== 'bug' && a.kind !== 'virus')) continue;
+      const a = G.ents[i]; if (a.dead || !WALKER[a.kind]) continue;
       for (let j = i + 1; j < G.ents.length; j++) {
-        const b = G.ents[j]; if (b.dead || (b.kind !== 'bug' && b.kind !== 'virus')) continue;
+        const b = G.ents[j]; if (b.dead || !WALKER[b.kind]) continue;
         if (overlap(a, b)) {
           if ((a.x < b.x && a.vx > 0) || (a.x > b.x && a.vx < 0)) a.vx = -a.vx;
           if ((b.x < a.x && b.vx > 0) || (b.x > a.x && b.vx < 0)) b.vx = -b.vx;
@@ -2844,7 +3040,7 @@
           const pts = COMBO[Math.min(G.combo, COMBO.length - 1)];
           if (G.combo >= COMBO.length) oneUp(G, e.x, e.y); else addScore(G, pts, e.x + e.w / 2, e.y);
           G.combo++;
-          e.dead = true; e.flip = e.kind !== 'bug'; e.deadT = 0;
+          e.dead = true; e.flip = e.kind !== 'bug' && e.kind !== 'yuk'; e.deadT = 0;
           if (e.flip) { e.vy = 2; e.vx = 0; }
           p.vy = inp.jump ? -14 : -9; p.jumping = inp.jump; p.y = e.y - p.h;
           p.sq = -0.3; p.sqv = 0;
@@ -2878,8 +3074,8 @@
 
     // patron arenası
     const a = G.arena;
-    if (a && !a.locked && p.x > a.ax + 3.5 && G.bossKind) {
-      a.locked = true;
+    if (a && !a.started && p.x > a.ax + 3.5 && G.bossKind) {
+      a.locked = true; a.started = true;
       for (let y = 0; y < G.H; y++) setTile(G, a.ax + 2, y, T.WALL);
       spawnBoss(G);
     }
@@ -2888,6 +3084,7 @@
       if (G.boss.dead) {
         G.bossDownT += dt;
         if (G.bossDownT > 1.5 && !G.goal.active) { G.goal.active = true; ev(G, 'goalon'); }
+        if (G.L.arenaMid && !a.opened && G.bossDownT > 1.2) openArena(G);
       }
     }
 
@@ -2926,5 +3123,6 @@
     levels, moveX, moveY, runUpSpeed, jumpSpeed,
     FAN, CART_V, fanAt, fanVy, cartUnder, updateFans, updateShutters, CAR, greenNow,
     updateBoards, chartY, laserBox, zapUnder, gazeBox, windAt, beamLit, beamAngle, pressY, fogAt,
+    panWeight, funiTimetable, arenaWall, arenaSpots, floorBelow, openArena, KILIT,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

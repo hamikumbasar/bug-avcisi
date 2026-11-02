@@ -201,6 +201,13 @@
   if (store.get('ba-kayit-surum', 1) < 4) {
     store.set('ba-ilerleme', 1); store.set('ba-parcalar', new Array(NW).fill(false)); store.set('ba-kayit-surum', 4);
   }
+  // kayıt sürümü 5: 2. dünya Kapalıçarşı'dan Tünel'e (Karaköy, 1875) döndü; yalnız onun bölümlerinin (3, 4, 5)
+  // altın çarkları silinir. İlerleme, rekor ve hatıra parçaları (keski aynı) kalır
+  if (store.get('ba-kayit-surum', 1) < 5) {
+    const g = store.get('ba-altin', {});
+    for (const k of [3, 4, 5]) delete g[k];
+    store.set('ba-altin', g); store.set('ba-kayit-surum', 5);
+  }
   const app = {
     screen: 'title', menu: 0, menuItems: [], t: 0, S: null, G: null, introT: 0, overT: 0, endT: 0,
     progress: store.get('ba-ilerleme', 1), best: store.get('ba-rekor', 0), titleT: 0, selW: 0, selS: 0,
@@ -327,6 +334,7 @@
         case 'train': case 'trainstop': AU.sfx(e.e, G.L.ride && G.L.ride.type); break;
         case 'piece': AU.sfx('piece'); app.pieces[e.world] = true; store.set('ba-parcalar', app.pieces); break;
         case 'gold': AU.sfx('gold'); app.golds[e.idx] = (app.golds[e.idx] || 0) | (1 << e.k); store.set('ba-altin', app.golds); break;
+        case 'arenaopen': AU.sfx('arenaopen'); AU.playMusic(AU.WORLD_SONG[G.world]); break;   // arena ortadaydı: bölüm sürer
         default: AU.sfx(e.e);
       }
     }
@@ -448,7 +456,7 @@
       spr(P.signB, hb + 50, 66, rc); spr(P.plaque, hb + 6, 68, rc);
     } else {
       if (rd.scene) {
-        // bölümün kendi arka planı sokağa uymuyorsa (çarşının içi gibi) binişin kendi sahnesi
+        // bölümün kendi arka planı sokağa uymuyorsa (tünelin içi gibi) binişin kendi sahnesi
         const Ls = RD.scene(rd.scene, VW, VH, rd.night, G.moon);
         full(Ls.sky); layerDraw(Ls.far, cam * 0.15); layerDraw(Ls.near, cam * 0.4);
       } else backdrop(G.place, cam, 0, 0, 99, 99);
@@ -714,7 +722,7 @@
       else if (pl.kind === 'lift') HD.drawCabin2(ctx, pl);                        // asansör kabini
       else if (pl.kind === 'boat') { if (!pl.upper) (pl.boat.kind === 'vapur' ? HD.drawFerry : HD.drawRowboat)(ctx, pl.boat, app.t); }
       else if (pl.kind === 'float') HD.drawRaft(ctx, pl);                         // dalgayla kalkan sal
-      else if (pl.kind === 'tray') HD.drawTray(ctx, pl, app.t);                   // çaycının tepsisi
+      else if (pl.kind === 'funi') (HD.drawFuniCar || drawFuniCar)(ctx, pl, app.t);     // Tünel'in vagonu
       else if (G.L.yer === 'teleferik') ART.drawTeleferik(ctx, pl.x * TS, pl.y * TS, pl.w * TS); // Eyüp: teleferik kabini
       else ART.drawLift(ctx, pl.x * TS, pl.y * TS, pl.w * TS);
     }
@@ -823,12 +831,13 @@
     for (const n of G.nests) if (onScreen(G, n.x)) HD.drawNest(ctx, n, app.t);
     for (const pm of G.pumps) if (onScreen(G, pm.x)) HD.drawPump(ctx, pm, G.t);
     for (const tr of G.trolleys) if (onScreen(G, Math.min(tr.x0, tr.x1) - 1, Math.abs(tr.x1 - tr.x0) + 3)) HD.drawCable(ctx, tr);
+    // Tünel: füniküler hattı ve halatı (vagonlar platformlarla çizilir)
+    for (const fn of G.funis) if (onScreen(G, Math.min(fn.x0, fn.x1) - fn.w, Math.abs(fn.x1 - fn.x0) + fn.w * 2)) (HD.drawFuniTrack || drawFuniTrack)(ctx, fn, app.t);
     for (const ln of G.lines) if (onScreen(G, Math.min(ln.x0, ln.x1) - 2, Math.abs(ln.x1 - ln.x0) + 4)) HD.drawLine(ctx, ln);
     for (const d of G.decor) {
       if (!onScreen(G, d.x - 1, d.x1 ? d.x1 - d.x + 3 : 3)) continue;
       if (d.k === 'bank') { ART.drawBench(ctx, (d.x + 0.5) * TS, (d.y + 1) * TS); if (d.cup) HD.drawCup(ctx, (d.x + 1.15) * TS, (d.y + 1) * TS - 10); }
       else if (d.k === 'masa') HD.drawTable(ctx, (d.x + 0.5) * TS, (d.y + 1) * TS);
-      else if (d.k === 'kiris') HD.drawBeam(ctx, d.x * TS, d.x1 * TS + TS, d.y * TS);
       else if (d.k === 'sutun') HD.drawColumn(ctx, d);
       else if (d.k === 'direk') HD.drawPylon(ctx, d);
     }
@@ -874,7 +883,6 @@
     for (const st of G.stones) ctx.drawImage(HD.stoneBug(), st.x * TS - 1, st.y * TS - 2, 16, 16);
     const quiet = G.alarm > 0 || G.alarmCD > 0;
     for (const l of G.lasers) if (onScreen(G, l.x0 - 1, l.x1 - l.x0 + 3)) HD.drawLaser(ctx, l, app.t, quiet);
-    for (const n of G.npcs) if (onScreen(G, n.x - 1, 3)) HD.drawCayci(ctx, n, app.t, n.wait <= 0);
     for (const d of G.doors) if (onScreen(G, d.x)) HD.drawDoor(ctx, d, G.t, G.L.ic);
     for (const r of G.readers) if (onScreen(G, r.x)) HD.drawReader(ctx, r, app.t);
     const P = G.fanPulse ? BA.FAN.pPeriod : BA.FAN.period, ON = G.fanPulse ? BA.FAN.pOn : BA.FAN.on, ph = G.fanT % P;
@@ -953,6 +961,10 @@
         if (!e.dead && (e.state || e.slide)) { const p = app.G.player; HD.drawMoodBug(ctx, e, app.t, p.x + p.w / 2 < e.x + e.w / 2 ? -1 : 1); }
         else ART.drawBug(ctx, cx, by, e.t, e.vx > 0 ? 1 : -1, e.dead && !e.flip);
         break;
+      case 'yuk':   // yük bug'ı: sırtında rulman sandığı
+        if (ART.drawYuk) ART.drawYuk(ctx, cx, by, e.t, e.vx > 0 ? 1 : -1, e.dead && !e.flip);
+        else { ART.drawBug(ctx, cx, by, e.t, e.vx > 0 ? 1 : -1, e.dead && !e.flip); if (!e.dead) ART.box(ctx, cx - 5, by - 19, 10, 7, 1, '#7a7f88', ART.K, 0.8); }
+        break;
       case 'hirsiz': HD.drawThief(ctx, e, app.t); break;
       case 'karpuz': if (!e.dead) HD.drawKarpuz(ctx, e); break;
       case 'virus': ART.drawVirus(ctx, cx, by + 1, e.t); break;
@@ -969,6 +981,17 @@
     ctx.restore();
   }
 
+  // füniküler (hand.js'te çizimi yoksa): hat, halat ve sade vagon
+  function drawFuniTrack(g, fn) {
+    ART.lin(g, fn.x0 * TS, fn.y0 * TS + fn.ch * TS, fn.x1 * TS, fn.y1 * TS + fn.ch * TS, '#4a4e58', 1.6);
+    ART.lin(g, fn.x0 * TS, fn.y0 * TS - 2, fn.x1 * TS, fn.y1 * TS - 2, 'rgba(40,40,48,0.7)', 0.8);
+  }
+  function drawFuniCar(g, pl) {
+    const x = pl.x * TS, y = pl.y * TS, w = pl.w * TS, h = pl.fn.ch * TS;
+    ART.box(g, x, y, w, h, 2, pl.car === 'A' ? '#b8402e' : '#2e5a8a', ART.K, 0.8);
+    g.fillStyle = 'rgba(255,240,200,0.55)';
+    for (let k = 0; k < 3; k++) g.fillRect(x + 3 + k * (w - 6) / 3, y + 4, (w - 6) / 3 - 2, h * 0.35);
+  }
   // yara alan patron: ayrı bir tuvalde çizilip beyaza boyanır
   let flashCv = null;
   function flashed(draw, cx, by) {
@@ -985,12 +1008,18 @@
   }
   function drawBoss(G) {
     const b = G.boss;
+    if (b.kind === 'kilit') {
+      // Kilitlenme iki gövdedir: çizim dünya pikselinde, durumdan (b.L, b.R, b.phase, b.wd, b.lockOpen; TS = 16)
+      const hurt = (b.flash > 0 && Math.floor(app.t * 24) % 2) || (b.hurtT > 0 && Math.floor(app.t * 12) % 2);
+      ART.drawBoss(ctx, 'kilit', 0, 0, b.t, { b, TS, hurt: !!hurt, face: -1 });
+      return;
+    }
     if (b.kind === 'glitch' && (b.state === 'hide' || (b.state === 'appear' && Math.floor(app.t * 20) % 2) || (b.state === 'vanish' && Math.floor(app.t * 25) % 2))) return;
     const hurt = (b.flash > 0 && Math.floor(app.t * 24) % 2) || (b.hurtT > 0 && Math.floor(app.t * 12) % 2);
     const cx = (b.x + b.w / 2) * TS, by = (b.y + b.h) * TS + (b.kind === 'spam' ? 3 : 0);
     let shakeX = 0;
-    if ((b.kind === 'truva' && b.state === 'shake') || (b.kind === 'kralbug' && b.state === 'go' && b.st > 1.5)) shakeX = Math.floor(app.t * 30) % 2 ? 1 : -1;
-    const o = { face: b.face || -1, hurt: false, open: b.kind === 'truva' && b.state === 'open', tired: b.kind === 'ddos' && b.state === 'tired', dive: b.kind === 'marti' && b.state === 'dive' };
+    if (b.kind === 'kralbug' && b.state === 'go' && b.st > 1.5) shakeX = Math.floor(app.t * 30) % 2 ? 1 : -1;
+    const o = { face: b.face || -1, hurt: false, tired: b.kind === 'ddos' && b.state === 'tired', dive: b.kind === 'marti' && b.state === 'dive' };
     if (b.crownT !== undefined) { const k = (b.t - b.crownT) / 0.5; if (k >= 0 && k < 1) o.crownUp = Math.sin(k * Math.PI); }
     ctx.save();
     if (b.dead) { const my = by - b.h * TS / 2; ctx.translate(0, my); ctx.scale(1, -1); ctx.translate(0, -my); }
@@ -1384,11 +1413,10 @@
     if (Math.floor(app.t * 2) % 2) text('BAŞLAMAK İÇİN Z', VW / 2, 223, '#f4c531', 6.6, 'center', null);
   }
   // ---------- İstanbul yol haritası: Maslak'tan Ümraniye'ye ----------
-  // Dünyaların harita üzerindeki yerleri (kutuya göre 0..1)
-  // Maslak, Kapalıçarşı, Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp, Şile, Sanayi, Çamlıca, Ümraniye
-  // dünyaların haritadaki yerleri (v2.0 sırası): Maslak, Kapalıçarşı, Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp,
-  // Şile, Sanayi (Dudullu), Çamlıca, Ümraniye. Şile haritanın çok doğusunda kalır: Karadeniz kıyısında kenarda, yön okuyla.
-  const ROUTE = [[0.46, 0.22], [0.44, 0.745], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.635, 0.46], [0.36, 0.58], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6]];
+  // dünyaların haritadaki yerleri (kutuya göre 0..1, v2.0 sırası): Maslak, Tünel (Karaköy, Haliç'in ağzında kuzey kıyı),
+  // Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp, Şile, Sanayi (Dudullu), Çamlıca, Ümraniye.
+  // Şile haritanın çok doğusunda kalır: Karadeniz kıyısında kenarda, yön okuyla.
+  const ROUTE = [[0.46, 0.22], [0.505, 0.64], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.635, 0.46], [0.36, 0.58], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6]];
   const W_SILE = 8, W_CAMLICA = 10, W_HOME = 11;
   const STRAIT = [[0.67, -0.02], [0.69, 0.12], [0.63, 0.28], [0.645, 0.4], [0.625, 0.5], [0.605, 0.62], [0.585, 0.72], [0.575, 0.84]];
   const mapCache = ART.cache();
@@ -1420,11 +1448,11 @@
       // mahalle dokusu
       const r = ART.rng(77);
       for (let i = 0; i < 140; i++) { const u = r(), v = 0.1 + r() * 0.75; g.fillStyle = 'rgba(160,130,100,0.18)'; g.fillRect(u * w, v * h, 2, 1.4); }
-      // küçük simgeler: Maslak plazaları, Galata Kulesi, tarihi yarımadanın kubbeleri, Kız Kulesi, Çamlıca çamları
+      // küçük simgeler: Maslak plazaları, Galata Kulesi, tarihi yarımadanın kubbesi, Kız Kulesi, Çamlıca çamları
       const K = '#5a4a3a';
       for (const [du, hh] of [[-0.06, 9], [-0.045, 13], [-0.03, 7]]) { const [px, py] = M(0.46 + du, 0.2); g.fillStyle = '#7ab0d8'; g.fillRect(px, py - hh, 3.4, hh); g.strokeStyle = K; g.lineWidth = 0.4; g.strokeRect(px, py - hh, 3.4, hh); }
       { const [px, py] = M(0.465, 0.6); g.fillStyle = '#d8c8a8'; g.fillRect(px - 1.6, py - 7, 3.2, 7); g.fillStyle = '#4e5a70'; g.beginPath(); g.moveTo(px - 2.2, py - 7); g.lineTo(px + 2.2, py - 7); g.lineTo(px, py - 11); g.closePath(); g.fill(); }
-      for (const [u, v] of [[0.43, 0.715], [0.53, 0.73]]) {
+      for (const [u, v] of [[0.53, 0.73]]) {
         const [px, py] = M(u, v); g.fillStyle = '#b8b0c8'; g.beginPath(); g.arc(px, py, 3, Math.PI, 0); g.fill(); g.fillRect(px - 3.4, py, 6.8, 1.6);
         g.fillRect(px - 5, py - 6, 0.9, 7.6); g.fillRect(px + 4.2, py - 6, 0.9, 7.6);
       }

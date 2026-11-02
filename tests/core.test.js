@@ -497,9 +497,41 @@ const flat = (w, extraRows) => {
 
 // ---------- patronlar: basit bir bot her birini yenebiliyor mu ----------
 // Bot dokunulmaz (vuruş almaz) ama yalnızca üstüne basarak hasar verir.
+// Arenanın biçimini bilmez: rafları BA.arenaSpots'tan, sınırları G.arena'dan okur.
+const bstand = (G, x, y) => { const t = BA.tile(G, x, y); return BA.SOLID[t] || t === BA.T.ONEWAY; };
+// gidilen yönde ayağın altında zemin ya da aynı hizada bir platform yoksa (ya da önde duvar varsa) zıpla
+function botStep(G, dir, inp) {
+  const p = G.player, feet = p.y + p.h;
+  inp.right = dir > 0; inp.left = dir < 0;
+  if (!p.onGround) { inp.jump = p.vy < 0; return inp; }
+  const ax = dir > 0 ? p.x + p.w + 0.5 : p.x - 0.5;
+  let sup = bstand(G, Math.floor(ax), Math.floor(feet + 0.05)) && !BA.solid(G, Math.floor(ax), Math.floor(feet - 0.5));
+  for (const q of G.plats) if (ax >= q.x && ax <= q.x + q.w && q.y > feet - 0.3 && q.y < feet + 0.8) sup = true;
+  const wall = BA.solid(G, Math.floor(ax), Math.floor(feet - 0.5));
+  if (!sup || wall) inp.jump = true;
+  return inp;
+}
+// Kilitlenme: birinci evrede yerde durup ibreyi doldur, açılan kilide bas; ikinci evrede sırası gelen gövdenin
+// yanına geç (çukuru kancalarla), hücumdan sonra açılan kilide bas
+function kilitBot(G) {
+  const p = G.player, b = G.boss, inp = {};
+  const mid = (b.pit.a + b.pit.b) / 2, pcx = p.x + p.w / 2;
+  const target = b.open ? b[b.open] : b.phase === 1 ? (pcx < mid ? b.L : b.R) : b[b.turn];
+  const lo = target.x0 + 0.2, hi = target.x1 - 0.2;
+  const inRange = pcx > lo && pcx < hi;
+  if (!inRange || (p.onGround && p.plat)) return botStep(G, (lo + hi) / 2 > pcx ? 1 : -1, inp);   // karşıya geç
+  if (!b.open || b[b.open] !== target) return inp;      // bekle (birinci evrede ibre dolar)
+  const dx = target.x + target.w / 2 - pcx;
+  if (Math.abs(dx) > 0.3) { inp.right = dx > 0; inp.left = dx < 0; }
+  if (p.onGround && Math.abs(dx) < 2.6) inp.jump = true;
+  if (!p.onGround) inp.jump = p.vy < 0;
+  return inp;
+}
 function bossBot(G) {
   const p = G.player, b = G.boss;
-  if (!b || b.dead || b.state === 'intro') return { right: !b };
+  if (!b) return botStep(G, 1, {});
+  if (b.dead || b.state === 'intro') return {};
+  if (b.kind === 'kilit') return kilitBot(G);
   const pcx = p.x + p.w / 2, bcx = b.x + b.w / 2;
   const dx = bcx - pcx;
   const inp = {};
@@ -508,18 +540,38 @@ function bossBot(G) {
   if (p.onGround) {
     if (reach && Math.abs(dx) < 3.2 + Math.abs(b.vx || 0) * 0.25) inp.jump = true;
     else if (!reach && b.y < 7 && p.y > 9) {
-      // yüksekteki patron için platforma çık
-      const ax = G.arena.ax;
-      const plat = Math.abs(ax + 7.5 - bcx) < Math.abs(ax + 14.5 - bcx) ? ax + 7.5 : ax + 14.5;
-      const d = plat - pcx;
-      if (Math.abs(d) > 0.6) { inp.right = d > 0; inp.left = d < 0; }
-      if (Math.abs(d) < 2.2) inp.jump = true;
-      return inp;
+      // yüksekteki patron için patrona en yakın rafa çık
+      const spots = BA.arenaSpots(G, 1).filter(([, y]) => y <= Math.floor(p.y + p.h) - 2 && y >= Math.floor(p.y + p.h) - 5);
+      if (spots.length) {
+        let best = spots[0];
+        for (const s of spots) if (Math.abs(s[0] + 0.5 - bcx) < Math.abs(best[0] + 0.5 - bcx)) best = s;
+        const d = best[0] + 0.5 - pcx;
+        if (Math.abs(d) > 0.6) { inp.right = d > 0; inp.left = d < 0; }
+        if (Math.abs(d) < 2.2) inp.jump = true;
+        return inp;
+      }
     }
   } else inp.jump = p.vy < 0;
   if (Math.abs(dx) > 0.3) { inp.right = dx > 0; inp.left = dx < 0; }
   inp.run = Math.abs(dx) > 4;
+  // önde basamak ya da sütun varsa üstünden zıpla
+  if (p.onGround && (inp.right || inp.left) && BA.solid(G, Math.floor(inp.right ? p.x + p.w + 0.4 : p.x - 0.4), Math.floor(p.y + p.h - 0.5))) inp.jump = true;
   return inp;
+}
+function beatBoss(G, secs) {
+  let t = 0;
+  const won = run(G, (g) => { g.player.inv = 99; t += dt; return bossBot(g); }, secs || 180, (g) => (g.boss && g.boss.dead) || g.phase !== 'play');
+  return { won: won && G.boss && G.boss.dead, t };
+}
+// patrondan sonra DEPLOY: arena ortadaysa (arenaMid) duvar açılır, bölüm ilerideki DEPLOY'da biter
+function finishAfterBoss(G) {
+  if (G.L.arenaMid) {
+    const opened = run(G, (g) => { g.player.inv = 99; return {}; }, 3, (g) => g.arena.opened);
+    if (!opened || BA.solid(G, G.arena.R, 11)) return false;
+    const p = G.player; p.x = G.arena.R + 1.2; p.y = 12 - p.h; p.vy = 0; G.cam = Math.max(0, p.x - 6);
+    return run(G, (g) => { g.player.inv = 99; return botStep(g, 1, {}); }, 40, (g) => g.result === 'clear');
+  }
+  return run(G, (g) => { g.player.inv = 99; return { right: true }; }, 12, (g) => g.result === 'clear');
 }
 {
   for (let k = 2; k < NL; k += 3) {
@@ -531,24 +583,115 @@ function bossBot(G) {
     // arenaya ışınla
     G.player.x = G.arena.ax - 1; G.player.y = 12 - G.player.h;
     G.cam = G.player.x - 6;
-    let t = 0;
-    const won = run(G, (g) => { g.player.inv = 99; t += dt; return bossBot(g); }, 180, (g) => g.boss && g.boss.dead);
+    const { won, t } = beatBoss(G);
     if (process.argv.includes('-v')) console.log(`  ${L.bossName}: ${won ? t.toFixed(1) + ' sn' : '-'}`);
     ok(won, `${L.world}-3 ${L.bossName} yenilebiliyor (${won ? t.toFixed(1) + ' sn' : 'yenilemedi, can ' + (G.boss && G.boss.hp.toFixed(2))})`);
     if (won) {
-      const done = run(G, (g) => { g.player.inv = 99; return { right: true }; }, 12, (g) => g.result === 'clear');
+      const done = finishAfterBoss(G);
       if (!done) console.log('  ', G.phase, G.goal, G.player.x.toFixed(2), G.player.y.toFixed(2), G.bossDownT.toFixed(2));
       ok(done, `${L.world}-3 patrondan sonra DEPLOY açıldı ve bölüm bitti`);
     }
   }
 }
-
+// ---------- arenalar her biçimde: her patron en az iki farklı arenada (genişlik 15..26, raflar, basamaklar, çukur) ----------
+// A girişi; sağ duvar A'nın sağındaki ilk tam boy katı sütun; patron 12. satırda doğar
+function arenaLevel(boss, shape, width, opt) {
+  const o = opt || {}, ax = 4, R = ax + width, W = R + (o.mid ? 14 : 2), L0 = ax + 3;
+  const g = []; for (let y = 0; y < 14; y++) g.push(new Array(W).fill('.'));
+  for (let x = 0; x < W; x++) g[12][x] = g[13][x] = '#';
+  for (let y = 0; y < 12; y++) g[y][R] = '=';
+  g[11][1] = 'P'; g[11][ax] = 'A';
+  const objs = [];
+  let bx = L0 + Math.floor(2 * (R - L0) / 3);
+  if (shape === 'classic') for (const x of [6, 7, 8, 13, 14, 15]) g[8][ax + x] = '-';
+  if (shape === 'twotier') for (let x = L0 + 3; x < R - 3; x++) g[8][x] = '-';
+  if (shape === 'steps') { g[11][L0] = g[11][R - 1] = '='; const m = (L0 + R) >> 1; g[11][m - 1] = g[11][m] = '='; if (bx === m || bx === m - 1) bx = m + 2; }
+  if (shape === 'pillars') for (const x of [L0 + Math.floor((R - L0) / 3), L0 + Math.floor(2 * (R - L0) / 3)]) { g[10][x] = g[11][x] = '='; if (bx === x) bx = x + 2; }
+  if (shape === 'pit') {
+    const pw = o.pit || 6, p0 = ((L0 + R) >> 1) - (pw >> 1);
+    for (let x = p0; x < p0 + pw; x++) g[12][x] = g[13][x] = '.';
+    objs.push({ k: 'palanga', xa: p0, xb: p0 + (pw >> 1), y: 12, r: 1, w: pw >> 1 });
+    bx = p0 + pw + 2;
+  }
+  g[10][bx] = 'B';
+  g[11][o.mid ? W - 4 : R - 3] = 'G';
+  return custom(g.map((r) => r.join('')), { boss, bossName: boss, objs, arenaMid: !!o.mid });
+}
+{
+  const plan = {
+    kralbug: [['flat', 15], ['steps', 22], ['pillars', 26]],
+    spam: [['twotier', 24], ['classic', 18], ['steps', 16]],
+    marti: [['classic', 18], ['twotier', 26], ['steps', 20]],
+    sizinti: [['flat', 15], ['steps', 24]],
+    dongu: [['classic', 18], ['twotier', 22]],
+    ddos: [['twotier', 20], ['classic', 18], ['flat', 26]],
+    spagetti: [['flat', 17], ['pillars', 24]],
+    maviekran: [['classic', 18], ['steps', 25]],
+    teknikborc: [['flat', 16], ['steps', 22]],
+    fidye: [['classic', 18], ['twotier', 25], ['steps', 21]],
+    kilit: [['pit', 18], ['pit', 24, { pit: 4 }], ['pit', 26, { pit: 8, mid: true }]],
+    glitch: [['classic', 18], ['twotier', 23]],
+  };
+  ok(Object.keys(BA.BOSS).every((k) => plan[k]) && !BA.BOSS.truva, `her patron arena denemesinde (${Object.keys(BA.BOSS).join(', ')})`);
+  for (const [boss, list] of Object.entries(plan)) {
+    let n = 0;
+    const res = [];
+    for (const [shape, width, opt] of list) {
+      const i = arenaLevel(boss, shape, width, opt);
+      const S = BA.newRun(); S.power = 1;
+      const G = BA.loadStage(S, i);
+      ok(G.arena.R === 4 + width, `${boss} ${shape} ${width}: sağ duvar bulundu (${G.arena.R})`);
+      const { won, t } = beatBoss(G, 240);
+      const inside = G.boss && (boss === 'kilit' ? [G.boss.L, G.boss.R].every((q) => q.x >= G.arena.L - 1e-6 && q.x + q.w <= G.arena.R + 1e-6) : G.boss.x >= G.arena.L - 1e-6 && G.boss.x + G.boss.w <= G.arena.R + 1e-6);
+      if (won && inside) n++;
+      res.push(`${shape}/${width}: ${won ? t.toFixed(0) + ' sn' : 'yenilmedi (' + (G.boss ? G.boss.hp.toFixed(1) : '-') + ', ' + G.phase + ')'}`);
+      if (won && opt && opt.mid) ok(finishAfterBoss(G), `${boss}: arena ortadayken patrondan sonra duvar açıldı, ilerideki DEPLOY'a varıldı`);
+    }
+    if (process.argv.includes('-v')) console.log(`  ${boss}: ${res.join(' · ')}`);
+    ok(n >= 2, `${boss} en az iki farklı arenada yenildi (${res.join(' · ')})`);
+  }
+}
+// ---------- arena ortadayken: arenanın ardındaki kayıt noktasından dönen oyuncuya patron yeniden çıkmaz ----------
+{
+  const k = LV.findIndex((L, i) => i < NL && L.arenaMid);
+  ok(k >= 0, 'arenası bölümün ortasında olan bir bölüm var');
+  const G0 = BA.loadStage(BA.newRun(), k), cps = G0.checkpoints, after = cps.findIndex((c) => c.x > G0.arena.R);
+  ok(after >= 0, `arenanın ardında kayıt noktası var (${cps.map((c) => c.x).join(', ')} / duvar ${G0.arena.R})`);
+  const S = BA.newRun(); S.checkpoint = { stage: k, k: after };
+  const G = BA.loadStage(S, k);
+  run(G, (g) => ({ right: true }), 2);
+  ok(!G.boss && G.arena.opened && !G.arena.locked && G.goal.active && !BA.solid(G, G.arena.R, 11), 'kayıt noktasından dönünce patron yok, duvar açık, DEPLOY etkin');
+}
+// ---------- Kilitlenme: bekçi zamanlayıcısı, kilit açılır, ikinci evrede sıra karşı yana geçer ----------
+{
+  const i = arenaLevel('kilit', 'pit', 20);
+  const G = BA.loadStage(BA.newRun(), i), p = G.player;
+  run(G, { right: true }, 1.4, (g) => !!g.boss);
+  const b = G.boss;
+  ok(b && b.L.x + b.L.w <= b.pit.a + 1e-6 && b.R.x >= b.pit.b - 1e-6 && b.L.onGround && b.R.onGround, 'iki gövde çukurun iki yanında katı zeminde');
+  run(G, (g) => { g.player.inv = 99; return {}; }, 1.6);
+  const w0 = b.wd;
+  run(G, (g) => { g.player.inv = 99; return {}; }, BA.KILIT.wd + 0.2);
+  ok(w0 > 0 && b.open === 'L' && b.L.state === 'open' && b.R.state === 'freeze', `oyuncu durunca ibre doldu, yanındaki kilit açıldı (${b.open})`);
+  const xs = [b.L.x, b.R.x];
+  run(G, (g) => { g.player.inv = 99; return { left: true }; }, 0.6);
+  ok(b.L.x === xs[0] && b.R.x === xs[1], 'kilit açıkken gövdeler kıpırdamaz');
+  run(G, (g) => { g.player.inv = 99; return {}; }, BA.KILIT.open);
+  ok(!b.open && b.lockOpen < 0.5, 'basılmayan kilit kapandı');
+  const before = b.R.x;
+  run(G, (g) => { g.player.inv = 99; return { right: g.t % 1 < 0.5, left: g.t % 1 >= 0.5 }; }, 1.5);
+  ok(b.wd < 1 && b.R.x !== before && !b.open, 'oyuncu kıpırdadıkça gövdeler de kıpırdar, ibre dolmaz');
+  b.hp = 2; b.phase = 2; b.turn = 'R'; b.wd = 0;
+  let stun = false;
+  run(G, (g) => { g.player.inv = 99; return {}; }, 8, (g) => { if (g.boss.open === 'R') stun = true; return stun; });
+  ok(stun && b.L.state === 'freeze', 'ikinci evrede sırası gelen gövde hücum etti, uca çarpınca kilidi açıldı');
+}
 // ---------- sessiz bölüm (8-3): süre yok, düşman yok, patron yok; bankta biter ----------
 {
   const qs = LV.map((L, i) => [L, i]).filter(([L, i]) => i < NL && L.quiet);
   ok(qs.length === 1 && qs[0][1] === 7 * 3 + 2, `tek sessiz bölüm 8-3 (${qs.map(([L]) => L.world + '-' + L.section).join(', ')})`);
   const bosses = new Set(LV.slice(0, NL).filter((L) => L.boss).map((L) => L.boss));
-  ok(bosses.size === 11 && !bosses.has('glitch'), `11 patron, Glitch kullanılmıyor (${bosses.size})`);
+  ok(bosses.size === 11 && !bosses.has('glitch') && bosses.has('kilit') && !bosses.has('truva'), `11 patron (Kilitlenme var, Truva Atı yok), Glitch kullanılmıyor (${bosses.size})`);
   const idx = qs[0][1];
   const G = BA.loadStage(BA.newRun(), idx), p = G.player;
   ok(G.quiet && G.bench && !G.goal && !G.boss && !G.arena, 'sessiz bölümde DEPLOY ve patron yok, bank var');
@@ -767,7 +910,7 @@ const place = (G, x, y) => { const p = G.player; p.x = x + (1 - p.w) / 2; p.y = 
   run(G, (g) => { g.player.inv = 99; return {}; }, 1);
   ok(b.prince.flee, 'kral düşünce prens kaçtı');
 }
-// ================= Kapalıçarşı: terazi, çürük tahta, çaycı, kepenk =================
+// ================= ortak düzenekler: terazi, çürük tahta, kepenk =================
 // ---------- terazi: basılan kefe iner, öbürü kalkar; boşken dengeye döner; ters makara tersine ----------
 {
   const i = custom(['..P.................', '#'.repeat(20), '#'.repeat(20)], { hand: true, objs: [{ k: 'terazi', xa: 4, xb: 10, y: 9, r: 2 }, { k: 'terazi', xa: 14, xb: 17, y: 9, r: 2, inv: true }] });
@@ -803,17 +946,87 @@ const place = (G, x, y) => { const p = G.player; p.x = x + (1 - p.w) / 2; p.y = 
   run(G, NONE, 5.5);
   ok(BA.tile(G, 3, 11) === T.CRUMBLE, 'beş saniye sonra yerine geldi');
 }
-// ---------- çaycı: tepsisine binilir, ilk binene çay ikram eder ----------
+// ================= Tünel (Karaköy): palanga, yük bug'ı, füniküler =================
+// ---------- palanga: terazinin kuralı; yük bug'ı 1,5 ağırlık yapar ----------
 {
-  const i = custom(['..P.........', '#'.repeat(12), '#'.repeat(12)], { hand: true, objs: [{ k: 'cayci', x0: 3, x1: 9, y: 12 }] });
-  const S = BA.newRun(), G = BA.loadStage(S, i), n = G.npcs[0], tr = n.tray;
-  run(G, NONE, 0.7);
-  place(G, tr.x + 0.6, tr.y); G.player.y = tr.y - G.player.h - 0.3; G.player.vy = 1;
-  run(G, NONE, 0.2);
-  ok(G.player.plat === tr && S.power === 1, 'tepsiye binen oyuncuya çay ikram edildi (güç)');
-  const x0 = G.player.x;
-  run(G, NONE, 1);
-  ok(G.player.x > x0 + 1 && G.player.plat === tr, 'çaycı yürüdükçe tepsi taşıdı');
+  const i = custom(['..P.................', '#'.repeat(20), '#'.repeat(20)], { hand: true, objs: [{ k: 'palanga', xa: 4, xb: 10, y: 9, r: 2 }] });
+  const G = BA.loadStage(BA.newRun(), i), sc = G.scales[0];
+  ok(sc && sc.look === 'palanga' && sc.A.kind === 'pan' && sc.A.y === 9, 'palanga terazinin kefeleriyle kuruldu');
+  place(G, 4.6, 9); G.player.onGround = true; G.player.plat = sc.A;
+  run(G, NONE, 1.2);
+  ok(Math.abs(sc.A.y - 11) < 0.05 && Math.abs(sc.B.y - 7) < 0.05, `palangada basılan kanca indi, öbürü kalktı (${sc.A.y.toFixed(2)})`);
+  const j = custom(['..P.........a.......', '#'.repeat(20), '#'.repeat(20)], { hand: true });
+  const G2 = BA.loadStage(BA.newRun(), j);
+  run(G2, NONE, 0.3);
+  const yk = G2.ents.find((e) => e.kind === 'yuk');
+  ok(yk && yk.vx < 0, "harita işareti 'a' yük bug'ı doğurur");
+  yk.plat = { kind: 'pan' }; yk.onGround = true;
+  const w = BA.panWeight(G2, yk.plat);
+  ok(Math.abs(w - 1.5) < 1e-9, `yük bug'ı kefede 1,5 ağırlık (${w})`);
+  // yük bug'ı oyuncudan ağır: bir kancada yük bug'ı, öbüründe oyuncu; yük bug'ının kancası iner
+  const k = custom(['..P.................', '#'.repeat(20), '#'.repeat(20)], { hand: true, objs: [{ k: 'palanga', xa: 4, xb: 10, y: 9, r: 2 }] });
+  const G3 = BA.loadStage(BA.newRun(), k), s3 = G3.scales[0];
+  G3.ents.push({ kind: 'yuk', x: 4.5, y: 9 - 0.875, w: 0.875, h: 0.875, vx: 0, vy: 0, t: 0, dead: false, deadT: 0, flip: false, onGround: true, minion: false, st: 0, plat: s3.A });
+  place(G3, 10.6, 9); G3.player.onGround = true; G3.player.plat = s3.B;
+  run(G3, NONE, 1.5);
+  ok(s3.A.y > 9.5 && s3.B.y < 8.5, `yük bug'ının kancası oyuncununkinden ağır (${s3.A.y.toFixed(2)} / ${s3.B.y.toFixed(2)})`);
+  // ezilince düz yatar (bug gibi), takla atmaz
+  place(G3, 4.6, 6); G3.player.vy = 5; G3.player.plat = null;
+  run(G3, NONE, 0.6, (g) => g.ents[0].dead);
+  ok(G3.ents[0].dead && !G3.ents[0].flip, "yük bug'ının üstüne basılınca ezilir");
+}
+// ---------- füniküler, tarife: iki vagon tek halatta; biri çıkarken öbürü iner, uçlarda bekler, üstündekini taşır ----------
+{
+  const i = custom(['..P.........................', '####...................#####', '####...................#####'], { hand: true, objs: [{ k: 'funi', x0: 3, y0: 12, x1: 25, y1: 6, w: 4, mode: 'tarife', per: 4, wait: 1 }] });
+  const G = BA.loadStage(BA.newRun(), i), fn = G.funis[0], A = fn.A, B = fn.B;
+  ok(fn && A.kind === 'funi' && Math.abs(A.x - 1) < 1e-6 && A.y === 12 && Math.abs(B.x - 23) < 1e-6 && B.y === 6, 'A aşağıda, B yukarıda başlar');
+  run(G, NONE, 0.5);
+  ok(fn.s === 0, 'tarifede uçta bekler');
+  place(G, 2.5, 12); G.player.onGround = true; G.player.plat = A;
+  run(G, NONE, 4.3);
+  ok(fn.s > 0.9 && Math.abs(A.x + A.w / 2 + B.x + B.w / 2 - 28) < 1e-6 && G.player.plat === A && G.player.y + G.player.h < 7.5, `vagon üstündekini yukarı taşıdı, B aşağı indi (s=${fn.s.toFixed(2)}, ayak ${(G.player.y + G.player.h).toFixed(2)})`);
+  let mid = false;
+  const G2 = BA.loadStage(BA.newRun(), i);
+  run(G2, NONE, 12, (g) => { if (Math.abs(g.funis[0].s - 0.5) < 0.02) mid = true; return false; });
+  ok(mid && G2.funis[0].mode === 'tarife', 'vagonlar ortada karşılaşır, gidip gelir');
+}
+// ---------- füniküler, ağırlık ve makinenin durması (sw): ağır vagon iner, denkken durur ----------
+{
+  const i = custom(['..P.............................', '####.......................######', '####.......................######'], { hand: true, objs: [{ k: 'funi', x0: 3, y0: 12, x1: 29, y1: 6, w: 4, mode: 'tarife', per: 4, wait: 30, sw: 4 }] });
+  const G = BA.loadStage(BA.newRun(), i), fn = G.funis[0];
+  let stop = 0;
+  place(G, 1, 12); G.player.onGround = true;
+  run(G, { right: true }, 0.6, (g) => { if (g.ev.some((e) => e.e === 'funistop')) stop++; return false; });
+  ok(fn.mode === 'agirlik' && stop === 1, `oyuncu sw sütununu geçince makine durdu (${fn.mode}, ${stop} olay)`);
+  run(G, NONE, 1.5);
+  ok(fn.s === 0, 'durmuş makinede boş vagonlar denkken yerinde kalır');
+  // B (yukarıda) vagonuna binen ağır gelir: B iner, A (oyuncusuz) çıkar
+  const B = fn.B; place(G, B.x + 1.6, B.y); G.player.onGround = true; G.player.plat = B;
+  run(G, NONE, 4);
+  ok(fn.s > 0.25 && G.player.plat === B && G.player.y + G.player.h > 7.5, `binilen vagon ağırlıkla indi, öbürü çıktı (s=${fn.s.toFixed(2)})`);
+  run(G, NONE, 10, (g) => g.funis[0].s >= 1);
+  run(G, NONE, 0.5);
+  ok(fn.s === 1 && fn.v <= 0 && G.player.plat === B, 'vagon hattın ucunda durur');
+  // A'ya iki yük bug'ı: yük oyuncudan ağır, oyuncunun vagonu (B) çıkar
+  G.ents.push({ kind: 'yuk', x: fn.A.x + 0.5, y: fn.A.y - 0.875, w: 0.875, h: 0.875, vx: 0, vy: 0, t: 0, dead: false, deadT: 0, flip: false, onGround: true, minion: false, st: 0, plat: fn.A });
+  run(G, NONE, 5);
+  ok(fn.s < 0.7, `yük bug'ı A'yı aşağı çekti, oyuncunun vagonu çıktı (s=${fn.s.toFixed(2)})`);
+}
+// ---------- füniküler gövdesi iter, ezmez ----------
+{
+  const i = custom(['..P.........................', '#'.repeat(28), '#'.repeat(28)], { hand: true, objs: [{ k: 'funi', x0: 4, y0: 10.4, x1: 24, y1: 10.4, w: 4, mode: 'tarife', per: 3, wait: 0.2 }] });
+  const G = BA.loadStage(BA.newRun(), i), p = G.player;
+  run(G, NONE, 0.25);
+  place(G, 9, 12); p.onGround = true;
+  let pushed = false;
+  run(G, NONE, 1.4, (g) => { if (g.player.x > 9.3) pushed = true; return false; });
+  ok(pushed && !p.dead && G.phase === 'play', `ilerleyen vagon önündekini itti, can yakmadı (x=${p.x.toFixed(2)})`);
+  // duvara sıkışan oyuncu ezilmez
+  const j = custom(['..P.........=', '............=', '#############', '#############'].map((r) => r), { hand: true, objs: [{ k: 'funi', x0: 3, y0: 10.4, x1: 11, y1: 10.4, w: 4, mode: 'tarife', per: 1.5, wait: 0.2 }] });
+  const G2 = BA.loadStage(BA.newRun(), j), q = G2.player;
+  place(G2, 11, 12); q.onGround = true;
+  run(G2, NONE, 4);
+  ok(!q.dead && G2.phase === 'play' && q.x + q.w <= 12.01, 'duvara sıkışan oyuncu ezilmedi, duvarın içine girmedi');
 }
 // ---------- kepenk: belli aralıkla iner; altındaki bug ezilir, oyuncu yana itilir ----------
 {
