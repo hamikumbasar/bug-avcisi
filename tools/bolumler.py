@@ -46,6 +46,7 @@ import sile  # noqa: E402  Şile
 import sanayi  # noqa: E402  Sanayi
 import camlica  # noqa: E402  Çamlıca
 import umraniye  # noqa: E402  Ümraniye
+import binisler as BIN  # noqa: E402  bonus binişlerinin odaları
 HAND = {0: maslak, 1: karakoy, 2: sisli, 3: uskudar, 4: atasehir, 5: yerebatan, 6: kopru, 7: eyup, 8: sile, 9: sanayi, 10: camlica,
         11: umraniye}   # elle tasarlanan dünyalar; öteki dünyalar üretilir
 
@@ -104,12 +105,14 @@ def wdpos(w):
 
 # Bonus binişleri: bölümün semtine göre araç. tür → (genişlik karo, hız karo/sn, tavan satırı)
 RIDE_KIND = {'metro': (10, 4.5, 9), 'metrobus': (11, 5.0, 9), 'tram': (10, 3.9, 9), 'minibus': (6, 4.4, 10),
-             'taxi': (5, 5.4, 11), 'funicular': (8, 3.0, 10)}
+             'taxi': (5, 5.4, 11), 'funicular': (8, 3.4, 11), 'cablecar': (6, 3.6, 11), 'elevator': (6, 2.6, 11)}
 
 
-def ride(kind, line, col, a, b, scene=None, night=False):
+def ride(kind, line, col, a, b, scene=None, night=False, plan=None):
     w, v, roof = RIDE_KIND[kind]
     d = {'type': kind, 'line': line, 'col': col, 'a': a, 'b': b, 'w': w, 'v': v}
+    if plan:
+        d['plan'] = plan        # tools/binisler.py: bu binişin kendi odası (yol, duraklar, sahne öğeleri)
     if scene:
         d['scene'] = scene      # bölümün arka planı sokağa uymuyorsa binişin kendi sahnesi
     if night:
@@ -121,32 +124,32 @@ def ride(kind, line, col, a, b, scene=None, night=False):
 # Dış mekân bölümleri koşu ve bloklar; iç mekânlar tavanlı ve dar; patron bölümleri kale gibi tuzaklı.
 PLACES = [
     [  # Maslak
-        {'parts': ['flat', 'blocks', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group'], 'ride': ride('metrobus', '34', '#c8102e', 'ZİNCİRLİKUYU', 'MECİDİYEKÖY'), 'vert': ['climb', 'descent']},
+        {'parts': ['flat', 'blocks', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group'], 'ride': ride('metrobus', '34', '#c8102e', 'ZİNCİRLİKUYU', 'MECİDİYEKÖY', plan='bulvar'), 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'blocks', 'blocks', 'pillars', 'stairs', 'vertical', 'group', 'gap'], 'ceil': 2, 'vert': ['climb', 'climb']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'blocks', 'gap', 'tunnel', 'group'], 'ceil': 2},
     ],
     [  # Tünel: Karaköy'de Tersane Caddesi, 1875'in füniküleri, Tünel Meydanı ve İstiklal
-        {'parts': ['flat', 'blocks', 'blocks', 'tunnel', 'stairs', 'pillars', 'gap', 'spikes', 'group', 'blockgap'], 'ride': ride('tram', 'T1', '#2a6fc4', 'TOPHANE', 'KARAKÖY', scene='karakoy'), 'vert': ['climb', 'descent']},
+        {'parts': ['flat', 'blocks', 'blocks', 'tunnel', 'stairs', 'pillars', 'gap', 'spikes', 'group', 'blockgap'], 'ride': ride('funicular', 'F2', '#8a5a2a', 'KARAKÖY', 'BEYOĞLU', plan='tunel'), 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'blocks', 'blocks', 'tunnel', 'pillars', 'group', 'stairs', 'blockgap'], 'ceil': 2, 'vert': ['descent', 'climb']},
         {'parts': ['spikes', 'loop', 'pillars', 'gap', 'blocks', 'tunnel', 'group', 'flat']},
     ],
     [  # Şişli: Mecidiyeköy meydanı, plaza lobisi, mesai sonu
-        {'parts': ['flat', 'blocks', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group', 'blockgap'], 'ride': ride('metro', 'M2', '#2fa84f', 'TAKSİM', 'ŞİŞLİ-MECİDİYEKÖY'), 'vert': ['climb', 'descent']},
+        {'parts': ['flat', 'blocks', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group', 'blockgap'], 'ride': ride('metro', 'M2', '#2fa84f', 'TAKSİM', 'ŞİŞLİ-MECİDİYEKÖY', plan='ara_istasyon'), 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'blocks', 'pillars', 'stairs', 'vertical', 'group', 'gap', 'moving'], 'ceil': 2, 'vert': ['climb', 'climb']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'blocks', 'gap', 'tunnel', 'group'], 'ceil': 2},
     ],
     [  # Üsküdar: iskele, çarşı, sahil
-        {'parts': ['flat', 'gap', 'gap', 'bridge', 'blocks', 'moving', 'blockgap'], 'ride': ride('metro', 'B1', '#2a9fd6', 'SİRKECİ', 'ÜSKÜDAR'), 'vert': ['descent', 'climb']},
+        {'parts': ['flat', 'gap', 'gap', 'bridge', 'blocks', 'moving', 'blockgap'], 'ride': ride('metro', 'B1', '#2a9fd6', 'SİRKECİ', 'ÜSKÜDAR', plan='deniz_alti'), 'vert': ['descent', 'climb']},
         {'parts': ['flat', 'awnings', 'awnings', 'blocks', 'group', 'stairs', 'blockgap', 'gap'], 'vert': ['climb', 'descent']},
         {'parts': ['slope', 'slope', 'step', 'stairs', 'gap', 'bridge', 'flat', 'pillars']},
     ],
     [  # Ataşehir: finans merkezinin cam kuleleri (cephe asansörleri), veri merkezi, akıllı şehir kontrol odası
-        {'parts': ['flat', 'blocks', 'moving', 'pillars', 'vertical', 'gap', 'blocks', 'group', 'stairs', 'blockgap'], 'ride': ride('minibus', '', '#1fb5ad', 'ÜSKÜDAR', 'ATAŞEHİR', night=True), 'vert': ['climb', 'climb']},
+        {'parts': ['flat', 'blocks', 'moving', 'pillars', 'vertical', 'gap', 'blocks', 'group', 'stairs', 'blockgap'], 'ride': ride('minibus', '', '#1fb5ad', 'ÜSKÜDAR', 'ATAŞEHİR', night=True, plan='isiklar'), 'vert': ['climb', 'climb']},
         {'parts': ['flat', 'tunnel', 'pillars', 'spikes', 'blocks', 'loop', 'group', 'blockgap', 'stairs'], 'ceil': 2, 'vert': ['descent', 'climb']},
         {'parts': ['flat', 'spikes', 'loop', 'moving', 'pillars', 'blocks', 'gap', 'group'], 'ceil': 2},
     ],
     [  # Yerebatan
-        {'parts': ['tunnel', 'tunnel', 'gap', 'pillars', 'moving', 'spikes', 'loop', 'blocks', 'group'], 'ceil': 2, 'ride': ride('tram', 'T1', '#2a6fc4', 'SİRKECİ', 'SULTANAHMET', scene='divanyolu', night=True), 'vert': ['descent', 'descent']},
+        {'parts': ['tunnel', 'tunnel', 'gap', 'pillars', 'moving', 'spikes', 'loop', 'blocks', 'group'], 'ceil': 2, 'ride': ride('tram', 'T1', '#2a6fc4', 'SİRKECİ', 'SULTANAHMET', scene='divanyolu', night=True, plan='yokus_tram'), 'vert': ['descent', 'descent']},
         {'parts': ['pillars', 'pillars', 'gap', 'moving', 'loop', 'bridge', 'blocks', 'flat'], 'ceil': 2, 'vert': ['descent', 'climb']},
         {'parts': ['tunnel', 'spikes', 'loop', 'loop', 'gap', 'pillars', 'moving', 'group'], 'ceil': 2},
     ],
@@ -156,28 +159,29 @@ PLACES = [
         {'parts': ['pillars', 'pillars', 'moving', 'vertical', 'loop', 'bridge', 'gap']},
     ],
     [  # Eyüp: oyunun sessiz dünyası; az düşman (yalnız bug), 3. bölüm düşmansız ve süresiz kısa bir tepe yolu
-        {'parts': ['slope', 'slope', 'stairs', 'step', 'blocks', 'gap', 'flat'], 'foes': 6},
+        {'parts': ['slope', 'slope', 'stairs', 'step', 'blocks', 'gap', 'flat'], 'foes': 6,
+         'ride': ride('cablecar', '', '#d8343a', 'EYÜP', 'PIERRE LOTI', night=True, plan='teleferik')},
         {'parts': ['flat', 'moving', 'moving', 'gap', 'bridge', 'moving', 'step', 'blocks'], 'foes': 6, 'vert': ['climb', 'climb']},
         {'quiet': True},
     ],
     [  # Şile: şehir dışında gece yolu, ıssız benzin istasyonu, fırtınada fener
-        {'parts': ['flat', 'blocks', 'gap', 'slope', 'step', 'pillars', 'group', 'blockgap'], 'ride': ride('minibus', '', '#1fb5ad', 'ÜSKÜDAR', 'ŞİLE', night=True), 'vert': ['descent', 'climb']},
+        {'parts': ['flat', 'blocks', 'gap', 'slope', 'step', 'pillars', 'group', 'blockgap'], 'ride': ride('minibus', '', '#1fb5ad', 'ÜSKÜDAR', 'ŞİLE', night=True, plan='kirlar'), 'vert': ['descent', 'climb']},
         {'parts': ['flat', 'blocks', 'blocks', 'pillars', 'gap', 'stairs', 'group', 'spikes'], 'vert': ['climb', 'descent']},
         {'parts': ['moving', 'moving', 'gap', 'blockgap', 'bridge', 'pillars', 'loop', 'flat']},
     ],
     [  # Sanayi: İMES gece vardiyası, DES depoları, Kadosan atölyeleri (tornacı, kalıpçı, motorcu)
-        {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group'], 'ride': ride('minibus', '', '#1fb5ad', 'ŞİLE', 'DUDULLU', night=True), 'vert': ['climb', 'descent']},
+        {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group'], 'ride': ride('minibus', '', '#1fb5ad', 'ŞİLE', 'DUDULLU', night=True, plan='gecit'), 'vert': ['climb', 'descent']},
         {'parts': ['pillars', 'pillars', 'vertical', 'blocks', 'gap', 'stairs', 'group', 'blockgap'], 'ceil': 2, 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group']},
     ],
     [  # Çamlıca
-        {'parts': ['flat', 'step', 'slope', 'gap', 'spikes', 'pillars', 'blocks', 'group', 'stairs'], 'ride': ride('taxi', '', '#f2c21b', 'ÇAMLICA', 'KISIKLI', night=True), 'vert': ['climb', 'climb']},
+        {'parts': ['flat', 'step', 'slope', 'gap', 'spikes', 'pillars', 'blocks', 'group', 'stairs'], 'ride': ride('taxi', '', '#f2c21b', 'ÇAMLICA', 'KISIKLI', night=True, plan='inis_taksi'), 'vert': ['climb', 'climb']},
         {'parts': ['vertical', 'vertical', 'moving', 'pillars', 'loop', 'blockgap', 'bridge'], 'vert': ['climb', 'climb']},
         {'parts': ['spikes', 'loop', 'tunnel', 'moving', 'pillars', 'blocks', 'gap', 'flat'], 'ceil': 2},
     ],
     [  # Ümraniye: şafakta çarşı (Çamlıca'dan inen dolmuş), sabah yeni plazalar ve metro, kendi apartmanının çatısı
-        {'parts': ['flat', 'awnings', 'blocks', 'blocks', 'group', 'stairs', 'gap', 'step'], 'ride': ride('minibus', '', '#1fb5ad', 'KISIKLI', 'ÜMRANİYE'), 'vert': ['descent', 'climb']},
-        {'parts': ['flat', 'blocks', 'pillars', 'vertical', 'gap', 'stairs', 'group', 'blockgap'], 'ride': ride('metro', 'M5', '#8a4fae', 'ÜMRANİYE', 'ÇARŞI'), 'vert': ['climb', 'descent']},
+        {'parts': ['flat', 'awnings', 'blocks', 'blocks', 'group', 'stairs', 'gap', 'step'], 'ride': ride('minibus', '', '#1fb5ad', 'KISIKLI', 'ÜMRANİYE', plan='duraklar'), 'vert': ['descent', 'climb']},
+        {'parts': ['flat', 'blocks', 'pillars', 'vertical', 'gap', 'stairs', 'group', 'blockgap'], 'ride': ride('elevator', '', '#3a8ad0', 'ZEMİN', 'TERAS', plan='asansor'), 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group']},
     ],
 ]
@@ -192,6 +196,8 @@ ROOM_W = 88
 
 
 def make_room(r, rd):
+    if rd.get('plan'):
+        return BIN.PLANS[rd['plan']](rd)
     kind = rd['type']
     w, v, R = RIDE_KIND[kind]
     W = ROOM_W

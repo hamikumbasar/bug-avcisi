@@ -92,7 +92,7 @@ parçasını toplamak. Her bölümün başındaki İstanbul haritası rotayı, b
 | 9 | Şile | aşağı | gece yarısından sonra | Gece Yolu (orman kenarı) · Benzin İstasyonu · Fener (fırtına) | Sonsuz Döngü |
 | 10 | Sanayi (Dudullu) | yukarı + aşağı | gece yarısından sonra → şafak öncesi | İMES (gece vardiyası: torna, kaynak, CNC) · DES (depo rafları, forkliftler) · Kadosan (tornacı, kalıpçı, CNC atölyesi, motor sarımcısı; dolaşık kablolar) | Spagetti Kod |
 | 11 | Çamlıca | yukarı | şafak öncesi | Tepe Yolu (fıstık çamları) · Asansör (cam boşluk) · Yayın Odası | Mavi Ekran |
-| 12 | Ümraniye | ev | şafak → sabah | Çarşı (şafakta; bakkal, fırın, çay ocağı, erik ağacı) · Yeni Plazalar (M5) · Çatı (apartmanın çatısı: su depoları, güneş panelleri, güvercinlik) | Teknik Borç |
+| 12 | Ümraniye | ev | şafak → sabah | Çarşı (şafakta; bakkal, fırın, çay ocağı, erik ağacı) · Yeni Plazalar (cam asansör) · Çatı (apartmanın çatısı: su depoları, güneş panelleri, güvercinlik) | Teknik Borç |
 
 **Tünel** 1875'te açıldı; mühendisi Eugène-Henri Gavand'dır. Karaköy ile Beyoğlu arasındaki yaklaşık 573 metrelik
 hatta tek halata bağlı iki vagon çalışır: biri çıkarken öbürü iner. Londra metrosundan (1863) sonra dünyanın en eski
@@ -171,27 +171,29 @@ Ana menüdeki **MÜZİK** satırı (ya da **N**) iki müzik arasında geçiş ya
   vapurun üst güvertesi, Medusa'nın taşa çevirdiği bug, en yüksek su, rüzgârla sallanan sepet, sisle beliren cam,
   ters akan bandın yığdığı koliler. Gizli yerlerde altın çark ve çoğu zaman bir disket bloğu bulunur.
 - **Çok çarklı blok:** bazı çatlak bloklar kırılmaz; birkaç saniye boyunca her vuruşta çark verir.
-- **Bonus binişleri:** on bir bölümde bir durak ya da istasyon girişi var. Üstünde ↓'ye bas: bekleyen aracın
+- **Bonus binişleri:** on iki bölümde bir durak ya da istasyon girişi var. Üstünde ↓'ye bas: bekleyen aracın
   tavanına çıkınca araç kalkar ve seni bölümün epey ilerisine götürür. Biniş kolaydır: düşman yok, yol boyunca
   çark yayları, bir güç bloğu ve öbür durakta gizli bir disket var. Giderken zıplarsan araca geri inersin;
-  yola ya da raylara düşersen ölmezsin, binişten çıkarsın. Her biniş o dünyaya nasıl gelindiğini anlatır:
+  yola ya da raylara düşersen ölmezsin, binişten çıkarsın. Her binişin kendi yolu, durakları, sahne öğeleri ve
+  çark düzeni var (`tools/binisler.py`); üçü yukarı çıkar:
 
-  | Bölüm | Araç | Güzergâh |
+  | Bölüm | Araç | Güzergâh ve kendine özgü yanı |
   |---|---|---|
-  | 1-1 Büyükdere Caddesi | körüklü metrobüs (34) | Zincirlikuyu → Mecidiyeköy |
-  | 2-1 Tersane Caddesi | tramvay (T1), öğle, Karaköy'e iniş | Tophane → Karaköy |
-  | 3-1 Mecidiyeköy Meydanı | metro (M2) | Taksim → Şişli-Mecidiyeköy |
-  | 4-1 İskele | Marmaray (B1), deniz altından | Sirkeci → Üsküdar |
-  | 5-1 Finans Merkezi | turkuaz minibüs, gece | Üsküdar → Ataşehir |
-  | 6-1 Sütunlar | tramvay (T1), gece Divanyolu'nda | Sirkeci → Sultanahmet |
-  | 9-1 Gece Yolu | dolmuş, gece | Üsküdar → Şile |
-  | 10-1 İMES | minibüs, gece | Şile → Dudullu |
-  | 11-1 Tepe Yolu | sarı taksi, gece | Çamlıca → Kısıklı |
-  | 12-1 Çarşı | turkuaz minibüs, şafakta Çamlıca'dan iniş | Kısıklı → Ümraniye |
-  | 12-2 Yeni Plazalar | metro (M5) | Ümraniye → Çarşı |
+  | 1-1 Büyükdere Caddesi | körüklü metrobüs (34) | Zincirlikuyu → Mecidiyeköy; yol ortada tıkanır, metrobüs yavaşlar (çark yağmuru), sonra açılır |
+  | 2-1 Tersane Caddesi | **füniküler (F2), yukarı** | Karaköy → Beyoğlu; dik tünelde 6 satır çıkar, ortada karşıdan inen vagonla karşılaşır |
+  | 3-1 Mecidiyeköy Meydanı | metro (M2) | Taksim → Şişli-Mecidiyeköy; ortada Osmanbey istasyonunda durur (peron salonu, peron çarkları) |
+  | 4-1 İskele | Marmaray (B1) | Sirkeci → Üsküdar; Boğaz'ın altında ışıklar söner, yalnız farlar ve parlayan çarklar kalır |
+  | 5-1 Finans Merkezi | turkuaz minibüs, gece | Üsküdar → Ataşehir; iki trafik ışığında kırmızıda bekler, yeşil yanınca kalkar |
+  | 6-1 Sütunlar | tramvay (T1), gece | Sirkeci → Sultanahmet; Divanyolu yokuşunu yavaş çıkar, Gülhane durağında bekler |
+  | 8-1 Balat Yokuşu | **teleferik, yukarı** | Eyüp → Pierre Loti; kabin halattan sarkar, direklerden geçerken sallanır |
+  | 9-1 Gece Yolu | dolmuş, gece | Üsküdar → Şile; ıssız yolda tepe ve vadilerde hız değişir, km tabelaları |
+  | 10-1 İMES | minibüs, gece | Şile → Dudullu; hemzemin geçitte bariyer iner, minibüs bekler |
+  | 11-1 Tepe Yolu | sarı taksi, gece | Çamlıca → Kısıklı; çok hızlı iniş, viraj levhaları ve radar flaşı |
+  | 12-1 Çarşı | turkuaz minibüs, şafakta | Kısıklı → Ümraniye; iki durakta bekler, sabah yolcuları koşup biner |
+  | 12-2 Yeni Plazalar | **cam asansör, yukarı** | Zemin → Teras; kabinin tavanına çık, 2. katta durur (seki çarkları), tepede teras ve gizli disket |
 
   Her aracın kendi sesi var: metronun kapı "ding-dong"u, metrobüsün hava fren tıslaması, minibüsün kornası,
-  taksinin iki kısa kornası, tramvayın zili.
+  taksinin iki kısa kornası, tramvayın zili, teleferiğin kapı gıcırtısı ve kat gongu.
 - **Eyüp'te teleferik:** 8-2'de hareketli platformlar teleferik kabinleridir.
 - **DEPLOY anteni:** bölüm sonundaki merdivenden atla; antene ne kadar yüksekten değersen o kadar puan
   (100'den 5000'e). Kalan sürenin son hanesi tekse havai fişekler patlar. Eyüp'ün tepesinde anten yok.
@@ -218,7 +220,9 @@ python3 tools/bolumler.py   # bölümleri yeniden üret (src/levels.js)
 - `src/places2.js`: v2.0 mekânları: eski çizimlerin başka ışıktaki hâlleri ve yeni çizimler (plaza lobisi,
   Eyüp'ün teleferiği ve tepesi, Şile yolu, benzin istasyonu, Şile Feneri, DES, Kadosan'ın dükkân sırası,
   Ümraniye'nin şafağı ve çatıları).
-- `src/rides.js`: bonus binişleri: metrobüs, tramvay, minibüs, taksi ve metro çizimleri, duraklar, sokak arka planları.
+- `src/rides.js`: bonus binişleri: metrobüs, tramvay, minibüs, taksi, metro, füniküler, teleferik ve cam asansör çizimleri,
+  duraklar, sokak arka planları ve her binişin sahne öğeleri (`drawProps`: ışık, bariyer, radar, yolcular, direk, kuyu...).
+- `tools/binisler.py`: 12 binişin odaları. Her plan kendi yolunu (`way`: nokta, bekleme, hız çarpanı) ve sahne öğelerini (`props`) yazar.
 - `src/story.js`: yazısız hikâye sahneleri (giriş, 11 ara sahne, son).
 - `src/audio.js`: sentezlenmiş efektler, şehir sesleri ve her dünyanın özgün çiptün müziği.
 - `src/main.js`: ekranlar, kamera, HUD, harita, giriş (klavye, dokunmatik, oyun kolu).

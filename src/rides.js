@@ -1,5 +1,5 @@
 // Bug Avcısı: İstanbul — bonus binişleri. Her bölümün kendi aracı var: metro, metrobüs, tramvay,
-// minibüs, taksi ve tarihi Tünel füniküleri. Burada araçların yan görünüşleri, ana bölümdeki
+// minibüs, taksi, Tünel füniküleri, Eyüp teleferiği ve plazanın cam asansörü. Burada araçların yan görünüşleri, ana bölümdeki
 // durak/istasyon girişleri, odanın çıkış merdiveni ve oda arka planları (sokak ya da yer altı) çizilir.
 (function (root) {
   'use strict';
@@ -9,7 +9,7 @@
   const ROAD = 218;                     // tekerleklerin bastığı çizgi (ekran pikseli, 240'lık tuvalde)
   const TOPY = 16;                      // oda satırı 0'ın ekrandaki yeri
   // tavandan tekerleğin bastığı yere yükseklik (generator'daki tavan satırından: 218 - (16 + 16*satır))
-  const HT = { metro: 58, metrobus: 58, tram: 58, minibus: 42, taxi: 26, funicular: 42 };
+  const HT = { metro: 58, metrobus: 58, tram: 58, minibus: 42, taxi: 26, funicular: 42, cablecar: 36, elevator: 42 };
   const under = (rd) => !rd || rd.type === 'metro' || rd.type === 'funicular';
   const bg = () => A.S;
   function rect(g, x, y, w, h, f) { g.fillStyle = f; g.fillRect(x, y, w, h); }
@@ -73,6 +73,8 @@
       else if (rd.type === 'minibus') minibusBody(g, w, H, rd.col);
       else if (rd.type === 'taxi') taxiBody(g, w, H, rd.col);
       else if (rd.type === 'funicular') funiBody(g, w, H, rd.col, slope || 0);
+      else if (rd.type === 'cablecar') cableBody(g, w, H, rd.col);
+      else if (rd.type === 'elevator') liftBody(g, w, H, rd.col);
     }, bg());
     c.pad = pad;
     bodyCache.set(k, c);
@@ -261,6 +263,32 @@
     box(g, w - 5, 26 + s * w * 0.9, 4.2, 3, 1, '#f6f2e0', '#5c616c', 0.4);
   }
 
+
+  // teleferik kabini: kırmızı gövde, krem pencere bandı, alt etek; tavanında halat taşıyıcısı için yer
+  function cableBody(g, w, H, col) {
+    const shape = () => { g.beginPath(); g.moveTo(5, 0.6); g.lineTo(w - 5, 0.6); g.quadraticCurveTo(w, 0.6, w, 5); g.lineTo(w - 2, H - 2); g.quadraticCurveTo(w - 3, H, w - 7, H); g.lineTo(7, H); g.quadraticCurveTo(3, H, 2, H - 2); g.lineTo(0, 5); g.quadraticCurveTo(0, 0.6, 5, 0.6); g.closePath(); };
+    g.save(); shape(); g.clip();
+    g.fillStyle = grad(g, 0, 0, 0, H, [[0, shade(col, 0.18)], [1, shade(col, -0.22)]]); g.fillRect(0, 0, w, H);
+    rect(g, 0, 0, w, 3, '#ece6d6');
+    rect(g, 0, 6, w, 15, '#f3ead2');
+    let i = 0;
+    for (let x = 5; x + 14 <= w - 4; x += 17) glass(g, x, 7.4, 14, 12.4, 1.6, 140 + i++, true);
+    rect(g, 0, 22, w, 1.4, '#f6f2e0');
+    rect(g, 0, H - 5, w, 5, shade(col, -0.35));
+    g.restore();
+    shape(); A.fs(g, null, K, 0.8);
+  }
+  // cam asansör kabini: çelik çerçeve, koyu cam, içeride sıcak ışık
+  function liftBody(g, w, H, col) {
+    box(g, 0.5, 0.5, w - 1, H - 1, 2, '#5a6270', K, 0.9);
+    box(g, 3, 4, w - 6, H - 11, 1.4, grad(g, 0, 4, 0, H - 7, [[0, '#9ec6e4'], [1, '#365677']]), K, 0.5);
+    for (let x = 3 + (w - 6) / 3; x < w - 5; x += (w - 6) / 3) lin(g, x, 4, x, H - 7, 'rgba(230,240,250,0.7)', 0.9);
+    g.fillStyle = 'rgba(255,238,170,0.35)'; g.fillRect(4, 5, w - 8, 5);
+    poly(g, [8, H - 8, 24, 5, 34, 5, 18, H - 8], 'rgba(255,255,255,0.18)', null);
+    box(g, 3, H - 6, w - 6, 3.4, 1, col, K, 0.5);
+    rect(g, 0, 0, w, 2.2, '#9aa3b2');
+  }
+
   // ---------------- araç (her kare) ----------------
   // pl: tren platformu (x, y, w, a, ya, yb, b karo); room: oda; dist (px) tekerlek dönüşü için
   function drawVehicle(g, rd, pl, t, TS) {
@@ -268,6 +296,7 @@
     if (!rd || rd.type === 'metro') { A.drawTrain(g, x, y, w, t, rd ? rd.col : '#2fa84f', dist, moving); return; }
     const H = HT[rd.type];
     const slope = rd.type === 'funicular' && pl.b !== pl.a ? (pl.yb - pl.ya) / (pl.b - pl.a) : 0;
+    if (rd.type === 'cablecar' || rd.type === 'elevator') { drawHung(g, rd, pl, t, TS, x, y, w, H); return; }
     if (rd.type === 'metrobus') {
       const { ax } = metrobusAxles(w);
       for (const a of ax) wheel(g, x + a, y + H - 6.4, 6.4, dist / 6.4);
@@ -310,9 +339,160 @@
       g.fillStyle = '#8a6a22'; g.fillRect(-3.4, 7.2, 6.8, 1); g.fillStyle = '#6a5020'; g.beginPath(); g.arc(0, 9, 0.9, 0, Math.PI * 2); g.fill();
       g.restore();
     }
-    const ly = { metrobus: 34, tram: 37.6, minibus: 25.6, taxi: 12.3, funicular: 27.5 + slope * w * 0.9 }[rd.type];
+    const ly = { metrobus: 34, tram: 37.6, minibus: 25.6, taxi: 12.3, funicular: 27.5 + slope * w * 0.9 }[rd.type] || 20;
     lights(g, x + w - 3, y + ly, x + 2, y + ly + (rd.type === 'minibus' ? -0.6 : 0), t);
     if (moving && (rd.type === 'metrobus' || rd.type === 'minibus' || rd.type === 'taxi')) puffs(g, x - 1, y + H - 5, t);
+  }
+
+
+  // halata ya da çelik ipe asılı araçlar: teleferik kabini (direklerden geçerken sallanır) ve cam asansör
+  function drawHung(g, rd, pl, t, TS, x, y, w, H) {
+    const cx = x + w / 2, c = body(rd, w, 0);
+    if (rd.type === 'elevator') {
+      for (const dx of [-15, 15]) { lin(g, cx + dx, y, cx + dx, y - 320, K, 1.8); lin(g, cx + dx, y, cx + dx, y - 320, '#9aa3b2', 0.8); }
+      g.drawImage(c, x - 2, y, c.lw, c.lh);
+      if (pl.state === 'dwell') { for (let k = 0; k < 2; k++) circle(g, x + 10 + k * (w - 20), y + H - 3.4, 0.9, '#7cff6a', null); }
+      return;
+    }
+    // teleferik: halat çizgisi üstte; kabin taşıyıcıdan sarkar, direğe yaklaşınca salınır
+    const x0 = pl.way ? pl.way[0].x - rd.way[0][0] : 0;
+    let sw = Math.sin(t * 1.7) * 0.035;
+    for (const pr of rd.props || []) if (pr.k === 'pylon') {
+      const d = Math.abs((pl.x + pl.w / 2) - (x0 + pr.x));
+      if (d < 5) sw += Math.sin(t * 8) * 0.13 * (1 - d / 5);
+    }
+    const hy = y - 25;
+    g.save(); g.translate(cx, hy); g.rotate(sw); g.translate(-cx, -hy);
+    lin(g, cx - 7, y + 1, cx, hy + 2, K, 1.8); lin(g, cx + 7, y + 1, cx, hy + 2, K, 1.8);
+    lin(g, cx - 7, y + 1, cx, hy + 2, '#8d96a4', 0.8); lin(g, cx + 7, y + 1, cx, hy + 2, '#8d96a4', 0.8);
+    box(g, cx - 6, hy - 2.4, 12, 5, 1.4, '#4a505c', K, 0.6);
+    circle(g, cx - 3, hy - 2.8, 2, '#c8ccd4', K, 0.5); circle(g, cx + 3, hy - 2.8, 2, '#c8ccd4', K, 0.5);
+    g.drawImage(c, x - 2, y, c.lw, c.lh);
+    g.restore();
+  }
+
+
+  // ---------------- sahne öğeleri (rd.props): yol kenarı, işaretler, duraklar ----------------
+  // Oda sütunu (x) → dünya pikseli; durum (araç hangi noktada, bekliyor mu) öğelerin hâlini belirler:
+  // trafik ışığı ve bariyer araç o durağa varana dek kapalıdır, bekleme bitince açılır.
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  function carShape(g, x, y, col, tail) {
+    box(g, x, y - 9, 26, 9, 2.4, col, K, 0.6);
+    box(g, x + 6, y - 15, 13, 7, 2.4, shade(col, 0.12), K, 0.6);
+    rect(g, x + 8, y - 13.6, 9, 4, 'rgba(170,205,235,0.8)');
+    circle(g, x + 6, y, 2.6, '#25272e', K, 0.5); circle(g, x + 20, y, 2.6, '#25272e', K, 0.5);
+    circle(g, x + 1.6, y - 5.4, 1.1, tail ? '#ff4a3a' : '#fff4c8', null);
+  }
+  function drawProps(g, rd, G, TS, t) {
+    const r = G.room, props = rd && rd.props;
+    if (!r || !props || !props.length) return;
+    const tr = G.plats.find((q) => q.train), x0 = r.x0 * TS, y0 = r.y0 * TS;
+    const way = rd.way || [], R = way.length ? way[0][1] : 9, ground = y0 + R * TS + (HT[rd.type] || 40);
+    const wi = tr && tr.wi !== undefined ? tr.wi : 0, dwell = tr && tr.state === 'dwell';
+    if (rd.type === 'cablecar' && way.length) {
+      // halat: istasyondan istasyona, iki ucunda odanın kenarına uzanır
+      const ya = cableAt(rd, tr, r, 0), yb = cableAt(rd, tr, r, 87);
+      g.strokeStyle = K; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x0, ya); g.lineTo(x0 + 88 * TS, yb); g.stroke();
+      g.strokeStyle = '#8d96a4'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, ya - 0.4); g.lineTo(x0 + 88 * TS, yb - 0.4); g.stroke();
+    }
+    for (const pr of props) {
+      const px = x0 + pr.x * TS;
+      if (pr.k === 'jam') {
+        const cols = ['#c8d4e0', '#b84a3a', '#3a5a8a', '#e8c43a', '#4a7a5a', '#8a8f98'];
+        for (let i = 0; i < pr.n; i++) carShape(g, px + i * 31, ground - 17, cols[(i * 5 + 1) % cols.length], true);
+      } else if (pr.k === 'cars') {
+        for (let i = 0; i < 2; i++) carShape(g, px + i * 40, ground - 17, ['#d8d8e0', '#3a4a6a'][i], i === 0);
+      } else if (pr.k === 'gantry') {
+        for (const dx of [0, 150]) { lin(g, px + dx, ground, px + dx, ground - 96, K, 3); lin(g, px + dx, ground, px + dx, ground - 96, '#8d96a4', 1.4); }
+        box(g, px - 3, ground - 100, 156, 6, 1.4, '#7a8494', K, 0.7);
+        box(g, px + 40, ground - 128, 70, 24, 2, '#1f6a3c', '#ffffff', 1.2);
+        txt(g, '34 →', px + 75, ground - 116, 9, '#ffffff'); txt(g, 'METROBÜS', px + 75, ground - 107, 4.6, '#d8f0e0');
+      } else if (pr.k === 'light') {
+        const red = wi === pr.i, amber = wi === pr.i && dwell && tr.dw < 0.6;
+        lin(g, px, ground - 2, px, ground - 74, K, 3); lin(g, px, ground - 2, px, ground - 74, '#6a727e', 1.5);
+        box(g, px - 5, ground - 94, 10, 24, 2.4, '#1a1d24', K, 0.6);
+        [['#ff3a2a', 0], ['#ffb420', 1], ['#42d65a', 2]].forEach(([c, i]) => {
+          const lit = (i === 0 && !amber && red) || (i === 1 && amber) || (i === 2 && !red);
+          circle(g, px, ground - 89 + i * 7.6, 2.5, lit ? c : '#2a2e36', null);
+          if (lit) { const gr = g.createRadialGradient(px, ground - 89 + i * 7.6, 0.5, px, ground - 89 + i * 7.6, 12); gr.addColorStop(0, c + 'aa'); gr.addColorStop(1, c + '00'); g.fillStyle = gr; g.fillRect(px - 12, ground - 101 + i * 7.6, 24, 24); }
+        });
+      } else if (pr.k === 'cross') {
+        const closed = wi === pr.i, a = closed ? 0 : -1.2;
+        // raylar ve traversler yolun üstünden geçer
+        for (let k = -1; k < 6; k++) rect(g, px - 12 + k * 7, ground - 3, 4, 4, '#5a4a3a');
+        rect(g, px - 14, ground - 3, 56, 1.4, '#c9ced8'); rect(g, px - 14, ground - 0.2, 56, 1, '#8a909c');
+        lin(g, px - 16, ground - 2, px - 16, ground - 46, K, 3); lin(g, px - 16, ground - 2, px - 16, ground - 46, '#e8ecf2', 1.5);
+        g.save(); g.translate(px - 16, ground - 40); g.rotate(a);
+        rect(g, 0, -1.6, 62, 3.2, '#f2f2f2');
+        for (let k = 0; k < 6; k++) rect(g, 4 + k * 10, -1.6, 5, 3.2, '#e8352a');
+        g.restore();
+        const bl = closed && Math.floor(t * 3) % 2 === 0;
+        for (const [dx, on] of [[-20, bl], [-12, !bl && closed]]) { circle(g, px + dx, ground - 52, 2.6, on ? '#ff3a2a' : '#4a2a2a', K, 0.4); }
+        if (closed) { const gr = g.createRadialGradient(px - 16, ground - 52, 1, px - 16, ground - 52, 22); gr.addColorStop(0, 'rgba(255,60,40,0.4)'); gr.addColorStop(1, 'rgba(255,60,40,0)'); g.fillStyle = gr; g.fillRect(px - 40, ground - 76, 48, 48); }
+      } else if (pr.k === 'radar') {
+        lin(g, px, ground - 2, px, ground - 84, K, 3); lin(g, px, ground - 2, px, ground - 84, '#6a727e', 1.5);
+        box(g, px - 9, ground - 94, 22, 11, 2.4, '#2a2e36', K, 0.6);
+        circle(g, px - 1, ground - 88.5, 3, '#10131a', '#7a8494', 0.6);
+        const hit = tr && Math.abs(tr.x + tr.w / 2 - (r.x0 + pr.x)) < 1.6;
+        if (hit) { const gr = g.createRadialGradient(px - 1, ground - 88, 1, px - 1, ground - 88, 56); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(px - 60, ground - 144, 120, 120); }
+      } else if (pr.k === 'chevron') {
+        lin(g, px, ground - 2, px, ground - 40, K, 2); lin(g, px, ground - 2, px, ground - 40, '#6a727e', 1);
+        box(g, px - 12, ground - 62, 24, 22, 1.6, '#f4c531', K, 0.8);
+        g.strokeStyle = '#1a1d24'; g.lineWidth = 2.4; g.lineJoin = 'miter';
+        g.beginPath(); g.moveTo(px - 5, ground - 56); g.lineTo(px + 4, ground - 51); g.lineTo(px - 5, ground - 46); g.stroke();
+      } else if (pr.k === 'km') {
+        lin(g, px, ground - 2, px, ground - 44, K, 2.4); lin(g, px, ground - 2, px, ground - 44, '#8d96a4', 1.2);
+        box(g, px - 22, ground - 64, 44, 18, 2, '#1f6a3c', '#ffffff', 1);
+        txt(g, pr.name, px, ground - 55, 6.4, '#ffffff');
+      } else if (pr.k === 'tramstop') {
+        const c = sign(pr.name, rd.line, rd.col, true);
+        lin(g, px, ground - 2, px, ground - 52, K, 2.4); lin(g, px, ground - 2, px, ground - 52, '#8d96a4', 1.2);
+        g.drawImage(c, px - c.lw / 2, ground - 52 - c.lh, c.lw, c.lh);
+      } else if (pr.k === 'busstop') {
+        // sabah durağı: direk, tabela ve bekleyen yolcu böcekler; araç gelince koşup biner
+        const stopI = pr.i, u = wi === stopI && dwell ? clamp01(1 - tr.dw / (tr.way[stopI].dw || 1)) : 0;
+        const gone = wi > stopI || (wi === stopI && u > 0.85);
+        lin(g, px + 26, ground - 2, px + 26, ground - 50, K, 2.4); lin(g, px + 26, ground - 2, px + 26, ground - 50, '#9aa3b2', 1.1);
+        box(g, px + 15, ground - 62, 22, 14, 2.4, rd.col, K, 0.8); vanIcon(g, px + 26, ground - 55, '#ffffff');
+        if (!gone) for (let i = 0; i < 3; i++) {
+          const bx = px + 2 + i * 9 - u * (i * 9 + 18) * 1.1, by = ground - 2 - Math.abs(Math.sin(t * 5 + i)) * (u > 0 ? 2.5 : 0.6);
+          circle(g, bx, by - 4.5, 4.4, ['#e8a84a', '#6a9ad8', '#d86a8a'][i], K, 0.6);
+          circle(g, bx - 1.2, by - 5.4, 0.7, '#1a1d24', null); circle(g, bx + 1.4, by - 5.4, 0.7, '#1a1d24', null);
+          lin(g, bx + 3.4, by - 6, bx + 5.6, by - 9 - Math.sin(t * 7 + i) * 1.5, K, 0.9);
+        }
+      } else if (pr.k === 'pylon') {
+        // halat direği: kafes gövde, üstte makara kolu; halat direğin tepesinden geçer
+        const ty = way.length ? cableAt(rd, tr, r, pr.x + 0) : y0 + 5 * TS;
+        lin(g, px - 8, ty + 6, px - 14, y0 + 14 * TS, '#5a626e', 2.6); lin(g, px + 8, ty + 6, px + 14, y0 + 14 * TS, '#5a626e', 2.6);
+        for (let k = 0; ty + 14 + k * 18 < y0 + 14 * TS; k++) { const yy = ty + 14 + k * 18; lin(g, px - 8 - k * 0.5, yy, px + 8 + k * 0.5, yy + 10, 'rgba(100,108,120,0.85)', 1.1); }
+        box(g, px - 14, ty, 28, 6, 1.6, '#4a505c', K, 0.7);
+        circle(g, px, ty - 4, 2, '#ff4a3a', null);
+      } else if (pr.k === 'shaft') {
+        const sx = x0 + pr.x * TS, sw = (pr.x1 - pr.x) * TS, top = y0 + 0.4 * TS;
+        rect(g, sx, top, sw, y0 + 14 * TS - top, 'rgba(160,200,230,0.14)');
+        lin(g, sx, top, sx, y0 + 14 * TS, '#7a8494', 2.4); lin(g, sx + sw, top, sx + sw, y0 + 14 * TS, '#7a8494', 2.4);
+        for (const fy of pr.floors) {
+          const fyy = y0 + fy * TS; rect(g, sx - 2, fyy - 1, sw + 4, 3, '#5a6270');
+          const n = pr.floors.indexOf(fy); const on = tr && Math.abs(tr.y - (r.y0 + fy)) < 0.12;
+          box(g, sx + sw + 3, fyy - 20, 10, 7, 1.4, '#10151f', K, 0.5); txt(g, String(n), sx + sw + 8, fyy - 16.6, 4.8, on ? '#7cff6a' : '#3a7a4a');
+        }
+      } else if (pr.k === 'karsi') {
+        // karşıdan inen vagon: arkadaki ikinci raylarda, kararmış, birinci vagonun tam tersi yönde
+        if (!tr || !tr.way) continue;
+        const f = clamp01((tr.x - tr.a) / Math.max(1e-6, tr.b - tr.a)), cx = (tr.a + tr.b - tr.x) * TS;
+        const sl = (tr.yb - tr.ya) / Math.max(1e-6, tr.b - tr.a), cyy = tr.y + (tr.a + tr.b - 2 * tr.x) * sl * 1; void f;
+        const c = body(rd, tr.w * TS, sl);
+        g.save(); g.globalAlpha = 0.6; g.drawImage(c, cx - 2, (cyy - 1.4) * TS, c.lw, c.lh); g.restore();
+      }
+    }
+  }
+  // teleferik halatının (x sütunundaki) ekran y'si: araç yolunun uzantısı, tavanın 25 piksel üstünde
+  function cableAt(rd, tr, r, col) {
+    const w0 = rd.way[0], wl = rd.way[rd.way.length - 1];
+    const ya = r.y0 + 11, yb = r.y0 + wl[1], xa = 10 + rd.w / 2, xb = wl[0] + rd.w / 2;
+    const k = (col - xa) / Math.max(1e-6, xb - xa);
+    void w0; void tr;
+    return (ya + (yb - ya) * k) * 16 - 25;
   }
 
   // ---------------- ana bölümdeki giriş/varış noktaları ----------------
@@ -335,6 +515,24 @@
       for (let k = 0; k < 7; k++) { const a = Math.PI + (k + 0.5) * Math.PI / 7; lin(g, x + 16 + Math.cos(a) * 12, by - 18 + Math.sin(a) * 12, x + 16 + Math.cos(a) * 15, by - 18 + Math.sin(a) * 15, 'rgba(90,70,50,0.6)', 0.5); }
       box(g, x + 7, by - 44, 18, 11, 2.6, col, K, 0.8);
       txt(g, rd.line, x + 16, by - 38.2, 7.4, '#ffffff');
+      return;
+    }
+    if (type === 'cablecar') {
+      // teleferik istasyonu: kırmızı çatılı küçük bina, önünde halat kasnağı
+      box(g, x + 1, by - 26, 30, 26, 2, grad(g, 0, by - 26, 0, by, [[0, '#f0e8d4'], [1, '#cfc4a8']]), K, 0.8);
+      poly(g, [x - 3, by - 26, x + 16, by - 40, x + 35, by - 26], col, K, 0.8);
+      box(g, x + 11, by - 17, 10, 17, 1, '#2c3548', K, 0.6);
+      circle(g, x + 16, by - 33, 2.6, '#e8d8a8', K, 0.5);
+      txt(g, 'TELEFERİK', x + 16, by - 22.6, 4.4, '#7a2a24');
+      return;
+    }
+    if (type === 'elevator') {
+      // cam lobi kapısı: çelik çerçeve, mavi cam, üstünde kat göstergesi
+      box(g, x + 2, by - 36, 28, 36, 2, '#5a6270', K, 0.8);
+      box(g, x + 5, by - 33, 22, 33, 1, grad(g, 0, by - 33, 0, by, [[0, '#9ec6e4'], [1, '#365677']]), K, 0.5);
+      lin(g, x + 16, by - 33, x + 16, by, 'rgba(240,248,255,0.8)', 1);
+      box(g, x + 10, by - 44, 12, 7, 1.6, '#10151f', K, 0.6);
+      txt(g, '0', x + 16, by - 40.4, 5.6, '#7cff6a');
       return;
     }
     if (type === 'metrobus' || type === 'tram') {
@@ -384,6 +582,21 @@
   function drawExit(g, rd, x, y, t) {
     const type = rd ? rd.type : 'metro', col = rd ? rd.col : '#2fa84f', by = y + 16;
     if (type === 'metro') { A.drawEscalator(g, x, y, t, col); return; }
+    if (type === 'elevator') {
+      box(g, x - 2, by - 38, 26, 38, 2, '#5a6270', K, 0.8);
+      box(g, x + 1, by - 35, 20, 35, 1, grad(g, 0, by - 35, 0, by, [[0, '#cfe8f6'], [1, '#6a96b8']]), K, 0.5);
+      lin(g, x + 11, by - 35, x + 11, by, 'rgba(240,248,255,0.8)', 1);
+      box(g, x - 2, by - 48, 26, 8, 1.8, col, K, 0.7);
+      txt(g, 'TERAS', x + 11, by - 44, 5.4, '#ffffff');
+      return;
+    }
+    if (type === 'cablecar') {
+      box(g, x - 2, by - 28, 30, 28, 2, grad(g, 0, by - 28, 0, by, [[0, '#f0e8d4'], [1, '#cfc4a8']]), K, 0.8);
+      poly(g, [x - 5, by - 28, x + 13, by - 42, x + 31, by - 28], col, K, 0.8);
+      box(g, x + 8, by - 18, 10, 18, 1, '#2c3548', K, 0.6);
+      txt(g, 'PIERRE LOTI', x + 13, by - 23.4, 3.8, '#7a2a24');
+      return;
+    }
     const stone = type === 'funicular';
     poly(g, [x - 4, by, x + 6, by, x + 36, by - 34, x + 36, by - 22, x + 10, by + 0], stone ? '#8a6a52' : '#a8adb6', K, 0.8);
     g.save();
@@ -824,8 +1037,8 @@
   }
 
   // odanın karoları: sokakta kaldırım, yer altında peron
-  const tiles = (rd) => (rd && (rd.type === 'minibus' || rd.type === 'taxi') ? 16 : A.METRO);
+  const tiles = (rd) => (rd && (rd.type === 'minibus' || rd.type === 'taxi' || rd.type === 'cablecar' || rd.type === 'elevator') ? 16 : A.METRO);
 
-  root.BA_RIDE = { HT, ROAD, under, drawVehicle, drawGate, drawExit, streetLine, funiLine, funiBed, tiles, sign, scene };
+  root.BA_RIDE = { HT, ROAD, under, drawVehicle, drawProps, drawGate, drawExit, streetLine, funiLine, funiBed, tiles, sign, scene };
   void SC;
 })(window);

@@ -22,7 +22,7 @@ def house(c, x0, x1, top, base=12):
 
 
 # ---------------------------------------------------------------- 8-1
-def bolum_8_1():
+def bolum_8_1(room=None):
     W, Hm = 176, 14
     c = Canvas(W, Hm)
     ground = lambda x0, x1, top: c.rect(x0, top, x1, Hm - 1, '#')
@@ -60,6 +60,8 @@ def bolum_8_1():
     #      kısa bir ip, üstündeki çay bloğuna sekip kafa atılır
     # an: Balat'ta gece hamur yoğuran bir fırın camı (okra ışık, içeride fırıncı) @ 81,8
     c.put(76, 10, 'Q')
+    c.put(72, 10, 'E')                           # Balat'ın teleferik istasyonu: kabinin tavanına çıkılır (bonus biniş)
+    c.put(91, 10, 'R')                           # Pierre Loti'nin alt terası; biniş burada biter
     c.row(9, range(78, 84, 2), 'b')
     ip(85, 89, 9)
     c.put(87, 4, 'U')
@@ -91,7 +93,10 @@ def bolum_8_1():
     c.put(166, 8, 'e')
     c.put(171, 8, 'G')                           # yokuşun tepesindeki meydan; merdivensiz
     c.rect(W - 1, 0, W - 1, Hm - 1, '=')
-    return {'map': c.rows(), 'objs': c.objs, 'blok': 'ev'}
+    if room is None:
+        return {'map': c.rows(), 'objs': c.objs, 'blok': 'ev'}
+    rows = [r + room[y] for y, r in enumerate(c.rows())]
+    return {'map': rows, 'room': W, 'objs': c.objs, 'blok': 'ev'}
 
 
 # ---------------------------------------------------------------- 8-2
@@ -194,4 +199,4 @@ def bolum_8_3():
 
 
 def build(sec, room=None):
-    return [bolum_8_1, bolum_8_2, bolum_8_3][sec]()
+    return [lambda: bolum_8_1(room), bolum_8_2, bolum_8_3][sec]()
