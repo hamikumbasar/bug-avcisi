@@ -197,6 +197,12 @@
         // füniküler: eğik rayda varış noktasına (sol üst köşe) kadar
         p.ya = p.yb = p.y;
         if (p.train && G.rideEnd) { p.b = G.rideEnd.x; p.yb = G.rideEnd.y; }
+        // çok noktalı yol: [x, y, bekleme sn, hız çarpanı] (oda sütunu, aracın sol üst köşesi); durakta kapılar açılır
+        if (p.train && L.ride && L.ride.way && G.room) {
+          p.way = L.ride.way.map(([wx, wy, dw, k]) => ({ x: G.room.x0 + wx, y: G.room.y0 + wy, dw: dw || 0, k: k || 1 }));
+          const last = p.way[p.way.length - 1];
+          p.b = last.x; p.yb = last.y; p.wi = 0; p.dw = 0;
+        }
       } else {
         p.a = p.y; p.b = p.y + 4; p.sp = 1.6; p.dir = 1;
       }
@@ -1769,6 +1775,28 @@
     G.camY = clamp(G.camY, 0, G.H - VHT);
   }
 
+  // Çok noktalı yol: sıradaki noktaya doğru gider; bekleme süresi olan noktada (durak, ışık, geçit) durup bekler,
+  // son noktada kalır. Hız çarpanı o parçanın hızını belirler (yokuş, trafik); duracağı noktaya yavaşlayarak yanaşır.
+  function trainWay(G, pl, dt) {
+    if (pl.state === 'dwell') {
+      pl.dw -= dt; pl.v = 0;
+      if (pl.dw <= 0) { pl.state = 'go'; pl.wi++; ev(G, 'train'); }
+      return;
+    }
+    const t = pl.way[pl.wi], last = pl.wi === pl.way.length - 1;
+    const dx = t.x - pl.x, dy = t.y - pl.y, dist = Math.hypot(dx, dy);
+    const vmax = pl.sp * t.k;
+    const want = last || t.dw > 0 ? Math.min(vmax, Math.sqrt(2 * TRAIN_ACC * dist) + 0.15) : vmax;
+    pl.v = approach(pl.v, want, TRAIN_ACC * (want < pl.v ? 1.6 : 1) * dt);
+    const step = pl.v * dt;
+    if (step >= dist - 1e-6) {
+      pl.x = t.x; pl.y = t.y;
+      if (last) { pl.v = 0; pl.state = 'stop'; ev(G, 'trainstop'); }
+      else if (t.dw > 0) { pl.state = 'dwell'; pl.dw = t.dw; pl.v = 0; ev(G, 'trainstop'); }
+      else pl.wi++;
+    } else { pl.x += dx / dist * step; pl.y += dy / dist * step; }
+  }
+
   // ---------------- metro geçişi ----------------
   function updateWarp(G, dt) {
     const w = G.warp, p = G.player;
@@ -1780,7 +1808,7 @@
         w.moved = true; G.area = 'room'; w.clip = null;
         p.x = G.room.x0 + 2.1; p.y = G.room.y0 + 2.05; p.onGround = false; p.plat = null; p.carry = 0; p.carryT = null;
         for (const pl of G.plats) if (pl.train) {
-          pl.x = pl.a; pl.y = pl.ya; pl.v = 0; pl.state = 'wait'; pl.wt = 0;
+          pl.x = pl.a; pl.y = pl.ya; pl.v = 0; pl.state = 'wait'; pl.wt = 0; pl.wi = 0; pl.dw = 0;
           if (!G.room.under) { p.y = pl.ya - p.h; p.onGround = true; } // sokakta durağın üstünde başla
         }
         G.cam = G.room.x0; G.camY = G.room.y0; G.room.used = true;
@@ -2861,6 +2889,8 @@
           // oyuncu tavanda yarım saniye durunca kapılar kapanır, tren kalkar
           pl.wt = p.plat === pl && !p.dead ? pl.wt + dt : 0;
           if (pl.wt > 0.5) { pl.state = 'go'; ev(G, 'train'); }
+        } else if (pl.way && (pl.state === 'go' || pl.state === 'dwell')) {
+          trainWay(G, pl, dt);
         } else if (pl.state === 'go') {
           const left = pl.b - pl.x;
           pl.v = Math.min(pl.sp, pl.v + TRAIN_ACC * dt, Math.sqrt(2 * TRAIN_ACC * Math.max(0, left)) + 0.15);

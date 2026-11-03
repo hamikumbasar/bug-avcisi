@@ -462,6 +462,27 @@
       spr(P.portalL, ha - 2, 0, rc); spr(P.portalR, hb - 38, 0, rc);
       spr(P.signA, 30, 57, rc); spr(P.mapA, 134, 114, rc); spr(P.signA, ha - 116, 57, rc);
       spr(P.signB, hb + 44, 57, rc); spr(P.mapB, hb + 150, 114, rc); spr(P.signB, rw - 30 - P.signB.lw, 57, rc);
+      for (const pr of rd.props || []) {
+        const s0 = pr.x * TS, s1 = pr.x1 * TS;
+        if (pr.k === 'station') {
+          // ara istasyon: tünelin ortasında peron salonu; trenin durduğu yerde isim tabelası
+          strip(P.hall, s0, s1, rc);
+          spr(P.portalR, s0 - 38, 0, rc); spr(P.portalL, s1 - 2, 0, rc);
+          const sg = RD.sign(pr.name, rd.line, rd.col); spr(sg, (s0 + s1) / 2 - sg.lw / 2, 57, rc);
+        } else if (pr.k === 'deniz') {
+          // Boğaz'ın altı: ışıklar söner, yalnız tünel lambaları ve tavandaki mavi su parıltısı kalır
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          const X0 = (s0 - rc) * S, X1 = (s1 - rc) * S, f = 40 * S;
+          const gr = ctx.createLinearGradient(X0, 0, X1, 0);
+          gr.addColorStop(0, 'rgba(0,4,18,0)'); gr.addColorStop(Math.min(0.5, f / Math.max(1, X1 - X0)), 'rgba(0,4,18,0.78)');
+          gr.addColorStop(1 - Math.min(0.5, f / Math.max(1, X1 - X0)), 'rgba(0,4,18,0.78)'); gr.addColorStop(1, 'rgba(0,4,18,0)');
+          ctx.fillStyle = gr; ctx.fillRect(X0, 0, X1 - X0, canvas.height);
+          ctx.fillStyle = 'rgba(70,140,220,0.16)'; ctx.fillRect(X0 + f, 0, X1 - X0 - 2 * f, 6 * S);
+          ctx.setTransform(S, 0, 0, S, 0, 0);
+        }
+      }
+    } else if (rd.type === 'cablecar' || rd.type === 'elevator') {
+      backdrop(G.place, cam, 0, 0, 99, 99);
     } else if (rd.type === 'funicular') {
       const P = RD.funiLine(rd, VH);
       strip(P.tunnel, ha, hb, rc); strip(P.hall, 0, ha, rc); strip(P.hall, hb, rw, rc);
@@ -492,7 +513,7 @@
   // önde kalan parçalar: sokakta bordür/bariyer, Tünel'de rampa (düşen oyuncu arkasında kaybolur)
   function rideFront(G, cam) {
     const rd = G.L.ride;
-    if (!rd || rd.type === 'metro') return;
+    if (!rd || rd.type === 'metro' || rd.type === 'cablecar' || rd.type === 'elevator') return;
     const r = G.room, rc = cam - r.x0 * TS, tr = G.plats.find((q) => q.train);
     if (rd.type === 'funicular') {
       if (!tr) return;
@@ -701,6 +722,7 @@
       const rd = G.L.ride;
       for (const m of [G.metroIn, G.metroOut]) if (m && m.x > G.cam - 3 && m.x < G.cam + 18) RD.drawGate(ctx, rd, m.x * TS, m.y * TS, app.t);
       const ex = G.room.exit;
+      if (G.area === 'room') RD.drawProps(ctx, rd, G, TS, app.t);
       if (ex && G.area === 'room') RD.drawExit(ctx, rd, ex.x * TS, ex.y * TS, app.t);
       // girişin üstünde dururken aşağı ok
       const p = G.player, mi = G.metroIn;

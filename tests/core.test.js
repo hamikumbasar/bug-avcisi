@@ -348,7 +348,7 @@ const flat = (w, extraRows) => {
     const back = G.area === 'main' && !p.dead && p.onGround && G.camY >= G.camLo[cx] - 0.01 && G.camY <= G.camHi[cx] + 0.01;
     if (inRoom && back) good++;
   });
-  ok(n === 11 && good === n, `bütün metro girişleri odaya iner, çıkıştan yukarı çıkılır (${good}/${n})`);
+  ok(n === 12 && good === n, `bütün metro girişleri odaya iner, çıkıştan yukarı çıkılır (${good}/${n})`);
 }
 
 // ---------- bonus binişleri: duraktan araca bin, yolculuk, öbür duraktan çık ----------
@@ -360,9 +360,10 @@ const flat = (w, extraRows) => {
     return G;
   };
   const rides = LV.map((L, i) => [L, i]).filter(([L, i]) => i < NL && L.room);
-  ok(rides.length === 11 && rides.every(([L]) => L.ride && L.ride.w && L.ride.v), `11 bonus binişinin hepsinde araç bilgisi var (${rides.length})`);
+  ok(rides.length === 12 && rides.every(([L]) => L.ride && L.ride.w && L.ride.v && L.ride.way && L.ride.way.length), `12 bonus binişinin hepsinde araç bilgisi ve yol noktaları var (${rides.length})`);
+  ok(new Set(rides.map(([L]) => JSON.stringify(L.ride.way) + JSON.stringify(L.ride.props))).size === rides.length, 'her binişin yolu ve sahne öğeleri birbirinden farklı');
   const kinds = new Set(rides.map(([L]) => L.ride.type));
-  ok(['metro', 'metrobus', 'minibus', 'tram', 'taxi'].every((k) => kinds.has(k)) && kinds.size === 5, `beş araç türü de var (${[...kinds].join(', ')})`);
+  ok(['metro', 'metrobus', 'minibus', 'tram', 'taxi', 'funicular', 'cablecar', 'elevator'].every((k) => kinds.has(k)) && kinds.size === 8, `sekiz araç türü de var (${[...kinds].join(', ')})`);
   // kolay: binişlerde düşman yok
   let foes = 0;
   for (const [, i] of rides) { const G = BA.loadStage(BA.newRun(), i); foes += G.spawns.filter((s) => s.x >= G.room.x0).length; }
@@ -386,7 +387,7 @@ const flat = (w, extraRows) => {
     ok(air && p.plat === tr && Math.abs(p.x - tr.x - rel0) < 0.6 && v0 > 4, `giden araçta zıplayınca yine araca inildi (kayma ${(p.x - tr.x - rel0).toFixed(2)})`);
     let maxV = 0;
     run(G, (g) => { maxV = Math.max(maxV, tr.v); g.player.inv = 9; return {}; }, 25, () => tr.state === 'stop');
-    ok(tr.state === 'stop' && tr.x === tr.b && maxV <= L.ride.v + 1e-6, 'araç öbür durağa yanaşıp durdu');
+    ok(tr.state === 'stop' && tr.x === tr.b && maxV <= L.ride.v * Math.max(...L.ride.way.map((q) => q[3] || 1)) + 1e-6, 'araç öbür durağa yanaşıp durdu');
     ok(p.plat === tr && !p.dead && G.area === 'room', 'oyuncu tüm yol boyunca aracın üstünde kaldı');
     run(G, { right: true }, 4, (g) => !!g.warp);
     ok(G.warp && G.warp.kind === 'out' && !G.warp.fall, 'öbür duraktan çıkışa girildi');
@@ -400,7 +401,7 @@ const flat = (w, extraRows) => {
       const G = enter(idx), p = G.player, tr = G.plats.find((q) => q.train), y0 = tr.y;
       run(G, (g) => { g.player.inv = 9; return { right: g.player.x < tr.x + tr.w / 2 }; }, 3, (g) => g.player.plat === tr && Math.abs(g.player.x - (tr.x + tr.w / 2)) < 1.2);
       run(G, (g) => { g.player.inv = 9; return {}; }, 40, () => tr.state === 'stop');
-      const climbed = L.ride.type === 'funicular' ? tr.y < y0 - 3.5 : tr.y === y0;
+      const climbed = ['funicular', 'cablecar', 'elevator'].includes(L.ride.type) ? tr.y < y0 - 3.5 : tr.y === y0;
       run(G, (g) => { g.player.inv = 9; return { right: true }; }, 5, (g) => !!g.warp);
       const exited = G.warp && G.warp.kind === 'out' && !G.warp.fall;
       run(G, NONE, 2.5);

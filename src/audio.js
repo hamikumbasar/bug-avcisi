@@ -177,6 +177,16 @@
           for (const d of [0, 0.32]) { osc('sine', 1568, t + d, 0.6, 0.06, B); osc('sine', 2093, t + d, 0.35, 0.025, B); osc('sine', 3136, t + d, 0.2, 0.012, B); }
           osc('sine', 180, t + 0.7, 3, 0.03, B, 3.4, 0.6);                      // elektrik motoru vınlaması
           lp = [120, 260, 0.1];
+        } else if (k === 'cablecar') {
+          // kabin kapısı gıcırtısı, istasyon zili; sonra halat makarasının tıkırtılı uğultusu
+          noise(t, 0.4, 0.07, 1800, B, true); osc('sine', 1046, t + 0.4, 0.7, 0.05, B); osc('sine', 1568, t + 0.4, 0.4, 0.02, B);
+          osc('sawtooth', 62, t + 0.9, 4, 0.02, B, 1.5, 0.7);
+          lp = [150, 300, 0.1]; start = 0.9;
+        } else if (k === 'elevator') {
+          // kat gongu ve düşük motor sesi
+          osc('sine', 1318, t, 0.9, 0.06, B); osc('sine', 988, t + 0.3, 1.1, 0.06, B);
+          osc('sawtooth', 52, t + 0.7, 3.2, 0.02, B, 1.2, 0.9);
+          lp = [90, 170, 0.08]; start = 0.7;
         } else if (k === 'funicular') {
           osc('sine', 880, t, 1.6, 0.07, B); osc('sine', 1760, t, 0.8, 0.02, B); osc('sine', 1318, t, 1.2, 0.025, B);
           osc('sawtooth', 75, t + 0.8, 4, 0.016, B, 1.3, 0.8);                    // kablo makarası
@@ -197,6 +207,8 @@
         else if (k === 'metrobus' || k === 'minibus') { noise(t, 0.7, 0.13, 2400, B, true); osc('sine', 988, t + 0.7, 0.4, 0.05, B); }
         else if (k === 'taxi') { osc('sine', 1900, t, 0.35, 0.03, B, 0.85); noise(t, 0.3, 0.06, 1800, B, true); }
         else if (k === 'tram') { noise(t, 0.6, 0.06, 3000, B, true); osc('sine', 1568, t + 0.5, 0.5, 0.05, B); osc('sine', 2093, t + 0.5, 0.3, 0.02, B); }
+        else if (k === 'cablecar') { noise(t, 0.5, 0.06, 1600, B, true); osc('sine', 1046, t + 0.3, 0.9, 0.05, B); }
+        else if (k === 'elevator') { osc('sine', 1568, t, 0.5, 0.06, B); osc('sine', 1976, t + 0.18, 0.7, 0.05, B); }
         else if (k === 'funicular') { osc('sine', 880, t + 0.2, 1.4, 0.06, B); osc('sine', 1318, t + 0.2, 1, 0.02, B); noise(t, 0.5, 0.05, 2600, B, true); }
         break;
       }
