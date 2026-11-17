@@ -1447,7 +1447,7 @@
 
   // ---------------- hatıra parçaları (her dünyadan bir tane) ----------------
   // v2.3: her dünyanın parçası o dünyada şehri çalışır tutanlardan birine aittir (Maslak'tan Ümraniye'ye sırayla)
-  const PIECES = ['cekcek', 'jeton', 'etiket', 'palamar', 'sigorta', 'ampul', 'firca', 'cay', 'elfeneri', 'talas', 'radyo', 'ekmek'];
+  const PIECES = ['cekcek', 'jeton', 'etiket', 'palamar', 'sigorta', 'ampul', 'cay', 'firca', 'elfeneri', 'talas', 'radyo', 'ekmek'];
   // buhar: iki ince kıvrım (çay ve ekmek)
   function steam(g, y, t) {
     g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 0.5;

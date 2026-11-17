@@ -768,8 +768,8 @@
 
 
 
-  // ================= 8 EYÜP (kaynak çizimler; places2.js'te gece yarısı hâlleri) =================
-  // Haliç Kıyısı (8-3 Tepe'nin uzak planı): ikindi ışığında Haliç Metro Köprüsü, tepede Süleymaniye; önde eski tersane, vinçler, sandallar
+  // ================= 7 EYÜP (kaynak çizimler; places2.js'te gece yarısı hâlleri) =================
+  // Haliç Kıyısı (7-3 Tepe'nin uzak planı): ikindi ışığında Haliç Metro Köprüsü, tepede Süleymaniye; önde eski tersane, vinçler, sandallar
   DR.halicKiyisi = {
     sky: { stops: [[0, '#7ab4e4'], [0.6, '#f0d8b0'], [1, '#ffe8c8']], sun: [380, 140, 13, '#fff0c8'] },
     far(g) {
@@ -808,7 +808,7 @@
     },
   };
 
-  // Eyüp-Balat (8-1 ve 8-2'nin kaynağı): gün batımı; Pierre Loti tepesine teleferik, Fener Rum Lisesi'nin kırmızı tuğlası, renk renk Balat evleri
+  // Eyüp-Balat (7-1 ve 7-2'nin kaynağı): gün batımı; Pierre Loti tepesine teleferik, Fener Rum Lisesi'nin kırmızı tuğlası, renk renk Balat evleri
   DR.eyupBalat = {
     sky: { stops: [[0, '#4a3a8a'], [0.45, '#d8708a'], [0.8, '#f8a870'], [1, '#ffd09a']], sun: [90, 160, 16, '#ffe0a8'] },
     far(g) {
@@ -865,8 +865,8 @@
     },
   };
 
-  // ================= 7 KÖPRÜ =================
-  // Halatlar (7-2'nin kaynağı): köprünün taşıyıcı halatlarında, bulut hizasında; aşağıda uzak Boğaz, karşıda öbür kule
+  // ================= 8 KÖPRÜ =================
+  // Halatlar (8-2'nin kaynağı): köprünün taşıyıcı halatlarında, bulut hizasında; aşağıda uzak Boğaz, karşıda öbür kule
   DR.halatlar = {
     sky: { stops: [[0, '#5aa6e2'], [0.55, '#b8dcf4'], [0.85, '#f4dcb8'], [1, '#f8e4c4']], sun: [420, 60, 12, '#fff6dc'] },
     far(g) {
@@ -900,7 +900,7 @@
     },
   };
 
-  // 7-3 Tepe: gece köprü kulesinin tepesi; aşağıda iki yakanın ışıkları, kırmızı ikaz lambaları, renkli LED'ler
+  // 8-3 Tepe: gece köprü kulesinin tepesi; aşağıda iki yakanın ışıkları, kırmızı ikaz lambaları, renkli LED'ler
   DR.kopruTepe = {
     sky: { stops: [[0, '#04081c'], [0.6, '#121848'], [1, '#26245a']], moon: [60, 50, 11], stars: 90 },
     far(g) {

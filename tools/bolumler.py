@@ -47,7 +47,7 @@ import sanayi  # noqa: E402  Sanayi
 import camlica  # noqa: E402  Çamlıca
 import umraniye  # noqa: E402  Ümraniye
 import binisler as BIN  # noqa: E402  bonus binişlerinin odaları
-HAND = {0: maslak, 1: karakoy, 2: sisli, 3: uskudar, 4: atasehir, 5: yerebatan, 6: kopru, 7: eyup, 8: sile, 9: sanayi, 10: camlica,
+HAND = {0: maslak, 1: karakoy, 2: sisli, 3: uskudar, 4: atasehir, 5: yerebatan, 6: eyup, 7: kopru, 8: sile, 9: sanayi, 10: camlica,
         11: umraniye}   # elle tasarlanan dünyalar; öteki dünyalar üretilir
 
 H = 14
@@ -74,12 +74,12 @@ WORLDS = [
     {'name': 'Yerebatan', 'sub': 'Sarnıç', 'enemies': 'evo', 'boss': 'sizinti', 'boss_name': 'Bellek Sızıntısı', 'seed': 4, 'dpos': 5,
      'saat': ['gece', 'gece', 'gece'], 'yer': ['sarnic', 'medusa', 'karanlikSu'],
      'sections': ['Sütunlar', 'Medusa', 'Karanlık Su']},
-    {'name': 'Köprü', 'sub': 'Boğaz Köprüsü', 'enemies': 'msv', 'boss': 'ddos', 'boss_name': 'DDoS Bulutu', 'seed': 7, 'dpos': 6,
-     'saat': ['gece', 'gece', 'gece'], 'yer': ['kopruGece', 'halatlarGece', 'kopruTepe'],
-     'sections': ['Ayak', 'Halatlar', 'Tepe']},
     {'name': 'Eyüp', 'sub': 'Gece yarısı', 'enemies': 'e', 'boss': None, 'boss_name': None, 'seed': 14, 'dpos': 3.5,
      'saat': ['geceyarisi', 'geceyarisi', 'geceyarisi'], 'yer': ['balatGece', 'teleferik', 'tepe'],
      'sections': ['Balat Yokuşu', 'Teleferik', 'Tepe']},
+    {'name': 'Köprü', 'sub': 'Boğaz Köprüsü', 'enemies': 'msv', 'boss': 'ddos', 'boss_name': 'DDoS Bulutu', 'seed': 7, 'dpos': 6,
+     'saat': ['geceyarisindanSonra', 'geceyarisindanSonra', 'geceyarisindanSonra'], 'yer': ['kopruGece', 'halatlarGece', 'kopruTepe'],
+     'sections': ['Ayak', 'Halatlar', 'Tepe']},
     {'name': 'Şile', 'sub': 'Gece yolu', 'enemies': 'emv', 'boss': 'dongu', 'boss_name': 'Sonsuz Döngü', 'seed': 15, 'dpos': 7.5,
      'saat': ['geceyarisindanSonra', 'geceyarisindanSonra', 'geceyarisindanSonra'], 'yer': ['sileYol', 'benzin', 'fener'],
      'sections': ['Gece Yolu', 'Benzin İstasyonu', 'Fener']},
@@ -153,16 +153,16 @@ PLACES = [
         {'parts': ['pillars', 'pillars', 'gap', 'moving', 'loop', 'bridge', 'blocks', 'flat'], 'ceil': 2, 'vert': ['descent', 'climb']},
         {'parts': ['tunnel', 'spikes', 'loop', 'loop', 'gap', 'pillars', 'moving', 'group'], 'ceil': 2},
     ],
-    [  # Köprü
-        {'parts': ['flat', 'blocks', 'gap', 'pillars', 'stairs', 'bridge', 'group', 'moving'], 'vert': ['climb', 'climb']},
-        {'parts': ['bridge', 'bridge', 'moving', 'moving', 'vertical', 'blockgap', 'pillars'], 'vert': ['climb', 'descent']},
-        {'parts': ['pillars', 'pillars', 'moving', 'vertical', 'loop', 'bridge', 'gap']},
-    ],
     [  # Eyüp: oyunun sessiz dünyası; az düşman (yalnız bug), 3. bölüm düşmansız ve süresiz kısa bir tepe yolu
         {'parts': ['slope', 'slope', 'stairs', 'step', 'blocks', 'gap', 'flat'], 'foes': 6,
          'ride': ride('cablecar', '', '#d8343a', 'EYÜP', 'PIERRE LOTI', night=True, plan='teleferik')},
         {'parts': ['flat', 'moving', 'moving', 'gap', 'bridge', 'moving', 'step', 'blocks'], 'foes': 6, 'vert': ['climb', 'climb']},
         {'quiet': True},
+    ],
+    [  # Köprü
+        {'parts': ['flat', 'blocks', 'gap', 'pillars', 'stairs', 'bridge', 'group', 'moving'], 'vert': ['climb', 'climb']},
+        {'parts': ['bridge', 'bridge', 'moving', 'moving', 'vertical', 'blockgap', 'pillars'], 'vert': ['climb', 'descent']},
+        {'parts': ['pillars', 'pillars', 'moving', 'vertical', 'loop', 'bridge', 'gap']},
     ],
     [  # Şile: şehir dışında gece yolu, ıssız benzin istasyonu, fırtınada fener
         {'parts': ['flat', 'blocks', 'gap', 'slope', 'step', 'pillars', 'group', 'blockgap'], 'ride': ride('minibus', '', '#1fb5ad', 'ÜSKÜDAR', 'ŞİLE', night=True, plan='kirlar'), 'vert': ['descent', 'climb']},

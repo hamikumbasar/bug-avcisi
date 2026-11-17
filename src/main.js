@@ -199,7 +199,7 @@
   // ---------- uygulama durumu ----------
   const NW = WORLDS.length, NL = LEVELS.length;
   // her dünyadan sonra gösterilecek ara sahne (v2.0 sırası); son dünyadan sonra 'son'
-  const STORY_AFTER = ['ara1', 'ara4', 'ara8', 'ara2', 'atasehir', 'ara5', 'ara7', 'eyup', 'sile', 'sanayi', 'eve'];
+  const STORY_AFTER = ['ara1', 'ara4', 'ara8', 'ara2', 'atasehir', 'ara5', 'eyup', 'ara7', 'sile', 'sanayi', 'eve'];
   // v2.0 (kayıt sürümü 4): dünya sırası ve hatıra parçaları değişti; ilerleme ve parçalar sıfırlanır, rekor kalır
   if (store.get('ba-kayit-surum', 1) < 4) {
     store.set('ba-ilerleme', 1); store.set('ba-parcalar', new Array(NW).fill(false)); store.set('ba-kayit-surum', 4);
@@ -215,6 +215,19 @@
   // ilerleme, rekor ve altın çarklar kalır
   if (store.get('ba-kayit-surum', 1) < 6) {
     store.set('ba-parcalar', new Array(NW).fill(false)); store.set('ba-kayit-surum', 6);
+  }
+  // kayıt sürümü 7 (v2.4): Eyüp ile Köprü yer değiştirdi (7. dünya Eyüp, 8. dünya Köprü). O iki dünyanın hatıra parçaları
+  // ve altın çarkları (bölüm sırası 18-20 ↔ 21-23) da yer değiştirir; ilerleme ve rekor kalır
+  if (store.get('ba-kayit-surum', 1) < 7) {
+    const pc = store.get('ba-parcalar', new Array(NW).fill(false));
+    [pc[6], pc[7]] = [pc[7], pc[6]]; store.set('ba-parcalar', pc);
+    const g = store.get('ba-altin', {}), h = Object.assign({}, g);
+    for (let k = 0; k < 3; k++) {
+      delete h[18 + k]; delete h[21 + k];
+      if (g[18 + k] !== undefined) h[21 + k] = g[18 + k];
+      if (g[21 + k] !== undefined) h[18 + k] = g[21 + k];
+    }
+    store.set('ba-altin', h); store.set('ba-kayit-surum', 7);
   }
   const app = {
     screen: 'title', menu: 0, menuItems: [], t: 0, S: null, G: null, introT: 0, overT: 0, endT: 0,
@@ -1488,7 +1501,7 @@
   // dünyaların haritadaki yerleri (kutuya göre 0..1, v2.0 sırası): Maslak, Tünel (Karaköy, Haliç'in ağzında kuzey kıyı),
   // Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp, Şile, Sanayi (Dudullu), Çamlıca, Ümraniye.
   // Şile haritanın çok doğusunda kalır: Karadeniz kıyısında kenarda, yön okuyla.
-  const ROUTE = [[0.46, 0.22], [0.505, 0.64], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.635, 0.46], [0.36, 0.58], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6]];
+  const ROUTE = [[0.46, 0.22], [0.505, 0.64], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.36, 0.58], [0.635, 0.46], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6]];
   const W_SILE = 8, W_CAMLICA = 10, W_HOME = 11;
   const STRAIT = [[0.67, -0.02], [0.69, 0.12], [0.63, 0.28], [0.645, 0.4], [0.625, 0.5], [0.605, 0.62], [0.585, 0.72], [0.575, 0.84]];
   const mapCache = ART.cache();

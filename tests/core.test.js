@@ -724,10 +724,10 @@ function arenaLevel(boss, shape, width, opt) {
   run(G, (g) => { g.player.inv = 99; return {}; }, 8, (g) => { if (g.boss.open === 'R') stun = true; return stun; });
   ok(stun && b.L.state === 'freeze', 'ikinci evrede sırası gelen gövde hücum etti, uca çarpınca kilidi açıldı');
 }
-// ---------- sessiz bölüm (8-3): süre yok, düşman yok, patron yok; bankta biter ----------
+// ---------- sessiz bölüm (7-3, Eyüp'ün tepesi): süre yok, düşman yok, patron yok; bankta biter ----------
 {
   const qs = LV.map((L, i) => [L, i]).filter(([L, i]) => i < NL && L.quiet);
-  ok(qs.length === 1 && qs[0][1] === 7 * 3 + 2, `tek sessiz bölüm 8-3 (${qs.map(([L]) => L.world + '-' + L.section).join(', ')})`);
+  ok(qs.length === 1 && qs[0][1] === 6 * 3 + 2, `tek sessiz bölüm 7-3 (${qs.map(([L]) => L.world + '-' + L.section).join(', ')})`);
   const bosses = new Set(LV.slice(0, NL).filter((L) => L.boss).map((L) => L.boss));
   ok(bosses.size === 11 && !bosses.has('glitch') && bosses.has('kilit') && !bosses.has('truva'), `11 patron (Kilitlenme var, Truva Atı yok), Glitch kullanılmıyor (${bosses.size})`);
   const idx = qs[0][1];

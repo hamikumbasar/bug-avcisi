@@ -155,8 +155,9 @@
 
   // ---------------- iki ışık: ekranın soğuk mavisi, şehrin okrası ----------------
   // ekranın yüzdeki ışığı (1 = yalnız ekran, 0 = yalnız şehir); dünya dünya azalır
-  const SCREEN = { giris: 1, ara1: .9, ara4: .8, ara8: .7, ara2: .55, atasehir: .5, ara5: .35, ara7: .25,
-                   eyup: 0, sile: .12, sanayi: .08, eve: .04, son: 0 };
+  // (dünya sırasıyla; Eyüp'te sıfır, köprüdeki otobüste kısa bir dönüş: laptopu yeniden açar ama erken kapatır)
+  const SCREEN = { giris: 1, ara1: .9, ara4: .8, ara8: .7, ara2: .55, atasehir: .5, ara5: .35, eyup: 0,
+                   ara7: .2, sile: .12, sanayi: .08, eve: .04, son: 0 };
   const SCREEN_COL = '#bfe8ff';
   // yüzde küçük mavi ışık + elde (ya da dizde) ekranın küçük dikdörtgeni; k ile ölçeklenir (0: hiç çizilmez).
   // x, by, h: figürle aynı; o.dir (1 sağa), o.pose ('stand' | 'sit' | 'desk' | 'walk'), o.look ('down' baş eğik)

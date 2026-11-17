@@ -164,8 +164,8 @@
     },
   });
 
-  // ================= 7 KÖPRÜ (gece) =================
-  // 7-1 Ayak: köprü gece; tabliyede ve halatta renkli ışıklar, kıyıda yanan pencereler
+  // ================= 8 KÖPRÜ (gece) =================
+  // 8-1 Ayak: köprü gece; tabliyede ve halatta renkli ışıklar, kıyıda yanan pencereler
   DR.kopruGece = SC.at(DR.kopru, 'gece', {
     farPost(g) {
       g.fillStyle = 'rgba(255,220,170,0.12)'; g.fillRect(16, 146, 480, 9);
@@ -173,7 +173,7 @@
     },
     nearPost(g) { for (const lx of [40, 250, 480]) { glow(g, lx, 185, 16, 'rgb(255,226,150)', 0.6); C(g, lx, 185, 2, '#fff2c0'); } },
   });
-  // 7-2 Halatlar: gece ana halatın üstü; aşağıda Boğaz'ın ışıkları
+  // 8-2 Halatlar: gece ana halatın üstü; aşağıda Boğaz'ın ışıkları
   DR.halatlarGece = SC.at(DR.halatlar, 'gece', {
     sky: SC.skyOf('gece', { moon: [130, 40, 10] }),
     farPost(g) {
@@ -187,8 +187,8 @@
     },
   });
 
-  // ================= 8 EYÜP (gece yarısı) =================
-  // 8-1 Balat Yokuşu: renkli evler gece yarısı; birkaç pencere yanık, sokak lambaları, aydınlatılmış Eyüp Sultan
+  // ================= 7 EYÜP (gece yarısı) =================
+  // 7-1 Balat Yokuşu: renkli evler gece yarısı; birkaç pencere yanık, sokak lambaları, aydınlatılmış Eyüp Sultan
   DR.balatGece = SC.at(DR.eyupBalat, 'geceyarisi', {
     farPost(g) { const base = hillsY(150, 44, 721); glow(g, 420, base(420) - 18, 46, 'rgb(255,226,170)', 0.22); },
     nearPost(g) {
@@ -208,7 +208,7 @@
     },
   });
 
-  // 8-2 Teleferik: Eyüp'ten tepeye çıkan teleferik; yamaçta serviler ve eski mezar taşları, tepede istasyon
+  // 7-2 Teleferik: Eyüp'ten tepeye çıkan teleferik; yamaçta serviler ve eski mezar taşları, tepede istasyon
   DR.teleferik = {
     sky: SC.skyOf('geceyarisi', { moon: [90, 40, 10] }),
     far: SC.tinted(DR.eyupBalat.far, SC.LIGHT.geceyarisi.mul, {
@@ -250,7 +250,7 @@
     },
   };
 
-  // 8-3 Tepe: gece yarısı, sade; aşağıda Haliç ve köprünün ışıkları. Tepede (oyunda) bir bank
+  // 7-3 Tepe: gece yarısı, sade; aşağıda Haliç ve köprünün ışıkları. Tepede (oyunda) bir bank
   DR.tepe = {
     sky: SC.skyOf('geceyarisi', { stars: 150, moon: [380, 40, 12] }),
     far: halicNight,
@@ -729,7 +729,7 @@
     rect(g, bx - 16, 207 + bob, 32, 1.2, '#8a5a34');
     g.strokeStyle = 'rgba(255,200,140,0.35)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(tx - 6, 213.6); g.lineTo(tx - 2, 213.6); g.moveTo(tx + 2, 213.8); g.lineTo(tx + 7, 213.8); g.stroke();
   });
-  // 7-2 Halatlar: kafa lambalı bakımcı ana halatın üstünde yürür, durup kelepçelere bakar
+  // 8-2 Halatlar: kafa lambalı bakımcı ana halatın üstünde yürür, durup kelepçelere bakar
   moment('halatlarGece', (g, t) => {
     const y = (x) => 96 - Math.pow((x - 256) / 256, 2) * 66;
     const T = t / 8, k = Math.floor(T), f = T % 1, walk = f < 0.5, x = ((k * 20 + 20 * ease(f / 0.5)) % 560) - 24, fy = y(x) - 4.2;
@@ -740,7 +740,7 @@
     glowRaw(g, lx + 1, ly - 0.6, 4, 'rgb(255,246,200)', 0.8);
     rect(g, w.sh[0] - 1.4, w.sh[1] + 2, 2.8, 0.8, '#e8f0a0');
   });
-  // 8-1 Balat: gece yarısı bir fırının camında hamur yoğuran fırıncı
+  // 7-1 Balat: gece yarısı bir fırının camında hamur yoğuran fırıncı
   moment('balatGece', (g, t) => {
     const wx = 303, wy = 180, ww = 22, wh = 14, kn = Math.max(0, Math.sin(t * 2.6));
     glowRaw(g, wx + ww / 2, wy + wh, 26, 'rgb(255,200,120)', 0.3);
@@ -871,7 +871,7 @@
     if (col) { glowRaw(g, x0 + 6, y0 + 7, on ? 14 : 8, col, on ? 0.55 : 0.4); C(g, x0 + 6, y0 + 7, 1.7, col); }
   });
 
-  // 7-3 Tepe: yelekli iki işçi çalışma sepetinde kule kirişine çıkıp iner; turuncu ışık yanıp söner
+  // 8-3 Tepe: yelekli iki işçi çalışma sepetinde kule kirişine çıkıp iner; turuncu ışık yanıp söner
   moment('kopruTepe', (g, t) => {
     const x0 = 106, y = 62 + (0.5 + 0.5 * Math.sin(t * 0.32)) * 62, w = 30;
     for (const rx of [x0 + 3, x0 + w - 3]) lin(g, rx, 38, rx, y, 'rgba(210,214,230,0.75)', 0.5);
@@ -885,7 +885,7 @@
     glowRaw(g, x0 + w / 2, y - 9, 9, 'rgb(255,150,40)', 0.2 + 0.45 * p); C(g, x0 + w / 2, y - 8.6, 1.4, p > 0.5 ? '#ffc040' : '#b8741c');
   });
 
-  // 8-3 Tepe: eskiden titreyen sokak lambası sabit yanıyor; değiştiren yok, dayalı merdiven ve alet çantası kalmış
+  // 7-3 Tepe: eskiden titreyen sokak lambası sabit yanıyor; değiştiren yok, dayalı merdiven ve alet çantası kalmış
   moment('tepe', (g, t) => {
     const lx = 140;
     for (const dx of [0, 5]) lin(g, lx + 6 + dx, 214, lx + 2 + dx, 178, '#6a5a44', 0.9);
