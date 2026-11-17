@@ -1,12 +1,12 @@
 """Bug Avcısı: İstanbul — Boğaz Köprüsü'nün elle tasarlanmış üç bölümü (gece).
 
-  7-1 Ayak:     kule ayağında, belli aralıkla esen yan rüzgâr (havadakini tam, yerdekini az iter); arkadan esince
+  8-1 Ayak:     kule ayağında, belli aralıkla esen yan rüzgâr (havadakini tam, yerdekini az iter); arkadan esince
                 uzun atlayış, önden esince kısalır; sert rüzgârda kirişlerin altına sığın. ortada sakin bir ara.
                 gizli yer: kule payandasından arka rüzgârla uçulan kiriş ucu
-  7-2 Halatlar: palindrom (24 satır). A kulesinin tepesinden ana halat boyunca köprünün ortasına inilir (makaralar
+  8-2 Halatlar: palindrom (24 satır). A kulesinin tepesinden ana halat boyunca köprünün ortasına inilir (makaralar
                 yokuş aşağı kayar), ortadaki bakım iskelesinde hatıra (boya fırçası) durur; öbür yarıda aynı halat
                 B kulesine tırmanılır: kısa dik makaraların tamponu yukarı fırlatır
-  7-3 Tepe:     sarkaç gibi sallanan bakım sepetleri; rüzgârsız durgun duranlar rüzgârla sallanır. DDoS Bulutu
+  8-3 Tepe:     sarkaç gibi sallanan bakım sepetleri; rüzgârsız durgun duranlar rüzgârla sallanır. DDoS Bulutu
                 bölümün ortasında, iki katlı bir arenada (raf yağan paketlere siper); patrondan sonra rüzgâr diner,
                 bölüm sakin bir yürüyüşle biter
 
@@ -20,7 +20,7 @@ def stairs(c, x, n, base, ch='='):
         c.rect(x + i, base - 1 - i, x + i, base - 1, ch)
 
 
-# ---------------------------------------------------------------- 7-1
+# ---------------------------------------------------------------- 8-1
 def bolum_7_1():
     W, Hm, FL = 186, 14, 12
     c = Canvas(W, Hm)
@@ -86,7 +86,7 @@ def bolum_7_1():
     return {'map': c.rows(), 'objs': c.objs, 'blok': 'celik'}
 
 
-# ---------------------------------------------------------------- 7-2
+# ---------------------------------------------------------------- 8-2
 def bolum_7_2():
     """Halatlar. 24 satır: kulelerin tepesi 8. satırda, ana halatın en alçak yeri (bakım iskelesi) 20. satırda."""
     W, Hm = 200, 24
@@ -153,7 +153,7 @@ def bolum_7_2():
     return {'map': c.rows(), 'vcam': vcam, 'objs': c.objs, 'blok': 'celik'}
 
 
-# ---------------------------------------------------------------- 7-3
+# ---------------------------------------------------------------- 8-3
 def bolum_7_3():
     W, Hm, FL = 205, 14, 12
     c = Canvas(W, Hm)

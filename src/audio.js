@@ -267,7 +267,7 @@
       lead: 'C5 - F5 . A5 - G5 F5 | E5 - G5 . C6 - . . | D5 - F5 . A5 - G5 F5 | F5 - D5 . Bb4 - . . | C5 - F5 . A5 - C6 . | Bb5 - A5 . G5 - E5 . | D5 . E5 . F5 . G5 . | F5 - - - . . . .' },
   };
   // dünya sırasıyla şarkılar (v2.0)
-  const WORLD_SONG = ['maslak', 'tunel', 'sisli', 'uskudar', 'atasehir', 'sarnic', 'kopru', 'eyup', 'sile', 'sanayi', 'camlica', 'umraniye'];
+  const WORLD_SONG = ['maslak', 'tunel', 'sisli', 'uskudar', 'atasehir', 'sarnic', 'eyup', 'kopru', 'sile', 'sanayi', 'camlica', 'umraniye'];
   // akor: kök + nitelik. Eskiler (C, Am) üçlü verir; alternatif şarkılar için 7'li ve sus akorlar da okunur
   // (Am7, Fmaj7, Dm9, E7, Bm7b5, Esus4). İlk üç nota her zaman kök, üçlü (ya da sus), beşli: bas ve arpej onlara bakar.
   function chordNotes(ch) {

@@ -485,6 +485,43 @@ const flat = (w, extraRows) => {
   ok(res.every((r) => r[3] === 100), 'yerden değince en düşük bonus: 100');
 }
 
+// ---------- DEPLOY direğine varış: yalnız direğin boyunda ve geldiği yandan ----------
+{
+  // 11-2 Asansör: direk üst katın sol köşesinde; kahraman en alt katta, direğin sütununun altında başlar
+  const idx = LV.findIndex((l) => l.world === 11 && l.section === 2);
+  let G = BA.loadStage(BA.newRun(), idx);
+  G.spawns.length = 0;   // düşmansız: yalnız yürüyüş sınanır
+  run(G, { right: true, run: true }, 3, (gg) => gg.phase === 'clear');
+  ok(G.phase === 'play' && G.player.x > G.goal.x + 4, '11-2: alt katta sağa yürümek DEPLOY etmez');
+  // üst kata sağdan gelen, sola yürüyünce direğe değer ve direğin sağında durur
+  G = BA.loadStage(BA.newRun(), idx);
+  const g = G.goal, p = G.player;
+  G.spawns.length = 0;
+  p.x = g.x + 8; p.y = g.y + g.h - p.h; p.vy = 0; G.camY = G.camLo[g.x];
+  run(G, { left: true }, 4, (gg) => gg.phase === 'clear');
+  ok(g.dir === -1 && G.phase === 'clear' && p.x >= g.x + 1, '11-2: üst katta direğe sağdan varınca DEPLOY, kahraman direğin sağında');
+  // yatay bir denemede direğin çok altından geçen bitirmez, aynı zeminden gelen bitirir
+  const low = custom([
+    '..........................',
+    '..............G...........',
+    '.......=================..',
+    '..........................',
+    '..........................',
+    '..........................',
+    '..........................',
+    '..........................',
+    '..........................',
+    '..........................',
+    '..........................',
+    '.P........................',
+    '##########################',
+    '##########################',
+  ]);
+  G = BA.loadStage(BA.newRun(), low);
+  run(G, { right: true }, 4, (gg) => gg.phase === 'clear');
+  ok(G.phase === 'play', 'direğin 10 karo altından geçmek DEPLOY etmez');
+}
+
 // ---------- gerçek bölümler yüklenir ----------
 {
   for (let k = 0; k < NL; k++) {
@@ -687,10 +724,10 @@ function arenaLevel(boss, shape, width, opt) {
   run(G, (g) => { g.player.inv = 99; return {}; }, 8, (g) => { if (g.boss.open === 'R') stun = true; return stun; });
   ok(stun && b.L.state === 'freeze', 'ikinci evrede sırası gelen gövde hücum etti, uca çarpınca kilidi açıldı');
 }
-// ---------- sessiz bölüm (8-3): süre yok, düşman yok, patron yok; bankta biter ----------
+// ---------- sessiz bölüm (7-3, Eyüp'ün tepesi): süre yok, düşman yok, patron yok; bankta biter ----------
 {
   const qs = LV.map((L, i) => [L, i]).filter(([L, i]) => i < NL && L.quiet);
-  ok(qs.length === 1 && qs[0][1] === 7 * 3 + 2, `tek sessiz bölüm 8-3 (${qs.map(([L]) => L.world + '-' + L.section).join(', ')})`);
+  ok(qs.length === 1 && qs[0][1] === 6 * 3 + 2, `tek sessiz bölüm 7-3 (${qs.map(([L]) => L.world + '-' + L.section).join(', ')})`);
   const bosses = new Set(LV.slice(0, NL).filter((L) => L.boss).map((L) => L.boss));
   ok(bosses.size === 11 && !bosses.has('glitch') && bosses.has('kilit') && !bosses.has('truva'), `11 patron (Kilitlenme var, Truva Atı yok), Glitch kullanılmıyor (${bosses.size})`);
   const idx = qs[0][1];

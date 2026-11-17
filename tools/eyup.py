@@ -1,11 +1,11 @@
 """Bug Avcısı: İstanbul — Eyüp'ün elle tasarlanmış üç bölümü (gece yarısı, oyunun sakin dünyası).
 
-  8-1 Balat Yokuşu: tek uzun fikir: evlerin arasına gerili çamaşır ipleri. Sokak basamak basamak yükselir; ip her
+  7-1 Balat Yokuşu: tek uzun fikir: evlerin arasına gerili çamaşır ipleri. Sokak basamak basamak yükselir; ip her
                     adımda başka bir işe yarar (virüsün üstünden aşırır, ipten ipe tırmandırır, çay bloğuna kafa
                     attırır, avludaki derin ip yüksek bir damdan düşeni üst sokağa fırlatır)
-  8-2 Teleferik:    dikey bölüm: Eyüp'ten Pierre Loti tepesine teleferikle çıkılır (31 satır, kamera yukarı izler);
+  7-2 Teleferik:    dikey bölüm: Eyüp'ten Pierre Loti tepesine teleferikle çıkılır (31 satır, kamera yukarı izler);
                     direğin kolu tavandakini düşürür, ama kolun üstü de basılır (hatıra orada)
-  8-3 Tepe:         sessiz tepe: düşman, süre, DEPLOY yok; yavaş bir yürüyüş, birkaç sürpriz, tepede tek kişilik bank
+  7-3 Tepe:         sessiz tepe: düşman, süre, DEPLOY yok; yavaş bir yürüyüş, birkaç sürpriz, tepede tek kişilik bank
 
 Eyüp'ün imza düşmanı virüs ('v'): yavaş yürür, üstüne basılmaz; ipten sekip üstünden aşılır.
 """
@@ -21,7 +21,7 @@ def house(c, x0, x1, top, base=12):
     c.rect(x0, top, x1, base - 1, '=')
 
 
-# ---------------------------------------------------------------- 8-1
+# ---------------------------------------------------------------- 7-1
 def bolum_8_1(room=None):
     W, Hm = 176, 14
     c = Canvas(W, Hm)
@@ -99,7 +99,7 @@ def bolum_8_1(room=None):
     return {'map': rows, 'room': W, 'objs': c.objs, 'blok': 'ev'}
 
 
-# ---------------------------------------------------------------- 8-2
+# ---------------------------------------------------------------- 7-2
 def pylon(c, x, arm):
     """teleferik direği: kolu kabin tavanının iki üstünde (ayakta duranı düşürür; kolun üstüne basılır)"""
     c.rect(x, arm, x + 1, arm, '=')
@@ -164,7 +164,7 @@ def bolum_8_2():
     return {'map': c.rows(), 'vcam': [[0, 0, Hm - 14]], 'objs': c.objs, 'blok': 'celik'}
 
 
-# ---------------------------------------------------------------- 8-3
+# ---------------------------------------------------------------- 7-3
 def bolum_8_3():
     """Sessiz tepe: düşman, süre, kayıt noktası ve DEPLOY yok; tepedeki tek kişilik bankta biter.
     Yol yürüyerek ve küçük zıplamalarla çıkılır; altınlar yolun kenarındaki küçük sürprizlerde."""
@@ -192,7 +192,7 @@ def bolum_8_3():
     c.put(67, 2, 'g')                            # altın 3: dalın üstünden zıplayınca
     c.rect(75, 8, 104, FL - 1, '=')
     c.row(5, (80, 82, 84), 'b')
-    # an: titreyen sokak lambası burada sabit yanıyor (8-1 ve 8-2'de titriyordu; değiştireni görmeyiz) @ 90,2
+    # an: titreyen sokak lambası burada sabit yanıyor (7-1 ve 7-2'de titriyordu; değiştireni görmeyiz) @ 90,2
     c.put(96, 7, 'W')                            # tek kişilik bank
     c.rect(W - 1, 0, W - 1, Hm - 1, '=')
     return {'map': c.rows(), 'objs': c.objs, 'blok': 'tas'}

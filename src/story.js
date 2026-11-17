@@ -1,7 +1,8 @@
 // Bug Avcısı: İstanbul — yazısız hikâye sahneleri.
 // Kahraman Ümraniye'de, mahalle fırınının üstünde oturan genç bir yazılımcıdır. Bütün geceyi bir deploy ile geçirmiş,
 // şafakta başı ekranda çıkar. Her dünyanın sonunda başını biraz daha kaldırır ve şehri çalışır tutanlardan birini görür;
-// sonunda deploy yeşile döner, laptopu kapatır ve fırının basamağında oturup sokağının çalışmasını seyreder.
+// sonunda kendi binasının çatısında deploy yeşile döner, laptopu kapatır; aşağı iner, fırından ekmek alır ve binasının
+// basamağında oturup sokağının çalışmasını seyreder.
 // Sahnelerde tek kelime yoktur: hikâyeyi ışık, kompozisyon, hareket ve ses anlatır.
 // Işık dili Edward Hopper'dan esinlidir (tablolar kopyalanmaz): sert güneş ve gölge, düz renk alanları,
 // cam arkasında tek başına insanlar, boş sokaklar.
@@ -136,10 +137,14 @@
     A.circle(g, head[0], head[1], hr, o.skin);
     g.save(); g.beginPath(); g.arc(head[0], head[1], hr, 0, TAU); g.clip();
     g.fillStyle = o.hair;
-    if (o.pose === 'back' || o.away) g.fillRect(head[0] - hr, head[1] - hr, hr * 2, hr * 1.5);
+    if (o.pose === 'back' || o.away) g.fillRect(head[0] - hr, head[1] - hr, hr * 2, hr * 2);   // sırttan: baş baştan başa saç
     else { g.beginPath(); g.ellipse(head[0] - hr * 0.35, head[1] - hr * 0.45, hr * 1.05, hr * 0.8, -0.2, 0, TAU); g.fill(); }
     g.restore();
     A.circle(g, head[0], head[1], hr, null);
+    if (o.pose === 'back' || o.away) {   // sırttan: iki yanda kulak, altta dar bir ense (yüz gibi okunmasın)
+      for (const sd of [-1, 1]) A.ellipse(g, head[0] + sd * hr * 0.98, head[1] + hr * 0.1, hr * 0.2, hr * 0.32, o.skin, null);
+      if (o.pose === 'back') A.box(g, head[0] - hr * 0.32, head[1] + hr * 0.8, hr * 0.64, hr * 0.55, hr * 0.15, A.shade(o.skin, -0.12), null);
+    }
     if (o.glasses && o.pose !== 'back' && !o.away) {
       const gy = o.look === 'up' ? head[1] - hr * 0.35 : o.look === 'down' ? head[1] + hr * 0.4 : head[1] + hr * 0.05;
       A.circle(g, head[0] + hr * 0.62, gy, hr * 0.32, 'rgba(210,236,255,0.5)', A.K, Math.max(0.5, 0.9 * u));
@@ -151,8 +156,9 @@
 
   // ---------------- iki ışık: ekranın soğuk mavisi, şehrin okrası ----------------
   // ekranın yüzdeki ışığı (1 = yalnız ekran, 0 = yalnız şehir); dünya dünya azalır
-  const SCREEN = { giris: 1, ara1: .9, ara4: .8, ara8: .7, ara2: .55, atasehir: .5, ara5: .35, ara7: .25,
-                   eyup: 0, sile: .12, sanayi: .08, eve: .04, son: 0 };
+  // (dünya sırasıyla; Eyüp'te sıfır, köprüdeki otobüste kısa bir dönüş: laptopu yeniden açar ama erken kapatır)
+  const SCREEN = { giris: 1, ara1: .9, ara4: .8, ara8: .7, ara2: .55, atasehir: .5, ara5: .35, eyup: 0,
+                   ara7: .2, sile: .12, sanayi: .08, eve: .04, son: 0 };
   const SCREEN_COL = '#bfe8ff';
   // yüzde küçük mavi ışık + elde (ya da dizde) ekranın küçük dikdörtgeni; k ile ölçeklenir (0: hiç çizilmez).
   // x, by, h: figürle aynı; o.dir (1 sağa), o.pose ('stand' | 'sit' | 'desk' | 'walk'), o.look ('down' baş eğik)
@@ -291,6 +297,59 @@
     }
   }
 
+  // Kahramanın binasının çatısı (son sahnenin başı), sabah. Gök ayrı çizilir (güneş ufkun ardından yükselir); bu katman
+  // ufuktan öne: Çamlıca'nın tepesi ve kulesi (sağda), yeni plazalar (solda), mahallenin damları (güneş enerjili
+  // şofbenler, çanak antenler, su depoları, antenler), kendi çatısının parapeti, güvercinlik, su deposu, sardunyalar.
+  function roofBase(b) {
+    SC.pen(null);
+    const hill = '#8a9a84';
+    b.fillStyle = hill; b.beginPath(); b.moveTo(116, 156); b.quadraticCurveTo(196, 110, 256, 120); b.lineTo(256, 158); b.lineTo(116, 158); b.closePath(); b.fill();
+    for (const [px, py, s] of [[150, 142, 0.36], [172, 131, 0.42], [248, 122, 0.38]]) K.fistikCami(b, px, py, s, { crown: A.shade(hill, -0.12), crownL: A.shade(hill, -0.05), bark: A.shade(hill, -0.12) });
+    K.camlicaTower(b, 212, 124, 0.52, { wall: '#d6d2c0', wallD: '#b8b6a4', glass: '#98b0aa', band: '#e4e0cc' });
+    for (const [x, w, h, c] of [[14, 20, 84, '#aebcb8'], [38, 15, 66, '#a2b2ae'], [58, 12, 52, '#b6c2bc']]) {
+      rect(b, x, 156 - h, w, h, c); for (let y = 156 - h + 4; y < 154; y += 5) rect(b, x, y, w, 0.6, A.shade(c, -0.08));
+      rect(b, x + w - 3, 156 - h, 3, h, A.shade(c, -0.1));
+    }
+    const r = A.rng(31), cols = ['#d4c49a', '#a8ae8a', '#c6aa70', '#b8a48a', '#8e5a4a', '#cbbd96'];
+    for (let x = -6; x < VW;) {
+      const w = 30 + r() * 22, top = 152 + r() * 14, c = cols[Math.floor(r() * cols.length)];
+      rect(b, x, top, w, 200 - top, c); rect(b, x - 1, top - 2, w + 2, 2.2, A.shade(c, -0.28));
+      for (let wx = x + 4; wx < x + w - 6; wx += 9) for (let wy = top + 5; wy < 194; wy += 10) rect(b, wx, wy, 4.5, 5.5, '#2c3c3e');
+      lightPatch(b, [x + w - 6, top, x + w, top, x + w, 200, x + w - 6, 200], 'rgba(19,46,54,0.18)');
+      const k = r(), sx = x + 6 + r() * (w - 20);
+      if (k < 0.45) {   // güneş enerjili şofben: eğik koyu panel, üstünde beyaz depo
+        A.poly(b, [sx, top - 2, sx + 12, top - 2, sx + 9, top - 8, sx - 3, top - 8], '#34405a', null);
+        A.box(b, sx - 4, top - 11.5, 17, 3.6, 1.6, '#e6e2d6', null); rect(b, sx - 3, top - 9, 15, 0.8, '#c8c2b2');
+      } else if (k < 0.75) {   // çanak anten
+        A.lin(b, sx + 2, top - 2, sx + 2, top - 7, '#5a5e5c', 0.6); A.ellipse(b, sx + 3.4, top - 9, 2.4, 3.2, '#e2ded4', null, 0, -0.4);
+      } else {   // su deposu
+        A.box(b, sx, top - 9, 8, 7, 2, '#5a6870', null); rect(b, sx + 5.6, top - 9, 2.4, 7, 'rgba(19,46,54,0.25)');
+      }
+      if (r() < 0.5) { const ax = x + 4 + r() * (w - 8); A.lin(b, ax, top - 2, ax, top - 14, '#4a4e4c', 0.5); A.lin(b, ax - 3, top - 11, ax + 3, top - 11, '#4a4e4c', 0.5); A.lin(b, ax - 2, top - 8, ax + 2, top - 8, '#4a4e4c', 0.5); }
+      x += w + 1;
+    }
+    // kendi çatısı: parapet (alçak duvar), önünde beton zemin ve derzler
+    rect(b, 0, 200, VW, 11, '#cfc6b0'); rect(b, 0, 200, VW, 1.4, '#e4dcc6'); rect(b, 0, 210, VW, 1.2, '#a89e88');
+    rect(b, 0, 211, VW, 29, '#b6ae9c');
+    for (let gx = -10; gx < VW + 20; gx += 26) A.lin(b, gx, 240, gx + 12, 211, 'rgba(90,84,70,0.25)', 0.5);
+    // güvercinlik: tahta kutu, eğik dam, iki sıra delik (solda)
+    A.box(b, 14, 176, 46, 36, 1, '#8a6a48', null); rect(b, 14, 176, 46, 1.2, '#a8875e');
+    A.poly(b, [10, 177, 64, 177, 58, 168, 16, 168], '#6a5038', null);
+    for (const hy of [188, 200]) for (const hx of [22, 34, 46]) { A.circle(b, hx + 2, hy, 2.6, '#2a2018', null); rect(b, hx - 1, hy + 3, 6, 1, '#a8875e'); }
+    rect(b, 18, 212, 2, 4, '#5a4430'); rect(b, 54, 212, 2, 4, '#5a4430');
+    // su deposu: siyah plastik, kaburgalı
+    A.box(b, 74, 186, 22, 29, 5, '#2e3436', null); for (let y = 192; y < 212; y += 5) rect(b, 74, y, 22, 0.8, '#3e4648'); A.box(b, 81, 183, 8, 4, 1.5, '#3e4648', null);
+    // parapette sardunya saksıları
+    for (const px of [118, 132]) {
+      A.poly(b, [px - 4, 200, px + 4, 200, px + 3, 193, px - 3, 193], '#b0603c', null);
+      A.circle(b, px - 2, 190, 2.6, '#4e6a3a', null); A.circle(b, px + 2, 189, 2.8, '#5a7a42', null);
+      for (const [fx, fy] of [[-2, 187], [2, 186], [0, 189]]) A.circle(b, px + fx, fy, 1.2, '#c8303a', null);
+    }
+    // güneş sağdan: güvercinliğin ve deponun keskin gölgesi sola, betona düşer
+    lightPatch(b, [14, 216, 60, 216, 22, 228, -24, 228], 'rgba(30,40,40,0.28)');
+    lightPatch(b, [74, 215, 96, 215, 70, 225, 48, 225], 'rgba(30,40,40,0.28)');
+  }
+
   // fırıncı: beyaz önlük ve kep; tepsiyi fırından alıp rafa sürer (ph 0-1 döngü). x0: fırın ağzı, x1: raf
   const BAKER = { shirt: '#ece6d6', shirtD: '#cfc6b2', pants: '#5a5048', hair: '#3a2a20', skin: '#d8a880' };
   function baker(g, x0, x1, by, h, ph) {
@@ -351,19 +410,93 @@
     },
   };
 
+  // Yakın plan (Maslak sonrası, oyunun ilk bakışı): yan profil, sağa bakar. Işık lekeleri dünyaya sabittir ve başın
+  // biçimine kırpılır: baş telefona eğikken yüzün altı telefonun mavisinde kalır, baş kalktıkça yüz kendiliğinden
+  // cephenin krem ışığına girer. k: başın kalkması (0 eğik, 1 yukarıda); glint: gözlükte sepetin parıltısı
+  function faceCU(g, k, glint, t) {
+    const H = HERO, ke = ease(k);
+    // arka: lobinin camı, iki dikme; köşeden duvara keskin kenarlı krem bir leke
+    rect(g, 0, 0, VW, VH, '#c3cfd2'); rect(g, 0, 182, VW, 58, '#a9b6b8');
+    for (const x of [34, 222]) rect(g, x, 0, 2.4, VH, '#5a6a78');
+    lightPatch(g, [150, 0, 256, 0, 256, 118, 204, 150], HOP.cream, 0.45);
+    // gövde: kapüşonlu üst, ensede toplanmış kapüşon, çanta askısı
+    A.box(g, 58, 170, 138, 110, 34, H.shirt, null);
+    A.ellipse(g, 90, 168, 34, 15, H.shirtD, null, 0, -0.15);
+    A.poly(g, [84, 172, 98, 170, 112, 240, 95, 240], '#3a3440', null);
+    // kol, el ve telefon: baş kalktıkça el aşağı iner
+    const hxp = 198, hyp = lerp(170, 222, ke);
+    A.limb(g, 150, 196, hxp - 6, hyp + 8, 15, H.shirtD);
+    A.ellipse(g, hxp, hyp, 7, 6, H.skin, null);
+    g.save(); g.translate(hxp - 2, hyp - 7); g.rotate(lerp(-0.5, 0.2, ke));
+    A.box(g, -2.5, -12, 5, 24, 1.4, '#22262c', null); rect(g, -2.6, -11, 1.2, 22, lerp(1, 0.3, ke) > 0.5 ? SCREEN_COL : '#5a7a88');
+    g.restore();
+    // baş: boyun ekseni etrafında döner
+    const ax = 124, ay = 152, a = lerp(0.2, -0.34, ke), R = 34;
+    const base = g.getTransform();
+    // yan profil tek bir çizgi: enseden tepeye, alın, burun, dudaklar, çene, çene hattı
+    const headPath = () => {
+      g.beginPath();
+      g.arc(0, 0, R, Math.PI * 0.72, -Math.PI * 0.17);
+      g.quadraticCurveTo(35, -12, 34, -5);
+      g.quadraticCurveTo(37, 2, 43, 9); g.quadraticCurveTo(40, 13, 35, 13);
+      g.quadraticCurveTo(37, 16, 35, 19); g.quadraticCurveTo(33, 20, 35, 22);
+      g.quadraticCurveTo(36, 30, 28, 33);
+      g.quadraticCurveTo(14, 37, 2, 28);
+      g.closePath();
+    };
+    g.save(); g.translate(ax, ay); g.rotate(a);
+    rect(g, -9, -24, 21, 44, A.shade(H.skin, -0.3));                   // boyun
+    g.translate(6, -44);
+    const skinSh = A.shade(H.skin, -0.2);   // yakın planda ten gölgede orta tonda: iki ışık da üstünde okunsun
+    g.fillStyle = skinSh; headPath(); g.fill('nonzero');
+    // saç: ense ve tepe, alında kısa bir perçem
+    g.save(); headPath(); g.clip();
+    A.circle(g, -17, -17, 33, H.hair, null);
+    g.restore();
+    A.poly(g, [0, -33, 20, -31, 25, -23, 11, -26, -2, -27], H.hair, null);
+    A.ellipse(g, -5, 4, 6, 8.5, A.shade(H.skin, -0.28), null);           // kulak
+    A.lin(g, 14, -15, 28, -16, H.hair, 2.2);                              // kaş
+    A.lin(g, 29, 20.2, 34.5, 20.4, A.shade(H.skin, -0.36), 0.9);            // ağız
+    g.restore();
+    // ışık: dünyaya sabit iki leke, başın biçimine kırpılır (telefonun mavisi aşağıda, cephenin kremi yukarıda)
+    g.save(); g.translate(ax, ay); g.rotate(a); g.translate(6, -44); headPath(); g.clip('nonzero');
+    g.beginPath(); g.rect(-200, -200, 400, 400); g.arc(-17, -17, 33, 0, TAU); g.clip('evenodd');   // saç hariç
+    // ekranın soğuk mavisi: yüzün telefona dönük ön yanında (başla birlikte döner), baş kalktıkça söner
+    A.poly(g, [19, -16, 50, -16, 50, 40, 6, 40, 16, 12], `rgba(191,232,255,${0.72 * (1 - ke)})`, null);
+    g.setTransform(base);
+    lightPatch(g, [100, 121, 256, 72, 256, 0, 100, 0], '#ffe0b4', 0.9 * ke);                // cephenin sıcak kremi
+    g.restore();
+    // gözlük ve göz (ışığın üstünde): bakış başla birlikte kalkar
+    g.save(); g.translate(ax, ay); g.rotate(a); g.translate(6, -44);
+    A.lin(g, 15, -4, -1, -1, '#2a2630', 1.3);
+    A.circle(g, 25, -4, 9.5, 'rgba(210,236,255,0.25)', '#2a2630', 1.6);
+    A.circle(g, 27, lerp(-1, -6, ke), 1.7, '#2a2630', null);
+    if (glint > 0) {
+      g.save(); g.beginPath(); g.arc(25, -4, 9, 0, TAU); g.clip();
+      A.poly(g, [17, -11, 22, -13, 33, 4, 28, 6], `rgba(255,255,250,${0.85 * glint})`, null);
+      g.restore();
+    }
+    g.restore();
+  }
+
   // 1 — Maslak'tan sonra, sabah: dev bir cam cephe. Kamera, cepheyi silen asılı sepetle birlikte aşağı iner; sepetin
   // geçtiği her camda bir an keskin, temiz bir parıltı şeridi kalır. Aşağıda kahraman başı ekranda gelir, kartı
   // turnikede kırmızı yanar, güvenlik görevlisi yan kapıyı açar. Girmeden önce bir an başını kaldırır ve sepeti görür:
   // yüzüne cephenin kremi düşer (oyundaki ilk bakış). Sonra yeniden ekrana döner ve içeri girer.
+  // İlk bakış üç planla anlatılır, çünkü oyunun ışık dili burada öğretilir: yakın plan (yüz telefonun mavisinden
+  // cephenin kremine geçer), onun gözünden sepet (yakın, yavaşça yaklaşan), yeniden genel plan.
   const PLAZA_H = 440;
   SCENES.ara1 = {
-    dur: 10, amb: 'plaza', cues: [[0.9, 'creak'], [3.6, 'creak'], [5.6, 'beep'], [6.6, 'ding']],
+    dur: 11.2, amb: 'plaza', cues: [[0.9, 'creak'], [3.6, 'creak'], [5.6, 'beep'], [6.6, 'ding'], [8.05, 'creak']],
     draw(g, t) {
       const scr = SCREEN.ara1;
-      const camY = lerp(0, PLAZA_H - VH, seg(t, 0.4, 5.2));
+      // ilk bakış üç plan: yakın plan (yüz telefonun mavisinden cephenin kremine), onun gözünden sepet, sonra yine genel plan
+      if (t >= 6.9 && t < 8.0) { faceCU(g, seg(t, 7.1, 7.55), seg(t, 7.62, 7.72) * (1 - seg(t, 7.8, 7.95)), t); return; }
+      const pov = t >= 8.0 && t < 8.9;
+      const camY = pov ? lerp(186, 168, seg(t, 8.0, 8.9)) : lerp(0, PLAZA_H - VH, seg(t, 0.4, 5.2));
       const cols = 6, cw = 42.6, rows = 12, rh = 30, top = 8;
       const EMPTY = [8, 4], BC = 3;   // BC: sepetin indiği sütun
-      const base = layer('ara1', VW, PLAZA_H, (b) => {
+      const drawBase = (b) => {
         rect(b, 0, 0, VW, PLAZA_H, '#d4dccf');
         rect(b, 0, top, VW, rows * rh + 4, '#3a4a4a');
         // camların çoğu boş gökyüzünü yansıtır; birkaçının ardında loş bir oda, tek birinde ışık
@@ -405,9 +538,16 @@
         for (let x = 20; x < 236; x += 36) rect(b, x, gy + 4, 1.6, 34, '#5a6a78');
         rect(b, 0, gy + 38, VW, PLAZA_H - gy - 38, '#a8a6a2'); rect(b, 0, gy + 38, VW, 1.4, '#d0ccc4');
         b.fillStyle = 'rgba(40,50,70,0.25)'; b.beginPath(); b.moveTo(0, gy + 39); b.lineTo(VW, gy + 39); b.lineTo(VW - 60, PLAZA_H); b.lineTo(0, PLAZA_H); b.closePath(); b.fill();
-      });
-      g.save(); g.translate(0, -camY);
-      img(g, base, 0, 0);
+      };
+      const base = layer('ara1', VW, PLAZA_H, drawBase);
+      const bx0 = 2 + BC * cw + (cw - 3) / 2, bY0 = lerp(58, 262, seg(t, 0.2, 5.6)) + Math.max(0, t - 5.6) * 2.5;
+      g.save();
+      if (pov) {
+        // onun gözünden: sepete yakın; yavaşça yaklaşır. Önbellekteki katman büyütülünce bulanır, vektörle çizilir
+        const z = lerp(2.0, 2.35, seg(t, 8.0, 8.9));
+        g.translate(VW / 2, VH * 0.56); g.scale(z, z); g.translate(-bx0, -(bY0 - 12));
+        drawBase(g);
+      } else { g.translate(0, -camY); img(g, base, 0, 0); }
       // boş masanın lambası titrer
       const ex = 2 + EMPTY[1] * cw, ey = top + 2 + EMPTY[0] * rh;
       glow(g, ex + 10, ey + 8, 5, 'rgba(255,230,160,A)', 0.6 + Math.sin(t * 17) * 0.1);
@@ -439,7 +579,7 @@
         if (alarm) glow(g, x + 3, gy + 23, 6, 'rgba(255,60,40,A)', 0.6);
       }
       // yan kapı (camın sağ ucu): görevli gelip açar ve tutar
-      const open = seg(t, 6.5, 6.9) * (1 - seg(t, 9.6, 9.95));
+      const open = seg(t, 6.5, 6.9) * (1 - seg(t, 10.7, 11.05));
       if (open > 0) {
         rect(g, 200.8, gy + 4, 35.2, 34, '#d6dade');
         const dw = lerp(35, 4, open);
@@ -448,10 +588,10 @@
       const gk = seg(t, 6.0, 6.5);
       figure(g, lerp(184, 228, gk), gy + 38, 24, { shirt: '#2a2e3a', pants: '#22262e', hair: '#1a1a1a', pose: gk > 0 && gk < 1 ? 'walk' : 'stand', dir: 1, phase: t * 1.5, reach: open > 0.5 ? [18, -58] : undefined });
       // kahraman: başı ekranda gelir; turnikede bekler, bir an sepete bakar, sonra yan kapıdan girer
-      const hy = PLAZA_H - 8, up = seg(t, 6.9, 7.3) * (1 - seg(t, 8.1, 8.5));
+      const hy = PLAZA_H - 8, up = seg(t, 6.9, 7.3) * (1 - seg(t, 9.1, 9.5));
       let hx = 100, pose = 'stand', alpha = 1;
       if (t < 5.4) { hx = lerp(-20, 100, clamp01((t - 3.2) / 2.2)); pose = 'walk'; }
-      else if (t > 8.5) { hx = lerp(100, 222, clamp01((t - 8.5) / 1.5)); pose = 'walk'; alpha = 1 - clamp01((hx - 198) / 18); }
+      else if (t > 9.6) { hx = lerp(100, 222, clamp01((t - 9.6) / 1.5)); pose = 'walk'; alpha = 1 - clamp01((hx - 198) / 18); }
       if (hx > -20 && alpha > 0) {
         g.save(); g.globalAlpha = alpha;
         hero(g, hx, hy, 30, { pose, dir: 1, phase: t * 1.4, bag: true, hold: pose === 'stand' && up < 0.5, look: up > 0.5 ? 'up' : 'down' });
@@ -492,9 +632,12 @@
         b.fillStyle = grad(b, 0, 0, 0, 150, [[0, '#a2b2a2'], [0.55, '#e4d4aa'], [1, '#ecbe78']]); b.fillRect(0, 0, VW, 152);
         A.circle(b, 214, 132, 8, '#f8ecc8', null);
         SC.pen(null);
-        const sil = { wall: '#8a7068', wallD: '#7e6660', roof: '#76605a', trim: '#8a7068' };
+        // karşı kıyı: sade, alçak bir kütle ve düz bina blokları; yanmaya başlayan tek tük ışık (kubbe, minare yok)
         b.fillStyle = '#8e766c'; b.fillRect(0, 140, VW, 12);
-        SC.hagiaSophia(b, 70, 146, 0.42, sil); SC.blueMosque(b, 150, 146, 0.42, sil); K.hillMosque(b, 232, 144, 0.32, sil);
+        b.beginPath(); b.moveTo(0, 141); b.quadraticCurveTo(70, 131, 140, 136); b.quadraticCurveTo(200, 140, 256, 134); b.lineTo(256, 142); b.lineTo(0, 142); b.closePath(); b.fill();
+        const rb = A.rng(42);
+        for (let x = 2; x < VW - 4; x += 6 + rb() * 9) { const w = 4 + rb() * 8, h = 2 + rb() * 6; rect(b, x, 140 - h, w, h + 1, rb() < 0.5 ? '#866e66' : '#7e6660'); }
+        for (let i = 0; i < 6; i++) rect(b, Math.round(8 + rb() * 236), Math.round(141 + rb() * 6), 1, 1, HOP.ochreL);
       });
       const base = layer('ara2', VW, VH, (b) => {
         // kafe: dar cephe, içeride okra duvar; iki boş masa
@@ -1222,14 +1365,27 @@
       } else if (t >= 7.4 && t < 9.2) { cx = lerp(98, 92, seg(t, 7.4, 8.2)); cdir = -1; pose = t < 8.2 ? 'walk' : 'stand'; }
       else if (t >= 9.2) { cx = lerp(92, -20, clamp01((t - 9.2) / 4.4)); cdir = -1; pose = 'walk'; }
       if (cx > -20) figure(g, cx, 196, 24, Object.assign({}, CAYCI, { pose, dir: cdir, phase: t * 1.1, reach: t > 8.1 && t < 8.6 ? [12, -78] : undefined }));
-      // kahraman: tek bardakla gelir, kısa banka oturur ve Haliç'e bakar
-      if (t < 3) {
-        const k = clamp01(t / 2.9), hx = lerp(-24, BX + 112, k);
+      // kahraman: tek bardakla gelir, Haliç'e döner, kısa banka oturur. Arkadan görünür: seyirci onunla birlikte Haliç'e bakar.
+      // Bank bize sırtını döner; arkalığın çıtaları onun sırtının önünden geçer. Bardak yanında, bankın üstünde.
+      const SX = BX + 112;
+      if (t < 2.9) {
+        const k = clamp01(t / 2.9), hx = lerp(-24, SX, k);
         hero(g, hx, 214, 46, { pose: 'walk', dir: 1, phase: t * 1.2, reach: [14, -50], bag: true });
-        teaGlass(g, hx + 7, 192, 1, t, 0.8);
+        teaGlass(g, hx + 7, 192, 0.55, t, 0.8);
       } else {
-        hero(g, BX + 108, 214, 46, { pose: 'sit', dir: 1, reach: [20, -36], bag: true });
-        teaGlass(g, BX + 117, 197, 1, t, 0.9 - seg(t, 11, 15) * 0.5);
+        const by = lerp(214, 220.6, seg(t, 3.1, 3.5));   // döner, sonra oturur (kalça bankın oturağına iner)
+        g.save(); g.beginPath(); g.rect(0, 0, VW, 199.5); g.clip();   // oturağın altı görünmez: bacaklar önde, Haliç'e doğru
+        hero(g, SX, by, 46, { pose: 'back', bag: false });
+        // lambadan başın ve omzun sağ kenarına ince bir okra ışık
+        const hy = by - 41.4, hr = 3.68;
+        g.save(); g.beginPath(); g.arc(SX, hy, hr, 0, TAU); g.clip(); rect(g, SX + hr - 1, hy - hr, 1, hr * 2, HOP.ochre); g.restore();
+        rect(g, SX + 3, by - 36.8, 0.8, 6, 'rgba(200,154,72,0.7)');
+        g.restore();
+        // yanında bankın üstünde: sağda tek bardak çay, solda kapalı çanta (laptop içinde kalır)
+        if (t > 3.2) { teaGlass(g, BX + 123, 199, 0.55, t, 0.9 - seg(t, 11, 15) * 0.5); A.box(g, BX + 99, 188.5, 9, 10.5, 1.6, '#3a3440', null); rect(g, BX + 100, 191, 7, 0.7, '#2a2630'); }
+        // arkalık önde: dikmeler ve iki çıta
+        for (const x of [BX + 100, BX + 130]) A.lin(g, x, 202, x - 2, 182, '#141a1c', 1.8);
+        for (const y of [184, 190]) { rect(g, BX + 96, y, 38, 3.4, '#5e2a26'); rect(g, BX + 96, y, 38, 0.7, HOP.ochreD); }
       }
       // rüzgârda bir yaprak
       if (t > 5 && t < 10) {
@@ -1466,13 +1622,14 @@
     },
   };
 
-  // Son: şafakta Çamlıca'da bir bank, laptop dizde. Ekranda ince bir çubuk dolar ve yeşile döner (deploy tamam, yazısız);
-  // yüzündeki son mavi kaybolur, laptop kapanır. Karşı kıyıda vapur kalkar, gece ışıkları söner. Sonra kendi sokağı,
-  // sabah: fırın tam açık, bir süpürgeci kaldırımı süpürür. Kahraman girişte bakmadan önünden geçtiği fırına girer,
-  // ekmekle çıkar, binasının basamağına oturur, ekmeği koparır. Sokak çalışır: bir dolmuş geçer, kepenk kalkar.
-  // Üst kattaki penceresinde laptop kapalı, camda gök. Kamera yavaşça geri çekilir.
+  // Son: sabah, kendi binasının çatısı (12-3'te Teknik Borç'u yendiği yer); ters çevrilmiş bir ekmek kasasında, laptop
+  // dizde. Ekranda ince bir çubuk dolar ve yeşile döner (bölüm kartında bütün oyun boyunca dolan çubuk; deploy tamam,
+  // yazısız); yüzündeki son mavi kaybolur, laptop kapanır, başını kaldırır, güvercinler havalanır. Sonra kendi sokağı:
+  // fırın tam açık, bir süpürgeci kaldırımı süpürür. Kahraman girişte başı eğik çıktığı kapıdan bu kez başı kalkık çıkar,
+  // bakmadan önünden geçtiği fırına girer, ekmekle çıkar, binasının basamağına oturur, ekmeği koparır. Sokak çalışır:
+  // bir dolmuş geçer, kepenk kalkar. Üst kattaki penceresinde laptop kapalı, camda gök. Kamera yavaşça geri çekilir.
   SCENES.son = {
-    dur: 17, amb: 'safak', music: 'son', cues: [[4.7, 'kapak'], [9.4, 'shutter'], [13.6, 'car']],
+    dur: 17, amb: 'safak', music: 'son', cues: [[4.7, 'kapak'], [7.75, 'step'], [9.4, 'shutter'], [13.6, 'car']],
     draw(g, t, opt) {
       if (t >= 2.4 && t < 4.4) {
         // A' — yakın plan: laptopun ekranı. Yazı yok; birkaç soluk satır ve ince bir çubuk. Çubuk dolar, yeşile döner.
@@ -1492,50 +1649,39 @@
         return;
       }
       if (t < 7.2) {
-        // A: Çamlıca tepesinde bank, gün doğumu, Boğaz. Sakin bir Hopper sabahı: geniş düz gök, alçak güneş,
-        // çimende uzun sert gölgeler; kahraman küçük ve sağda, erguvan solda kenarda.
-        const dawn = seg(t, 0, 7);
-        g.fillStyle = grad(g, 0, 0, 0, 150, [[0, '#8eaeac'], [0.7, '#ccceb0'], [1, '#e8d49e']]); g.fillRect(0, 0, VW, 150);
-        const sy = lerp(146, 118, dawn);
-        A.circle(g, 222, sy, 6, '#f4e4b4', null);
+        // A: kahramanın binasının çatısı, sabah (12-3'te Teknik Borç'u yendiği yer). Sakin bir Hopper sabahı: düz gök,
+        // sağdan alçak güneş, sola düşen keskin gölgeler; parapetin ardında mahallenin damları, ufukta Çamlıca.
+        const am = seg(t, 0, 7);
+        g.fillStyle = grad(g, 0, 0, 0, 160, [[0, '#93b4b2'], [0.7, '#d4d4b6'], [1, '#e8d8a8']]); g.fillRect(0, 0, VW, 200);
+        A.circle(g, 238, lerp(108, 94, am), 6, '#f6ead0', null);
         SC.pen(null);
-        const far = layer('sonA', VW, 70, (b) => {
-          SC.pen(null);
-          b.fillStyle = '#5e7268'; b.beginPath(); b.moveTo(0, 70); b.lineTo(0, 30); b.quadraticCurveTo(70, 18, 130, 30); b.lineTo(130, 70); b.closePath(); b.fill();
-          K.bridge(b, 100, 256, 46, 18, { cable: '#4e6668', hang: 'rgba(78,102,104,0.6)', deck: '#4e6668', tower: '#4e6668' });
-        });
-        img(g, far, 0, 96);
-        g.fillStyle = `rgba(19,46,54,${(1 - dawn) * 0.6})`; g.fillRect(0, 0, VW, 150);   // gece kalkar
-        seaBand(g, 150, 190, '#7c9a92', '#3e6466', t, 222);
-        // gece ışıkları sabahla söner (karşı kıyıda birkaç tane)
-        g.fillStyle = `rgba(232,194,122,${(1 - dawn) * 0.7})`; const r = A.rng(2); for (let i = 0; i < 6; i++) g.fillRect(r() * 120, 140 + r() * 8, 1, 1);
-        // karşı kıyıdan ilk vapur kalkar
-        SC.pen('rgba(30,26,40,0.4)', 0.4); SC.ferry(g, lerp(30, 92, seg(t, 4.4, 7.2)), 158, 0.22, { hull: HOP.bordoD, white: HOP.cream, win: '#5a5a50', funnel: HOP.ochre }); SC.pen(null);
-        // tepe: düz zeytin yeşili çimen
-        g.fillStyle = '#6e7c4e'; g.beginPath(); g.moveTo(0, 240); g.lineTo(0, 184); g.quadraticCurveTo(128, 172, 256, 186); g.lineTo(256, 240); g.closePath(); g.fill();
-        // güneş sağdan alçakta: bankın, kahramanın ve ağacın gölgesi sola, çimene uzun ve keskin düşer
-        const sl = lerp(1, 0.6, dawn), shc = 'rgba(30,44,28,0.38)';
-        lightPatch(g, [164, 208, 206, 208, 206 - 70 * sl, 216, 164 - 70 * sl, 216], shc);
-        lightPatch(g, [176, 208, 190, 208, 190 - 110 * sl, 218, 176 - 110 * sl, 218], shc);
-        lightPatch(g, [14, 210, 38, 210, 38 - 60 * sl, 219, 14 - 60 * sl, 219], shc);
-        K.erguvan(g, 22, 210, 1.15, { flower: ['#6e3e52', '#82506a', '#96687e', '#ac8492'], leaf: '#7a8a5a' });
-        for (const [x, c] of [[222, '#a8443a'], [226, HOP.ochre], [231, '#a8443a']]) K.tulip(g, x, 214, c);
-        // bank
-        A.box(g, 166, 199, 40, 2.6, 1, '#5a3e28'); A.box(g, 166, 192, 40, 2.6, 1, '#5a3e28');
-        for (const x of [170, 202]) A.lin(g, x, 201.6, x, 209, '#2a2a28', 1.3);
-        // kahraman; dizinde laptop: önce açık (kapağın sırtı bize dönük), 4.5-4.8 arası kapanır
+        img(g, layer('sonCati', VW, VH, roofBase), 0, 0);
+        // güvercinler güvercinliğin damında; laptop kapandıktan sonra havalanır
+        const fly = seg(t, 5.2, 7.2);
+        for (let i = 0; i < 3; i++) {
+          const px = 24 + i * 12 + fly * (70 + i * 22), py = 166 - fly * (46 + i * 12);
+          if (fly > 0) SC.seagull(g, px, py + Math.sin(t * 9 + i) * 1.4, 0.6, '#4e5458', 0.6 + Math.sin(t * 14 + i * 2) * 0.5);
+          else { A.ellipse(g, px, py, 2.6, 1.8, '#7a7e86', null); A.circle(g, px + 2.2, py - 1.6, 1.1, '#6a6e76', null); }
+        }
+        // kahraman ters çevrilmiş bir ekmek kasasında, sağa (güneşe, Çamlıca'ya) dönük; dizinde laptop:
+        // önce açık (kapağın sırtı bize dönük), 4.5-4.8 arası kapanır, sonra başını kaldırıp şehre bakar
+        const HX = 186, HY = 224, HH = 40, f = HH / 32;
+        lightPatch(g, [HX - 9, HY, HX + 9, HY, HX - 16, HY + 8, HX - 34, HY + 8], 'rgba(30,40,40,0.28)');
+        A.box(g, HX - 9, HY - 11, 18, 11, 1, '#3a6ea8', null); for (let k = 0; k < 3; k++) rect(g, HX - 7 + k * 6, HY - 9, 3.4, 6.5, '#2c5a8c');
         const shut = seg(t, 4.5, 4.8), open = t < 4.8;
-        hero(g, 182, 208, 32, open ? { pose: 'sit', dir: 1, bag: true, look: 'down', reach: [22, -36] } : { pose: 'sit', dir: 1, bag: true, reach: [22, -34] });
-        rect(g, 185.5, 197.6, 9, 1.4, '#7a8084');
+        hero(g, HX, HY, HH, open ? { pose: 'sit', dir: 1, bag: true, look: 'down', reach: [22, -36] }
+          : { pose: 'sit', dir: 1, bag: true, look: t > 5.1 ? 'up' : undefined, reach: [22, -34] });
+        rect(g, HX + 3.5 * f, HY - 10.4 * f, 9 * f, 1.4 * f, '#7a8084');
         const la = lerp(-1.4, -Math.PI, shut);   // kapağın açısı (menteşe uzak uçta)
-        g.save(); g.translate(194.5, 197.8); g.rotate(la); rect(g, 0, -0.6, 8.6, 1.2, '#9aa0a4'); g.restore();
-        screenGlow(g, 182, 208, 32, 0.15 * (1 - shut), { dir: 1, pose: 'sit', look: 'down' });
-        birds(g, t, 50, 2, '#3a4440', 12);
+        g.save(); g.translate(HX + 12.5 * f, HY - 10.2 * f); g.rotate(la); rect(g, 0, -0.6 * f, 8.6 * f, 1.2 * f, '#9aa0a4'); g.restore();
+        screenGlow(g, HX, HY, HH, 0.15 * (1 - shut), { dir: 1, pose: 'sit', look: 'down' });
         if (t > 6.2) { g.fillStyle = `rgba(239,224,188,${seg(t, 6.2, 7.2)})`; g.fillRect(0, 0, VW, VH); }
         return;
       }
       // B: sabah, aynı sokak ve aynı bina (girişin aynası); kamera yavaşça geri çekilir
       const tb = t - 7.2, camX = 44, zoom = lerp(1.16, 1, seg(tb, 0.6, 9.8));
+      // bitiş ekranı (opt.idle): kare sabit durur, yalnız döngülü küçük hareketler bu zamanla sürer
+      const ta = tb + ((opt && opt.idle) || 0);
       const base = layer('sonB', 320, 240, (b) => homeBase(b, 'sabah'));
       g.save();
       g.translate(150, 196); g.scale(zoom, zoom); g.translate(-150, -196);
@@ -1543,7 +1689,7 @@
       img(g, base, 0, 0);
       // fırın tam açık: içeride fırıncı, kepengin altından vitrine vuran sabah güneşi
       lightPatch(g, [226, 163, 206, 163, 184, 205, 212, 205], HOP.cream, 0.32);
-      baker(g, 206, 184, 199, 22, ((tb + 2.4) / 4.6) % 1);
+      baker(g, 206, 184, 199, 22, ((ta + 2.4) / 4.6) % 1);
       // üst katta odasının penceresi: laptop kapalı, camda gökyüzü
       rect(g, 208, 118, 12, 15, '#2c3c3e'); rect(g, 207, 133, 14, 1.2, '#e6d4a6');
       lightPatch(g, [209, 119, 214, 119, 209, 127], '#b4ccc8', 0.35);
@@ -1552,26 +1698,30 @@
       rect(g, 76, 186, 28, 19, '#5a4a36'); rect(g, 78, 194, 24, 1, '#3a2e24'); lightPatch(g, [76, 196, 104, 196, 104, 205, 76, 205], HOP.ochre, 0.35);
       rect(g, 76, 186, 28, 19 * (1 - up) + 1.4, '#8a9088'); for (let y = 187; y < 186 + 19 * (1 - up); y += 2.2) rect(g, 76, y, 28, 0.6, '#6c726a');
       // süpürgeci: turuncu yelek, uzun saplı süpürge; kaldırımda ağır ağır ilerler
-      const sx = lerp(124, 82, seg(tb, 0.4, 9.8)), sw = Math.sin(tb * 3.2);
+      const sx = lerp(124, 82, seg(tb, 0.4, 9.8)), sw = Math.sin(ta * 3.2);
       figure(g, sx, 206, 28, { pose: 'stand', dir: -1, shirt: '#e0782c', shirtD: '#b85c20', pants: '#3a4a5a', hair: '#2a2420', skin: '#c89070', reach: [14 + sw * 3, -46] });
       A.lin(g, sx - 3.6 - sw, 192.6, sx - 12 - sw * 4, 205.6, '#8a6a3a', 0.9); A.lin(g, sx - 15 - sw * 4, 205.6, sx - 9 - sw * 4, 205.6, '#4a3a24', 1.6);
-      // kahraman: gelir, fırına girer, ekmekle çıkar, basamağa oturur ve ekmeği koparır
-      const DOOR = 214, STEP = 244;
+      // kahraman: kendi kapısından çıkar (girişte başı eğik çıktığı kapı); bu kez durup başını kaldırır, sokağa bakar.
+      // Fırına girer, ekmekle çıkar, basamağa oturur ve ekmeği koparır
+      const DOOR = 214, STEP = 244, HOME = 245;
       const loaf = (x, y) => { A.ellipse(g, x, y, 3.4, 1.7, '#c88a44', null, 0, -0.2); for (const dx of [-1.4, 0.4, 2]) A.lin(g, x + dx - 0.5, y + 0.8, x + dx + 0.5, y - 0.8, '#8a5a2c', 0.4); };
-      if (tb < 3.4) { const k = clamp01((tb - 0.6) / 2.8); hero(g, lerp(20, DOOR, k), 206, 30, { pose: 'walk', dir: 1, phase: tb * 1.3, bag: true }); }
-      else if (tb < 5) { /* fırının içinde */ }
-      else if (tb < 6.2) { const k = clamp01((tb - 5) / 1.2), x = lerp(DOOR, STEP, k); hero(g, x, 206, 30, { pose: 'walk', dir: 1, phase: tb * 1.3, bag: true, reach: [12, -56] }); loaf(x + 4, 188); }
+      if (tb > 0.5 && tb < 1.4) rect(g, 237, 172, 16, 33, '#1a1418');   // kapı açık
+      if (tb < 0.7) { /* binanın içinde */ }
+      else if (tb < 1.5) hero(g, HOME, 206, 30, { pose: 'stand', dir: -1, bag: true, look: 'up' });
+      else if (tb < 2.6) { const k = clamp01((tb - 1.5) / 1.1); hero(g, lerp(HOME, DOOR, k), 206, 30, { pose: 'walk', dir: -1, phase: tb * 1.3, bag: true }); }
+      else if (tb < 4.3) { /* fırının içinde */ }
+      else if (tb < 5.5) { const k = clamp01((tb - 4.3) / 1.2), x = lerp(DOOR, STEP, k); hero(g, x, 206, 30, { pose: 'walk', dir: 1, phase: tb * 1.3, bag: true, reach: [12, -56] }); loaf(x + 4, 188); }
       else {
         // basamakta oturur, yüzü sokağa dönük; ekmeği ikiye ayırır, bir parçası elinde
-        const br = tb > 7.4;
-        hero(g, STEP, 207, 30, { pose: 'sit', dir: -1, bag: true, reach: br ? [16, -50 + Math.max(0, Math.sin((tb - 7.4) * 1.6)) * -8] : [18, -36] });
+        const br = tb > 6.6;
+        hero(g, STEP, 207, 30, { pose: 'sit', dir: -1, bag: true, reach: br ? [16, -50 + Math.max(0, Math.sin((ta - 6.6) * 1.6)) * -8] : [18, -36] });
         if (!br) loaf(STEP - 6, 195.4);
-        else { A.ellipse(g, STEP - 4, 197, 2.2, 1.5, '#c88a44', null, 0, -0.2); A.ellipse(g, STEP - 5.2, 191 - Math.max(0, Math.sin((tb - 7.4) * 1.6)) * 2.4, 1.6, 1.3, '#d8a060', null, 0, 0.4); }
+        else { A.ellipse(g, STEP - 4, 197, 2.2, 1.5, '#c88a44', null, 0, -0.2); A.ellipse(g, STEP - 5.2, 191 - Math.max(0, Math.sin((ta - 6.6) * 1.6)) * 2.4, 1.6, 1.3, '#d8a060', null, 0, 0.4); }
       }
       // dolmuş geçer
       const dx = lerp(340, -80, seg(tb, 5.8, 8.6));
       if (dx > -70 && dx < 330) { A.box(g, dx, 209, 58, 22, 4, '#d8b040'); rect(g, dx + 4, 213, 50, 7, '#3c5052'); A.circle(g, dx + 12, 231, 5, '#2a2a2a'); A.circle(g, dx + 46, 231, 5, '#2a2a2a'); }
-      birds(g, t, 40, 2, '#4a5650', 10);
+      birds(g, ta + 7.2, 40, 2, '#4a5650', 10);
       g.restore();
       g.fillStyle = `rgba(239,224,188,${1 - seg(t, 7.2, 8)})`; g.fillRect(0, 0, VW, VH);
     },
@@ -1587,9 +1737,10 @@
     A.setLine(HOP_LINE, HOP_LW);   // hikâyede çizgi film çizgisi inceltilir
     try { S.draw(g, Math.min(t, S.dur), opt); } finally { A.setLine(); }
     g.restore();
-    // açılış ve kapanış kararması
-    const a = Math.max(1 - t / 0.7, (t - (S.dur - 0.9)) / 0.9);
-    if (a > 0) { g.fillStyle = `rgba(8,6,14,${clamp01(a)})`; g.fillRect(0, 0, VW, VH); }
+    // açılış ve kapanış kararması; opt.from ('r,g,b') verilirse sahne o renkten açılır (dünya sonunda ekranın mavisi)
+    const from = opt && opt.from, a0 = 1 - t / (from ? 1.1 : 0.7), a1 = (t - (S.dur - 0.9)) / 0.9;
+    if (a0 > 0) { g.fillStyle = from ? `rgba(${from},${clamp01(a0)})` : `rgba(8,6,14,${clamp01(a0)})`; g.fillRect(0, 0, VW, VH); }
+    if (a1 > 0) { g.fillStyle = `rgba(8,6,14,${clamp01(a1)})`; g.fillRect(0, 0, VW, VH); }
   }
   root.BA_STORY = { SCENES, draw, figure, hero, HERO, HOP, has: (id) => !!SCENES[id] };
 })(window);

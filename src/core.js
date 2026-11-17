@@ -39,6 +39,13 @@
   const TRAIN_W = 10, TRAIN_V = 4.5, TRAIN_ACC = 2.6, LEAP_G = 24;
   // DEPLOY anteni: zeminden 10 karo boy; ayakların değdiği yüksekliğe göre bonus eşikleri
   const GOAL_MAST = 10, GOAL_STEPS = [2, 4, 6, 8, 9.5];
+  // direğe varış: direğin geldiği yanından geçmek yetmez, direğin boyunda da olmak gerekir. Yoksa dikey bölümlerde
+  // (11-2) alt kattan direğin sütununa yürüyen bölümü bitirir. Üst sınır cömert: direğin üstünden aşan da inince değer.
+  function reachedGoal(g, p) {
+    const base = g.y + g.h, feet = p.y + p.h;
+    if (feet < base - GOAL_MAST - 6 || feet > base + 3) return false;
+    return g.dir < 0 ? p.x < g.x + 1 - 0.15 : p.x + p.w > g.x + 0.15;
+  }
   const CONTENT = { K: 'simit', U: 'guc', S: 'kahve', L: 'disket' };
   const WALKER = { bug: true, virus: true, yuk: true };   // yerde yürüyen düşmanlar (birbirine çarpınca döner)
   const COMBO = [100, 200, 400, 800, 1000, 2000, 4000, 8000];
@@ -146,7 +153,7 @@
           case 'Y': G.rideEnd = { x, y: y + 1 }; break;
           case 'N': G.plats.push({ kind: 'v', x, y, w: 2, h: 0.5, tx: x, ty: y, dx: 0, dy: 0 }); break;
           case 'P': start = { x, y }; break;
-          case 'G': G.goal = { x, y: y - 1, w: 1, h: 2, active: !L.boss, t: 0 }; break;
+          case 'G': G.goal = { x, y: y - 1, w: 1, h: 2, active: !L.boss, t: 0, dir: L.goalDir || 1 }; break;   // dir -1: direğe sağdan gelinir
           case 'Q': G.checkpoints.push({ x, y, on: false }); break;
           // ---- el yapımı bölümlerin işaretleri ----
           case 'g': G.golds.push({ x: x + 0.1, y: y + 0.08, w: 0.8, h: 0.84, taken: false }); break;
@@ -3099,13 +3106,13 @@
     }
     // DEPLOY
     const g = G.goal;
-    if (g && g.active && !p.dead && G.area === 'main' && p.x + p.w > g.x + 0.15) {
+    if (g && g.active && !p.dead && G.area === 'main' && reachedGoal(g, p)) {
       G.phase = 'clear'; G.clearT = 0; p.vx = 0; G.time = Math.ceil(G.time);
       // anten bonusu: DEPLOY direğine ne kadar yüksekten değildiyse o kadar puan
       const hgt = g.y + g.h - (p.y + p.h);
       const bonus = hgt >= GOAL_STEPS[4] ? 5000 : hgt >= GOAL_STEPS[3] ? 2000 : hgt >= GOAL_STEPS[2] ? 800 : hgt >= GOAL_STEPS[1] ? 400 : hgt >= GOAL_STEPS[0] ? 200 : 100;
       if (!G.bossKind) { addScore(G, bonus, g.x + 0.5, Math.max(1.5, p.y)); G.goalBonus = bonus; G.goalHit = Math.max(0, Math.min(GOAL_MAST, hgt)); }
-      p.x = Math.min(p.x, g.x - p.w - 0.05);
+      p.x = g.dir < 0 ? Math.max(p.x, g.x + 1 + 0.05) : Math.min(p.x, g.x - p.w - 0.05);
       // havai fişek sayısı: kalan sürenin son hanesi tekse o kadar (en çok 5), çiftse yok
       { const d = G.time % 10; G.fireworkN = d % 2 ? Math.min(5, d) : 0; G.fireworks = 0; }
       if (G.bossKind) G.fireworkN = 5;

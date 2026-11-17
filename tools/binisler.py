@@ -223,7 +223,7 @@ def tunel(rd):
 
 
 def teleferik(rd):
-    """8-1 Teleferik (Eyüp → Pierre Loti): kabin halata asılı yukarı çıkar; direklerden geçerken yavaşlar ve sallanır"""
+    """7-1 Teleferik (Eyüp → Pierre Loti): kabin halata asılı yukarı çıkar; direklerden geçerken yavaşlar ve sallanır"""
     w, RA, RB = rd['w'], 11, 5
     r = Room(rd, w, False, RA, RB)
     ex = B0 - w

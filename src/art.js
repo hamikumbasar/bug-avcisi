@@ -1447,7 +1447,7 @@
 
   // ---------------- hatıra parçaları (her dünyadan bir tane) ----------------
   // v2.3: her dünyanın parçası o dünyada şehri çalışır tutanlardan birine aittir (Maslak'tan Ümraniye'ye sırayla)
-  const PIECES = ['cekcek', 'jeton', 'etiket', 'palamar', 'sigorta', 'ampul', 'firca', 'cay', 'elfeneri', 'talas', 'radyo', 'ekmek'];
+  const PIECES = ['cekcek', 'jeton', 'anahtar', 'palamar', 'sigorta', 'ampul', 'cay', 'firca', 'elfeneri', 'talas', 'radyo', 'ekmek'];
   // buhar: iki ince kıvrım (çay ve ekmek)
   function steam(g, y, t) {
     g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 0.5;
@@ -1487,18 +1487,31 @@
         g.restore();
         g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 0.6; g.beginPath(); g.arc(0, 0, 6.6, Math.PI * 1.1, Math.PI * 1.45); g.stroke();
         break;
-      case 'etiket':
-        // asansör muayene etiketi: yeşil kare, beyaz tik, kalkık köşe (yazısız)
-        g.save(); g.rotate(0.1);
-        g.beginPath(); g.moveTo(-6.5, -6.5); g.lineTo(6.5, -6.5); g.lineTo(6.5, 3); g.lineTo(3, 6.5); g.lineTo(-6.5, 6.5); g.closePath();
-        fs(g, grad(g, -6, -6, 6, 6, [[0, '#4ac06a'], [1, '#1e7a3a']]), K, 0.8);
-        g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 0.4; g.strokeRect(-5.3, -5.3, 10.6, 10.6);
-        poly(g, [6.5, 3, 3, 6.5, 3.6, 3.6], '#d8f0dc', K, 0.5);
-        g.strokeStyle = K; g.lineWidth = 2.6; g.lineCap = 'round'; g.lineJoin = 'round';
-        g.beginPath(); g.moveTo(-3.4, 0); g.lineTo(-1, 2.6); g.lineTo(3.6, -2.8); g.stroke();
-        g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.stroke();
+      case 'anahtar': {
+        // anahtar destesi (ara8'in temizlik görevlisi: katların ışığını söndürür, kapılarını kilitler): çelik halka,
+        // üç anahtar (biri pirinç), sarı plastik etiket (yazısız)
+        g.save(); g.translate(0, -1.6);
+        const key = (ang, col, dk) => {
+          g.save(); g.translate(-2.2, 0.6); g.rotate(ang);
+          circle(g, 0, 2.6, 2.2, col, K, 0.6); circle(g, 0, 2.6, 0.75, '#3a3048', null);
+          box(g, -0.75, 4.4, 1.5, 5.6, 0.4, col, K, 0.5);
+          rect(g, 0.75, 7.4, 1.3, 0.9, dk); rect(g, 0.75, 8.9, 1.6, 0.9, dk);
+          g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(-0.45, 4.8, 0.4, 4.4);
+          g.restore();
+        };
+        key(0.6, '#c4ccd6', '#8a909c'); key(-0.1, '#e8c050', '#a8781e'); key(-0.75, '#9aa4b0', '#6a7280');
+        g.strokeStyle = K; g.lineWidth = 2.2; g.beginPath(); g.arc(-2.2, -2.2, 3.6, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = '#b8c0ca'; g.lineWidth = 1.2; g.stroke();
+        lin(g, 1.1, -1.6, 3.4, -0.4, K, 0.7);
+        g.save(); g.translate(3.8, -0.8); g.rotate(0.35);
+        box(g, -2.4, -0.8, 4.8, 7, 1.2, grad(g, -2, 0, 2, 6, [[0, '#ffd84a'], [1, '#d89a1e']]), K, 0.6);
+        circle(g, 0, 0.6, 0.7, '#3a3048', null);
+        g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(-1.6, 1.8, 0.5, 3.6);
+        g.restore();
+        glint(g, -5.6, -5.2, 2 + Math.sin(t * 3) * 0.5, 0.9);
         g.restore();
         break;
+      }
       case 'palamar': {
         // palamar düğümü (ara2'nin gemicisi): bej halat, iki döngü, burgulu
         const rope = () => {

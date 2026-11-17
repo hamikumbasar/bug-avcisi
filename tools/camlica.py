@@ -149,7 +149,8 @@ def bolum_11_2():
     c.row(F4 - 3, range(10, 30, 4), 'b')
     c.put(5, F4 - 1, 'G')
     vcam = [[0, 0, Hm - 14, 9]]
-    return {'map': c.rows(), 'vcam': vcam, 'objs': c.objs, 'blok': 'beton'}
+    # DEPLOY kulenin sol köşesinde: üst kata sağdaki asansörden çıkılır, direğe sağdan gelinir
+    return {'map': c.rows(), 'vcam': vcam, 'objs': c.objs, 'blok': 'beton', 'goalDir': -1}
 
 
 # ---------------------------------------------------------------- 11-3

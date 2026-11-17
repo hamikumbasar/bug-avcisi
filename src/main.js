@@ -199,7 +199,7 @@
   // ---------- uygulama durumu ----------
   const NW = WORLDS.length, NL = LEVELS.length;
   // her dünyadan sonra gösterilecek ara sahne (v2.0 sırası); son dünyadan sonra 'son'
-  const STORY_AFTER = ['ara1', 'ara4', 'ara8', 'ara2', 'atasehir', 'ara5', 'ara7', 'eyup', 'sile', 'sanayi', 'eve'];
+  const STORY_AFTER = ['ara1', 'ara4', 'ara8', 'ara2', 'atasehir', 'ara5', 'eyup', 'ara7', 'sile', 'sanayi', 'eve'];
   // v2.0 (kayıt sürümü 4): dünya sırası ve hatıra parçaları değişti; ilerleme ve parçalar sıfırlanır, rekor kalır
   if (store.get('ba-kayit-surum', 1) < 4) {
     store.set('ba-ilerleme', 1); store.set('ba-parcalar', new Array(NW).fill(false)); store.set('ba-kayit-surum', 4);
@@ -216,6 +216,19 @@
   if (store.get('ba-kayit-surum', 1) < 6) {
     store.set('ba-parcalar', new Array(NW).fill(false)); store.set('ba-kayit-surum', 6);
   }
+  // kayıt sürümü 7 (v2.4): Eyüp ile Köprü yer değiştirdi (7. dünya Eyüp, 8. dünya Köprü). O iki dünyanın hatıra parçaları
+  // ve altın çarkları (bölüm sırası 18-20 ↔ 21-23) da yer değiştirir; ilerleme ve rekor kalır
+  if (store.get('ba-kayit-surum', 1) < 7) {
+    const pc = store.get('ba-parcalar', new Array(NW).fill(false));
+    [pc[6], pc[7]] = [pc[7], pc[6]]; store.set('ba-parcalar', pc);
+    const g = store.get('ba-altin', {}), h = Object.assign({}, g);
+    for (let k = 0; k < 3; k++) {
+      delete h[18 + k]; delete h[21 + k];
+      if (g[18 + k] !== undefined) h[21 + k] = g[18 + k];
+      if (g[21 + k] !== undefined) h[18 + k] = g[21 + k];
+    }
+    store.set('ba-altin', h); store.set('ba-kayit-surum', 7);
+  }
   const app = {
     screen: 'title', menu: 0, menuItems: [], t: 0, S: null, G: null, introT: 0, overT: 0, endT: 0,
     progress: store.get('ba-ilerleme', 1), best: store.get('ba-rekor', 0), titleT: 0, selW: 0, selS: 0,
@@ -231,14 +244,18 @@
     if (prologue && ST.has('giris')) playStory('giris', toIntro); else toIntro();
   }
   // yazısız hikâye sahnesi; bitince ya da atlanınca then() çağrılır
-  function playStory(id, then) {
-    app.screen = 'story'; app.story = { id, t: 0, then };
+  // from: sahnenin açılacağı renk ('r,g,b'); yoksa siyahtan açılır
+  function playStory(id, then, from) {
+    app.screen = 'story'; app.story = { id, t: 0, then, from };
     const sc = ST.SCENES[id];
     AU.stopMusic();
     const mu = AU.storyMusic ? AU.storyMusic(id, sc.music) : sc.music;   // alternatif müzikte sahnelerin altında elektrik piyano
     if (mu) AU.playMusic(mu);
     if (sc.amb) AU.ambient(sc.amb, 1);
   }
+  // dünya sonu: oyun ekranı 0,8 sn'de ekranın mavisine solar, sahne o maviden açılır ("başını ekrandan kaldırmak")
+  const SCREEN_RGB = '191,232,255', BLUE_DUR = 0.8;
+  function toBlue(next) { app.screen = 'blue'; app.blueT = 0; app.blueNext = next; }
   function finishStory() {
     if (!app.story) return;
     const f = app.story.then;
@@ -329,7 +346,8 @@
     } else if (s === 'intro') {
       if ((k === 'ok' || k === 'start') && app.introT > 0.4) beginStage();
     } else if (s === 'story') {
-      if ((k === 'ok' || k === 'start' || k === 'back') && app.story && app.story.t > 0.6) finishStory();
+      // atlama anında kesmez: 0,25 sn'de kararır
+      if ((k === 'ok' || k === 'start' || k === 'back') && app.story && app.story.t > 0.6 && app.story.skip === undefined) app.story.skip = 0;
     }
   }
 
@@ -395,15 +413,21 @@
         if (app.S.stage >= NL) {
           saveScore();
           const toEnd = () => { app.screen = 'end'; app.endT = 0; AU.sfx('win'); setTimeout(() => { if (app.screen === 'end') AU.playMusic('son'); }, 1600); };
-          if (ST.has('son')) playStory('son', toEnd); else toEnd();
-        } else if (app.S.stage % 3 === 0 && after && ST.has(after)) playStory(after, toIntro);
+          if (ST.has('son')) toBlue(() => playStory('son', toEnd, SCREEN_RGB)); else toEnd();
+        } else if (app.S.stage % 3 === 0 && after && ST.has(after)) toBlue(() => playStory(after, toIntro, SCREEN_RGB));
         else toIntro();
       }
     } else if (app.screen === 'story') {
-      const sc = ST.SCENES[app.story.id], t0 = app.story.t;
-      app.story.t += dt;
-      for (const [ct, kind] of sc.cues || []) if (t0 < ct && app.story.t >= ct) AU.ambEvent(kind);
-      if (app.story.t >= sc.dur) finishStory();
+      const st = app.story, sc = ST.SCENES[st.id], t0 = st.t;
+      if (st.skip !== undefined) { st.skip += dt; if (st.skip >= 0.25) finishStory(); }
+      else {
+        st.t += dt;
+        for (const [ct, kind] of sc.cues || []) if (t0 < ct && st.t >= ct) AU.ambEvent(kind);
+        if (st.t >= sc.dur) finishStory();
+      }
+    } else if (app.screen === 'blue') {
+      app.blueT += dt;
+      if (app.blueT >= BLUE_DUR) { const n = app.blueNext; app.blueNext = null; if (n) n(); }
     } else if (app.screen === 'over') app.overT += dt;
     else if (app.screen === 'end') app.endT += dt;
     else if (app.screen === 'title') app.titleT += dt;
@@ -1488,7 +1512,7 @@
   // dünyaların haritadaki yerleri (kutuya göre 0..1, v2.0 sırası): Maslak, Tünel (Karaköy, Haliç'in ağzında kuzey kıyı),
   // Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp, Şile, Sanayi (Dudullu), Çamlıca, Ümraniye.
   // Şile haritanın çok doğusunda kalır: Karadeniz kıyısında kenarda, yön okuyla.
-  const ROUTE = [[0.46, 0.22], [0.505, 0.64], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.635, 0.46], [0.36, 0.58], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6]];
+  const ROUTE = [[0.46, 0.22], [0.505, 0.64], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.36, 0.58], [0.635, 0.46], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6]];
   const W_SILE = 8, W_CAMLICA = 10, W_HOME = 11;
   const STRAIT = [[0.67, -0.02], [0.69, 0.12], [0.63, 0.28], [0.645, 0.4], [0.625, 0.5], [0.605, 0.62], [0.585, 0.72], [0.575, 0.84]];
   const mapCache = ART.cache();
@@ -1589,10 +1613,15 @@
       ART.circle(ctx, px, py, 7.6, i === wi ? 'rgba(244,197,49,0.25)' : 'rgba(255,255,255,0.06)', null);
       ctx.globalAlpha = app.pieces[i] ? 1 : 0.2; ART.drawPiece(ctx, i, px, py, 0.46, app.t); ctx.globalAlpha = 1;
     }
+    // büyük deploy: bütün oyun boyunca dolan tek ince çubuk (yazısız). Her bölüm biraz doldurur; son sahnede yeşile döner
+    { const prog = app.S.stage / NL, bx = 28, bw = VW - 56;
+      ART.rr(ctx, bx, 207, bw, 3.2, 1.6); ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill();
+      if (prog > 0) { ART.rr(ctx, bx, 207, Math.max(3.2, bw * prog), 3.2, 1.6); ctx.fillStyle = '#bfe8ff'; ctx.fill(); } }
     const big = app.S.power > 0, hy = 228;
     if (L.boss) text('Patron: ' + L.bossName, 20, 214, '#ffa288', 6.6, 'left', null);
     ART.drawHero(ctx, VW - 66, hy, { big: false, face: 1, mode: 'stand', skin: app.S.power === 2 ? 'hacker' : 'normal', t: app.t });
     infinity(VW - 48, hy - 6, 5.2, '#fff8ec');
+    if (app.introT < 0.3) { ctx.fillStyle = `rgba(8,6,14,${1 - app.introT / 0.3})`; ctx.fillRect(0, 0, VW, VH); }   // kart siyahtan açılır
     void big;
   }
   function drawPause() {
@@ -1612,9 +1641,12 @@
     else app.menuItems = [];
   }
   function drawEnd() {
-    // hikâyenin son karesi (sokakta, binanın basamağında) sürer; üstte yalnız skor ve toplanan parçalar
+    // hikâyenin son karesi (sokakta, binanın basamağında) durur: dolmuş geçmiş, kamera yerinde; yalnız döngülü küçük
+    // hareketler (kuşlar, fırıncı, süpürge, ekmek) sürer. Eskiden 14-16. saniyeler döngüdeydi: dolmuş her 2 sn'de yolun
+    // ortasında yeniden beliriyor, kamera zıplıyordu. Siyahtan kısa bir açılışla gelir.
     const dur = ST.SCENES.son.dur;
-    ST.draw(ctx, 'son', dur - 3 + (app.endT % 2), { pieces: app.pieces });
+    ST.draw(ctx, 'son', dur - 1, { pieces: app.pieces, idle: app.endT });
+    if (app.endT < 0.6) { ctx.fillStyle = `rgba(8,6,14,${1 - app.endT / 0.6})`; ctx.fillRect(0, 0, VW, VH); }
     panel(VW / 2 - 78, 6, 156, 34, 10, 'rgba(22,18,48,0.78)');
     text(String(app.S.score).padStart(6, '0'), VW / 2, 9.5, '#ffe08a', 8, 'center', null);
     for (let i = 0; i < NW; i++) {
@@ -1641,7 +1673,16 @@
       case 'pause': drawPause(); break;
       case 'over': drawOver(); break;
       case 'end': drawEnd(); break;
-      case 'story': ST.draw(ctx, app.story.id, app.story.t, { pieces: app.pieces }); break;
+      case 'story':
+        ST.draw(ctx, app.story.id, app.story.t, { pieces: app.pieces, from: app.story.from });
+        if (app.story.skip !== undefined) { ctx.fillStyle = `rgba(8,6,14,${Math.min(1, app.story.skip / 0.25)})`; ctx.fillRect(0, 0, VW, VH); }
+        break;
+      case 'blue': {
+        drawPlay();
+        const k = Math.min(1, app.blueT / BLUE_DUR);
+        ctx.fillStyle = `rgba(${SCREEN_RGB},${k * k * (3 - 2 * k)})`; ctx.fillRect(0, 0, VW, VH);
+        break;
+      }
     }
   }
 
