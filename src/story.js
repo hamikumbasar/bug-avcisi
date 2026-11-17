@@ -1536,6 +1536,8 @@
       }
       // B: sabah, aynı sokak ve aynı bina (girişin aynası); kamera yavaşça geri çekilir
       const tb = t - 7.2, camX = 44, zoom = lerp(1.16, 1, seg(tb, 0.6, 9.8));
+      // bitiş ekranı (opt.idle): kare sabit durur, yalnız döngülü küçük hareketler bu zamanla sürer
+      const ta = tb + ((opt && opt.idle) || 0);
       const base = layer('sonB', 320, 240, (b) => homeBase(b, 'sabah'));
       g.save();
       g.translate(150, 196); g.scale(zoom, zoom); g.translate(-150, -196);
@@ -1543,7 +1545,7 @@
       img(g, base, 0, 0);
       // fırın tam açık: içeride fırıncı, kepengin altından vitrine vuran sabah güneşi
       lightPatch(g, [226, 163, 206, 163, 184, 205, 212, 205], HOP.cream, 0.32);
-      baker(g, 206, 184, 199, 22, ((tb + 2.4) / 4.6) % 1);
+      baker(g, 206, 184, 199, 22, ((ta + 2.4) / 4.6) % 1);
       // üst katta odasının penceresi: laptop kapalı, camda gökyüzü
       rect(g, 208, 118, 12, 15, '#2c3c3e'); rect(g, 207, 133, 14, 1.2, '#e6d4a6');
       lightPatch(g, [209, 119, 214, 119, 209, 127], '#b4ccc8', 0.35);
@@ -1552,7 +1554,7 @@
       rect(g, 76, 186, 28, 19, '#5a4a36'); rect(g, 78, 194, 24, 1, '#3a2e24'); lightPatch(g, [76, 196, 104, 196, 104, 205, 76, 205], HOP.ochre, 0.35);
       rect(g, 76, 186, 28, 19 * (1 - up) + 1.4, '#8a9088'); for (let y = 187; y < 186 + 19 * (1 - up); y += 2.2) rect(g, 76, y, 28, 0.6, '#6c726a');
       // süpürgeci: turuncu yelek, uzun saplı süpürge; kaldırımda ağır ağır ilerler
-      const sx = lerp(124, 82, seg(tb, 0.4, 9.8)), sw = Math.sin(tb * 3.2);
+      const sx = lerp(124, 82, seg(tb, 0.4, 9.8)), sw = Math.sin(ta * 3.2);
       figure(g, sx, 206, 28, { pose: 'stand', dir: -1, shirt: '#e0782c', shirtD: '#b85c20', pants: '#3a4a5a', hair: '#2a2420', skin: '#c89070', reach: [14 + sw * 3, -46] });
       A.lin(g, sx - 3.6 - sw, 192.6, sx - 12 - sw * 4, 205.6, '#8a6a3a', 0.9); A.lin(g, sx - 15 - sw * 4, 205.6, sx - 9 - sw * 4, 205.6, '#4a3a24', 1.6);
       // kahraman: gelir, fırına girer, ekmekle çıkar, basamağa oturur ve ekmeği koparır
@@ -1564,14 +1566,14 @@
       else {
         // basamakta oturur, yüzü sokağa dönük; ekmeği ikiye ayırır, bir parçası elinde
         const br = tb > 7.4;
-        hero(g, STEP, 207, 30, { pose: 'sit', dir: -1, bag: true, reach: br ? [16, -50 + Math.max(0, Math.sin((tb - 7.4) * 1.6)) * -8] : [18, -36] });
+        hero(g, STEP, 207, 30, { pose: 'sit', dir: -1, bag: true, reach: br ? [16, -50 + Math.max(0, Math.sin((ta - 7.4) * 1.6)) * -8] : [18, -36] });
         if (!br) loaf(STEP - 6, 195.4);
-        else { A.ellipse(g, STEP - 4, 197, 2.2, 1.5, '#c88a44', null, 0, -0.2); A.ellipse(g, STEP - 5.2, 191 - Math.max(0, Math.sin((tb - 7.4) * 1.6)) * 2.4, 1.6, 1.3, '#d8a060', null, 0, 0.4); }
+        else { A.ellipse(g, STEP - 4, 197, 2.2, 1.5, '#c88a44', null, 0, -0.2); A.ellipse(g, STEP - 5.2, 191 - Math.max(0, Math.sin((ta - 7.4) * 1.6)) * 2.4, 1.6, 1.3, '#d8a060', null, 0, 0.4); }
       }
       // dolmuş geçer
       const dx = lerp(340, -80, seg(tb, 5.8, 8.6));
       if (dx > -70 && dx < 330) { A.box(g, dx, 209, 58, 22, 4, '#d8b040'); rect(g, dx + 4, 213, 50, 7, '#3c5052'); A.circle(g, dx + 12, 231, 5, '#2a2a2a'); A.circle(g, dx + 46, 231, 5, '#2a2a2a'); }
-      birds(g, t, 40, 2, '#4a5650', 10);
+      birds(g, ta + 7.2, 40, 2, '#4a5650', 10);
       g.restore();
       g.fillStyle = `rgba(239,224,188,${1 - seg(t, 7.2, 8)})`; g.fillRect(0, 0, VW, VH);
     },

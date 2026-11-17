@@ -1612,9 +1612,12 @@
     else app.menuItems = [];
   }
   function drawEnd() {
-    // hikâyenin son karesi (sokakta, binanın basamağında) sürer; üstte yalnız skor ve toplanan parçalar
+    // hikâyenin son karesi (sokakta, binanın basamağında) durur: dolmuş geçmiş, kamera yerinde; yalnız döngülü küçük
+    // hareketler (kuşlar, fırıncı, süpürge, ekmek) sürer. Eskiden 14-16. saniyeler döngüdeydi: dolmuş her 2 sn'de yolun
+    // ortasında yeniden beliriyor, kamera zıplıyordu. Siyahtan kısa bir açılışla gelir.
     const dur = ST.SCENES.son.dur;
-    ST.draw(ctx, 'son', dur - 3 + (app.endT % 2), { pieces: app.pieces });
+    ST.draw(ctx, 'son', dur - 1, { pieces: app.pieces, idle: app.endT });
+    if (app.endT < 0.6) { ctx.fillStyle = `rgba(8,6,14,${1 - app.endT / 0.6})`; ctx.fillRect(0, 0, VW, VH); }
     panel(VW / 2 - 78, 6, 156, 34, 10, 'rgba(22,18,48,0.78)');
     text(String(app.S.score).padStart(6, '0'), VW / 2, 9.5, '#ffe08a', 8, 'center', null);
     for (let i = 0; i < NW; i++) {
