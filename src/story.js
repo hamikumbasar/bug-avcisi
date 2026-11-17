@@ -351,19 +351,93 @@
     },
   };
 
+  // Yakın plan (Maslak sonrası, oyunun ilk bakışı): yan profil, sağa bakar. Işık lekeleri dünyaya sabittir ve başın
+  // biçimine kırpılır: baş telefona eğikken yüzün altı telefonun mavisinde kalır, baş kalktıkça yüz kendiliğinden
+  // cephenin krem ışığına girer. k: başın kalkması (0 eğik, 1 yukarıda); glint: gözlükte sepetin parıltısı
+  function faceCU(g, k, glint, t) {
+    const H = HERO, ke = ease(k);
+    // arka: lobinin camı, iki dikme; köşeden duvara keskin kenarlı krem bir leke
+    rect(g, 0, 0, VW, VH, '#c3cfd2'); rect(g, 0, 182, VW, 58, '#a9b6b8');
+    for (const x of [34, 222]) rect(g, x, 0, 2.4, VH, '#5a6a78');
+    lightPatch(g, [150, 0, 256, 0, 256, 118, 204, 150], HOP.cream, 0.45);
+    // gövde: kapüşonlu üst, ensede toplanmış kapüşon, çanta askısı
+    A.box(g, 58, 170, 138, 110, 34, H.shirt, null);
+    A.ellipse(g, 90, 168, 34, 15, H.shirtD, null, 0, -0.15);
+    A.poly(g, [84, 172, 98, 170, 112, 240, 95, 240], '#3a3440', null);
+    // kol, el ve telefon: baş kalktıkça el aşağı iner
+    const hxp = 198, hyp = lerp(170, 222, ke);
+    A.limb(g, 150, 196, hxp - 6, hyp + 8, 15, H.shirtD);
+    A.ellipse(g, hxp, hyp, 7, 6, H.skin, null);
+    g.save(); g.translate(hxp - 2, hyp - 7); g.rotate(lerp(-0.5, 0.2, ke));
+    A.box(g, -2.5, -12, 5, 24, 1.4, '#22262c', null); rect(g, -2.6, -11, 1.2, 22, lerp(1, 0.3, ke) > 0.5 ? SCREEN_COL : '#5a7a88');
+    g.restore();
+    // baş: boyun ekseni etrafında döner
+    const ax = 124, ay = 152, a = lerp(0.2, -0.34, ke), R = 34;
+    const base = g.getTransform();
+    // yan profil tek bir çizgi: enseden tepeye, alın, burun, dudaklar, çene, çene hattı
+    const headPath = () => {
+      g.beginPath();
+      g.arc(0, 0, R, Math.PI * 0.72, -Math.PI * 0.17);
+      g.quadraticCurveTo(35, -12, 34, -5);
+      g.quadraticCurveTo(37, 2, 43, 9); g.quadraticCurveTo(40, 13, 35, 13);
+      g.quadraticCurveTo(37, 16, 35, 19); g.quadraticCurveTo(33, 20, 35, 22);
+      g.quadraticCurveTo(36, 30, 28, 33);
+      g.quadraticCurveTo(14, 37, 2, 28);
+      g.closePath();
+    };
+    g.save(); g.translate(ax, ay); g.rotate(a);
+    rect(g, -9, -24, 21, 44, A.shade(H.skin, -0.3));                   // boyun
+    g.translate(6, -44);
+    const skinSh = A.shade(H.skin, -0.2);   // yakın planda ten gölgede orta tonda: iki ışık da üstünde okunsun
+    g.fillStyle = skinSh; headPath(); g.fill('nonzero');
+    // saç: ense ve tepe, alında kısa bir perçem
+    g.save(); headPath(); g.clip();
+    A.circle(g, -17, -17, 33, H.hair, null);
+    g.restore();
+    A.poly(g, [0, -33, 20, -31, 25, -23, 11, -26, -2, -27], H.hair, null);
+    A.ellipse(g, -5, 4, 6, 8.5, A.shade(H.skin, -0.28), null);           // kulak
+    A.lin(g, 14, -15, 28, -16, H.hair, 2.2);                              // kaş
+    A.lin(g, 29, 20.2, 34.5, 20.4, A.shade(H.skin, -0.36), 0.9);            // ağız
+    g.restore();
+    // ışık: dünyaya sabit iki leke, başın biçimine kırpılır (telefonun mavisi aşağıda, cephenin kremi yukarıda)
+    g.save(); g.translate(ax, ay); g.rotate(a); g.translate(6, -44); headPath(); g.clip('nonzero');
+    g.beginPath(); g.rect(-200, -200, 400, 400); g.arc(-17, -17, 33, 0, TAU); g.clip('evenodd');   // saç hariç
+    // ekranın soğuk mavisi: yüzün telefona dönük ön yanında (başla birlikte döner), baş kalktıkça söner
+    A.poly(g, [19, -16, 50, -16, 50, 40, 6, 40, 16, 12], `rgba(191,232,255,${0.72 * (1 - ke)})`, null);
+    g.setTransform(base);
+    lightPatch(g, [100, 121, 256, 72, 256, 0, 100, 0], '#ffe0b4', 0.9 * ke);                // cephenin sıcak kremi
+    g.restore();
+    // gözlük ve göz (ışığın üstünde): bakış başla birlikte kalkar
+    g.save(); g.translate(ax, ay); g.rotate(a); g.translate(6, -44);
+    A.lin(g, 15, -4, -1, -1, '#2a2630', 1.3);
+    A.circle(g, 25, -4, 9.5, 'rgba(210,236,255,0.25)', '#2a2630', 1.6);
+    A.circle(g, 27, lerp(-1, -6, ke), 1.7, '#2a2630', null);
+    if (glint > 0) {
+      g.save(); g.beginPath(); g.arc(25, -4, 9, 0, TAU); g.clip();
+      A.poly(g, [17, -11, 22, -13, 33, 4, 28, 6], `rgba(255,255,250,${0.85 * glint})`, null);
+      g.restore();
+    }
+    g.restore();
+  }
+
   // 1 — Maslak'tan sonra, sabah: dev bir cam cephe. Kamera, cepheyi silen asılı sepetle birlikte aşağı iner; sepetin
   // geçtiği her camda bir an keskin, temiz bir parıltı şeridi kalır. Aşağıda kahraman başı ekranda gelir, kartı
   // turnikede kırmızı yanar, güvenlik görevlisi yan kapıyı açar. Girmeden önce bir an başını kaldırır ve sepeti görür:
   // yüzüne cephenin kremi düşer (oyundaki ilk bakış). Sonra yeniden ekrana döner ve içeri girer.
+  // İlk bakış üç planla anlatılır, çünkü oyunun ışık dili burada öğretilir: yakın plan (yüz telefonun mavisinden
+  // cephenin kremine geçer), onun gözünden sepet (yakın, yavaşça yaklaşan), yeniden genel plan.
   const PLAZA_H = 440;
   SCENES.ara1 = {
-    dur: 10, amb: 'plaza', cues: [[0.9, 'creak'], [3.6, 'creak'], [5.6, 'beep'], [6.6, 'ding']],
+    dur: 11.2, amb: 'plaza', cues: [[0.9, 'creak'], [3.6, 'creak'], [5.6, 'beep'], [6.6, 'ding'], [8.05, 'creak']],
     draw(g, t) {
       const scr = SCREEN.ara1;
-      const camY = lerp(0, PLAZA_H - VH, seg(t, 0.4, 5.2));
+      // ilk bakış üç plan: yakın plan (yüz telefonun mavisinden cephenin kremine), onun gözünden sepet, sonra yine genel plan
+      if (t >= 6.9 && t < 8.0) { faceCU(g, seg(t, 7.1, 7.55), seg(t, 7.62, 7.72) * (1 - seg(t, 7.8, 7.95)), t); return; }
+      const pov = t >= 8.0 && t < 8.9;
+      const camY = pov ? lerp(186, 168, seg(t, 8.0, 8.9)) : lerp(0, PLAZA_H - VH, seg(t, 0.4, 5.2));
       const cols = 6, cw = 42.6, rows = 12, rh = 30, top = 8;
       const EMPTY = [8, 4], BC = 3;   // BC: sepetin indiği sütun
-      const base = layer('ara1', VW, PLAZA_H, (b) => {
+      const drawBase = (b) => {
         rect(b, 0, 0, VW, PLAZA_H, '#d4dccf');
         rect(b, 0, top, VW, rows * rh + 4, '#3a4a4a');
         // camların çoğu boş gökyüzünü yansıtır; birkaçının ardında loş bir oda, tek birinde ışık
@@ -405,9 +479,16 @@
         for (let x = 20; x < 236; x += 36) rect(b, x, gy + 4, 1.6, 34, '#5a6a78');
         rect(b, 0, gy + 38, VW, PLAZA_H - gy - 38, '#a8a6a2'); rect(b, 0, gy + 38, VW, 1.4, '#d0ccc4');
         b.fillStyle = 'rgba(40,50,70,0.25)'; b.beginPath(); b.moveTo(0, gy + 39); b.lineTo(VW, gy + 39); b.lineTo(VW - 60, PLAZA_H); b.lineTo(0, PLAZA_H); b.closePath(); b.fill();
-      });
-      g.save(); g.translate(0, -camY);
-      img(g, base, 0, 0);
+      };
+      const base = layer('ara1', VW, PLAZA_H, drawBase);
+      const bx0 = 2 + BC * cw + (cw - 3) / 2, bY0 = lerp(58, 262, seg(t, 0.2, 5.6)) + Math.max(0, t - 5.6) * 2.5;
+      g.save();
+      if (pov) {
+        // onun gözünden: sepete yakın; yavaşça yaklaşır. Önbellekteki katman büyütülünce bulanır, vektörle çizilir
+        const z = lerp(2.0, 2.35, seg(t, 8.0, 8.9));
+        g.translate(VW / 2, VH * 0.56); g.scale(z, z); g.translate(-bx0, -(bY0 - 12));
+        drawBase(g);
+      } else { g.translate(0, -camY); img(g, base, 0, 0); }
       // boş masanın lambası titrer
       const ex = 2 + EMPTY[1] * cw, ey = top + 2 + EMPTY[0] * rh;
       glow(g, ex + 10, ey + 8, 5, 'rgba(255,230,160,A)', 0.6 + Math.sin(t * 17) * 0.1);
@@ -439,7 +520,7 @@
         if (alarm) glow(g, x + 3, gy + 23, 6, 'rgba(255,60,40,A)', 0.6);
       }
       // yan kapı (camın sağ ucu): görevli gelip açar ve tutar
-      const open = seg(t, 6.5, 6.9) * (1 - seg(t, 9.6, 9.95));
+      const open = seg(t, 6.5, 6.9) * (1 - seg(t, 10.7, 11.05));
       if (open > 0) {
         rect(g, 200.8, gy + 4, 35.2, 34, '#d6dade');
         const dw = lerp(35, 4, open);
@@ -448,10 +529,10 @@
       const gk = seg(t, 6.0, 6.5);
       figure(g, lerp(184, 228, gk), gy + 38, 24, { shirt: '#2a2e3a', pants: '#22262e', hair: '#1a1a1a', pose: gk > 0 && gk < 1 ? 'walk' : 'stand', dir: 1, phase: t * 1.5, reach: open > 0.5 ? [18, -58] : undefined });
       // kahraman: başı ekranda gelir; turnikede bekler, bir an sepete bakar, sonra yan kapıdan girer
-      const hy = PLAZA_H - 8, up = seg(t, 6.9, 7.3) * (1 - seg(t, 8.1, 8.5));
+      const hy = PLAZA_H - 8, up = seg(t, 6.9, 7.3) * (1 - seg(t, 9.1, 9.5));
       let hx = 100, pose = 'stand', alpha = 1;
       if (t < 5.4) { hx = lerp(-20, 100, clamp01((t - 3.2) / 2.2)); pose = 'walk'; }
-      else if (t > 8.5) { hx = lerp(100, 222, clamp01((t - 8.5) / 1.5)); pose = 'walk'; alpha = 1 - clamp01((hx - 198) / 18); }
+      else if (t > 9.6) { hx = lerp(100, 222, clamp01((t - 9.6) / 1.5)); pose = 'walk'; alpha = 1 - clamp01((hx - 198) / 18); }
       if (hx > -20 && alpha > 0) {
         g.save(); g.globalAlpha = alpha;
         hero(g, hx, hy, 30, { pose, dir: 1, phase: t * 1.4, bag: true, hold: pose === 'stand' && up < 0.5, look: up > 0.5 ? 'up' : 'down' });
