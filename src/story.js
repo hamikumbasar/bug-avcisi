@@ -632,9 +632,12 @@
         b.fillStyle = grad(b, 0, 0, 0, 150, [[0, '#a2b2a2'], [0.55, '#e4d4aa'], [1, '#ecbe78']]); b.fillRect(0, 0, VW, 152);
         A.circle(b, 214, 132, 8, '#f8ecc8', null);
         SC.pen(null);
-        const sil = { wall: '#8a7068', wallD: '#7e6660', roof: '#76605a', trim: '#8a7068' };
+        // karşı kıyı: sade, alçak bir kütle ve düz bina blokları; yanmaya başlayan tek tük ışık (kubbe, minare yok)
         b.fillStyle = '#8e766c'; b.fillRect(0, 140, VW, 12);
-        SC.hagiaSophia(b, 70, 146, 0.42, sil); SC.blueMosque(b, 150, 146, 0.42, sil); K.hillMosque(b, 232, 144, 0.32, sil);
+        b.beginPath(); b.moveTo(0, 141); b.quadraticCurveTo(70, 131, 140, 136); b.quadraticCurveTo(200, 140, 256, 134); b.lineTo(256, 142); b.lineTo(0, 142); b.closePath(); b.fill();
+        const rb = A.rng(42);
+        for (let x = 2; x < VW - 4; x += 6 + rb() * 9) { const w = 4 + rb() * 8, h = 2 + rb() * 6; rect(b, x, 140 - h, w, h + 1, rb() < 0.5 ? '#866e66' : '#7e6660'); }
+        for (let i = 0; i < 6; i++) rect(b, Math.round(8 + rb() * 236), Math.round(141 + rb() * 6), 1, 1, HOP.ochreL);
       });
       const base = layer('ara2', VW, VH, (b) => {
         // kafe: dar cephe, içeride okra duvar; iki boş masa

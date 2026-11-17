@@ -216,7 +216,8 @@
       for (let k = 0; k < 9; k++) { const y = 176 + k * 5, w = 30 - k * 2.4; g.fillRect(180 - w / 2 + (k % 2) * 6, y, w, 1); }
       const hz = { wall: '#5a3e7a', wallD: '#523872', roof: '#4e3470', trim: '#634684' };
       const base = hillsY(174, 6, 251); hills(g, (x) => Math.min(176, base(x)), '#4a3470');
-      hagiaSophia(g, 96, 174, 0.62, hz); blueMosque(g, 160, 174, 0.62, hz); hillMosque(g, 300, 172, 0.5, hz);
+      // karşı kıyı: kartpostal silüet yerine sade, alçak bina blokları (kubbe ve minare yok)
+      { const r = rng(219); for (let x = 78; x < 340; x += 9 + r() * 12) { const w = 6 + r() * 10, h = 3 + r() * 9; rect(g, x, Math.min(176, base(x)) - h, w, h + 2, r() < 0.5 ? hz.wall : hz.wallD); } }
       for (let x = 40; x < 72; x += 5) { g.fillStyle = '#4a3470'; g.beginPath(); g.ellipse(x, 168, 1.8, 6, 0, 0, TAU); g.fill(); }
       // Moda iskelesi ve ışıklı vapur
       rect(g, 380, 196, 70, 3, '#2a2040'); for (let x = 382; x < 450; x += 9) rect(g, x, 199, 1.4, 10, '#2a2040');
@@ -255,11 +256,9 @@
   DR.iskele = {
     sky: { stops: [[0, '#9ab8e8'], [0.45, '#f4b8a8'], [0.8, '#fcd8b0'], [1, '#fff0d8']], sun: [80, 148, 14, '#fff6d8'] },
     far(g) {
-      const hz = { wall: '#c8a2b4', wallD: '#be98aa', roof: '#b490a4', trim: '#d0aabc' };
       const base = hillsY(200, 16, 261);
       hills(g, base, '#d0aec0');
       hillHouses(g, base, ['#dcbccc', '#d4b2c2', '#e2c4d2'], null, 262);
-      hillMosque(g, 120, base(120) + 4, 1, hz); blueMosque(g, 250, 204, 0.8, hz);
       galataTower(g, 420, base(420) + 3, 0.8, { wall: '#d4b0c0', wallD: '#c8a4b4', roof: '#b490a4', trim: '#c8a4b4' });
       g.fillStyle = 'rgba(255,240,230,0.35)'; g.fillRect(0, 170, W, 40);
       seagull(g, 300, 80, 1, '#ffffff'); seagull(g, 324, 92, 0.7, '#ffffff'); seagull(g, 160, 60, 0.8, '#ffffff');
@@ -776,7 +775,7 @@
       const hz = { wall: '#c8aa98', wallD: '#bea090', roof: '#b49888', roofL: '#c4a898', trim: '#d0b4a2', win: '#a08878' };
       const base = hillsY(186, 22, 711);
       hills(g, base, '#c8aca0'); hillHouses(g, base, ['#d8c0b0', '#e2ccbc', '#ccb4a4'], '#b48070', 712);
-      hillMosque(g, 110, base(110) + 4, 1.3, hz);
+      hillMosque(g, 110, base(110) + 4, 0.7, hz);   // Eyüp'te küçük, uzak bir silüet kalır
       // eğik askılı metro köprüsü
       rect(g, 150, 176, 330, 5, '#e8e0d8'); rect(g, 150, 181, 330, 2, '#b8b0a8');
       for (const px of [240, 390]) {
@@ -826,7 +825,7 @@
       for (const tx of [fx - 40, fx + 34]) { B(g, tx, fy - 38, 6, 38, 0, '#a83a22'); P(g, [tx - 1, fy - 38, tx + 7, fy - 38, tx + 3, fy - 44], '#7a2a1a'); }
       // Eyüp Sultan
       const hz = { wall: '#9a6a8a', roof: '#8a5a7a', trim: '#a87898' };
-      hillMosque(g, 420, base(420) + 4, 0.9, hz);
+      hillMosque(g, 420, base(420) + 4, 0.7, hz);   // küçük, uzak
     },
     near(g) {
       pen('rgba(40,20,30,0.6)', 0.5);
