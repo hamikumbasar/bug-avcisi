@@ -244,14 +244,18 @@
     if (prologue && ST.has('giris')) playStory('giris', toIntro); else toIntro();
   }
   // yazısız hikâye sahnesi; bitince ya da atlanınca then() çağrılır
-  function playStory(id, then) {
-    app.screen = 'story'; app.story = { id, t: 0, then };
+  // from: sahnenin açılacağı renk ('r,g,b'); yoksa siyahtan açılır
+  function playStory(id, then, from) {
+    app.screen = 'story'; app.story = { id, t: 0, then, from };
     const sc = ST.SCENES[id];
     AU.stopMusic();
     const mu = AU.storyMusic ? AU.storyMusic(id, sc.music) : sc.music;   // alternatif müzikte sahnelerin altında elektrik piyano
     if (mu) AU.playMusic(mu);
     if (sc.amb) AU.ambient(sc.amb, 1);
   }
+  // dünya sonu: oyun ekranı 0,8 sn'de ekranın mavisine solar, sahne o maviden açılır ("başını ekrandan kaldırmak")
+  const SCREEN_RGB = '191,232,255', BLUE_DUR = 0.8;
+  function toBlue(next) { app.screen = 'blue'; app.blueT = 0; app.blueNext = next; }
   function finishStory() {
     if (!app.story) return;
     const f = app.story.then;
@@ -342,7 +346,8 @@
     } else if (s === 'intro') {
       if ((k === 'ok' || k === 'start') && app.introT > 0.4) beginStage();
     } else if (s === 'story') {
-      if ((k === 'ok' || k === 'start' || k === 'back') && app.story && app.story.t > 0.6) finishStory();
+      // atlama anında kesmez: 0,25 sn'de kararır
+      if ((k === 'ok' || k === 'start' || k === 'back') && app.story && app.story.t > 0.6 && app.story.skip === undefined) app.story.skip = 0;
     }
   }
 
@@ -408,15 +413,21 @@
         if (app.S.stage >= NL) {
           saveScore();
           const toEnd = () => { app.screen = 'end'; app.endT = 0; AU.sfx('win'); setTimeout(() => { if (app.screen === 'end') AU.playMusic('son'); }, 1600); };
-          if (ST.has('son')) playStory('son', toEnd); else toEnd();
-        } else if (app.S.stage % 3 === 0 && after && ST.has(after)) playStory(after, toIntro);
+          if (ST.has('son')) toBlue(() => playStory('son', toEnd, SCREEN_RGB)); else toEnd();
+        } else if (app.S.stage % 3 === 0 && after && ST.has(after)) toBlue(() => playStory(after, toIntro, SCREEN_RGB));
         else toIntro();
       }
     } else if (app.screen === 'story') {
-      const sc = ST.SCENES[app.story.id], t0 = app.story.t;
-      app.story.t += dt;
-      for (const [ct, kind] of sc.cues || []) if (t0 < ct && app.story.t >= ct) AU.ambEvent(kind);
-      if (app.story.t >= sc.dur) finishStory();
+      const st = app.story, sc = ST.SCENES[st.id], t0 = st.t;
+      if (st.skip !== undefined) { st.skip += dt; if (st.skip >= 0.25) finishStory(); }
+      else {
+        st.t += dt;
+        for (const [ct, kind] of sc.cues || []) if (t0 < ct && st.t >= ct) AU.ambEvent(kind);
+        if (st.t >= sc.dur) finishStory();
+      }
+    } else if (app.screen === 'blue') {
+      app.blueT += dt;
+      if (app.blueT >= BLUE_DUR) { const n = app.blueNext; app.blueNext = null; if (n) n(); }
     } else if (app.screen === 'over') app.overT += dt;
     else if (app.screen === 'end') app.endT += dt;
     else if (app.screen === 'title') app.titleT += dt;
@@ -1610,6 +1621,7 @@
     if (L.boss) text('Patron: ' + L.bossName, 20, 214, '#ffa288', 6.6, 'left', null);
     ART.drawHero(ctx, VW - 66, hy, { big: false, face: 1, mode: 'stand', skin: app.S.power === 2 ? 'hacker' : 'normal', t: app.t });
     infinity(VW - 48, hy - 6, 5.2, '#fff8ec');
+    if (app.introT < 0.3) { ctx.fillStyle = `rgba(8,6,14,${1 - app.introT / 0.3})`; ctx.fillRect(0, 0, VW, VH); }   // kart siyahtan açılır
     void big;
   }
   function drawPause() {
@@ -1661,7 +1673,16 @@
       case 'pause': drawPause(); break;
       case 'over': drawOver(); break;
       case 'end': drawEnd(); break;
-      case 'story': ST.draw(ctx, app.story.id, app.story.t, { pieces: app.pieces }); break;
+      case 'story':
+        ST.draw(ctx, app.story.id, app.story.t, { pieces: app.pieces, from: app.story.from });
+        if (app.story.skip !== undefined) { ctx.fillStyle = `rgba(8,6,14,${Math.min(1, app.story.skip / 0.25)})`; ctx.fillRect(0, 0, VW, VH); }
+        break;
+      case 'blue': {
+        drawPlay();
+        const k = Math.min(1, app.blueT / BLUE_DUR);
+        ctx.fillStyle = `rgba(${SCREEN_RGB},${k * k * (3 - 2 * k)})`; ctx.fillRect(0, 0, VW, VH);
+        break;
+      }
     }
   }
 

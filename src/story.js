@@ -1734,9 +1734,10 @@
     A.setLine(HOP_LINE, HOP_LW);   // hikâyede çizgi film çizgisi inceltilir
     try { S.draw(g, Math.min(t, S.dur), opt); } finally { A.setLine(); }
     g.restore();
-    // açılış ve kapanış kararması
-    const a = Math.max(1 - t / 0.7, (t - (S.dur - 0.9)) / 0.9);
-    if (a > 0) { g.fillStyle = `rgba(8,6,14,${clamp01(a)})`; g.fillRect(0, 0, VW, VH); }
+    // açılış ve kapanış kararması; opt.from ('r,g,b') verilirse sahne o renkten açılır (dünya sonunda ekranın mavisi)
+    const from = opt && opt.from, a0 = 1 - t / (from ? 1.1 : 0.7), a1 = (t - (S.dur - 0.9)) / 0.9;
+    if (a0 > 0) { g.fillStyle = from ? `rgba(${from},${clamp01(a0)})` : `rgba(8,6,14,${clamp01(a0)})`; g.fillRect(0, 0, VW, VH); }
+    if (a1 > 0) { g.fillStyle = `rgba(8,6,14,${clamp01(a1)})`; g.fillRect(0, 0, VW, VH); }
   }
   root.BA_STORY = { SCENES, draw, figure, hero, HERO, HOP, has: (id) => !!SCENES[id] };
 })(window);
