@@ -136,10 +136,14 @@
     A.circle(g, head[0], head[1], hr, o.skin);
     g.save(); g.beginPath(); g.arc(head[0], head[1], hr, 0, TAU); g.clip();
     g.fillStyle = o.hair;
-    if (o.pose === 'back' || o.away) g.fillRect(head[0] - hr, head[1] - hr, hr * 2, hr * 1.5);
+    if (o.pose === 'back' || o.away) g.fillRect(head[0] - hr, head[1] - hr, hr * 2, hr * 2);   // sırttan: baş baştan başa saç
     else { g.beginPath(); g.ellipse(head[0] - hr * 0.35, head[1] - hr * 0.45, hr * 1.05, hr * 0.8, -0.2, 0, TAU); g.fill(); }
     g.restore();
     A.circle(g, head[0], head[1], hr, null);
+    if (o.pose === 'back' || o.away) {   // sırttan: iki yanda kulak, altta dar bir ense (yüz gibi okunmasın)
+      for (const sd of [-1, 1]) A.ellipse(g, head[0] + sd * hr * 0.98, head[1] + hr * 0.1, hr * 0.2, hr * 0.32, o.skin, null);
+      if (o.pose === 'back') A.box(g, head[0] - hr * 0.32, head[1] + hr * 0.8, hr * 0.64, hr * 0.55, hr * 0.15, A.shade(o.skin, -0.12), null);
+    }
     if (o.glasses && o.pose !== 'back' && !o.away) {
       const gy = o.look === 'up' ? head[1] - hr * 0.35 : o.look === 'down' ? head[1] + hr * 0.4 : head[1] + hr * 0.05;
       A.circle(g, head[0] + hr * 0.62, gy, hr * 0.32, 'rgba(210,236,255,0.5)', A.K, Math.max(0.5, 0.9 * u));
@@ -1303,14 +1307,27 @@
       } else if (t >= 7.4 && t < 9.2) { cx = lerp(98, 92, seg(t, 7.4, 8.2)); cdir = -1; pose = t < 8.2 ? 'walk' : 'stand'; }
       else if (t >= 9.2) { cx = lerp(92, -20, clamp01((t - 9.2) / 4.4)); cdir = -1; pose = 'walk'; }
       if (cx > -20) figure(g, cx, 196, 24, Object.assign({}, CAYCI, { pose, dir: cdir, phase: t * 1.1, reach: t > 8.1 && t < 8.6 ? [12, -78] : undefined }));
-      // kahraman: tek bardakla gelir, kısa banka oturur ve Haliç'e bakar
-      if (t < 3) {
-        const k = clamp01(t / 2.9), hx = lerp(-24, BX + 112, k);
+      // kahraman: tek bardakla gelir, Haliç'e döner, kısa banka oturur. Arkadan görünür: seyirci onunla birlikte Haliç'e bakar.
+      // Bank bize sırtını döner; arkalığın çıtaları onun sırtının önünden geçer. Bardak yanında, bankın üstünde.
+      const SX = BX + 112;
+      if (t < 2.9) {
+        const k = clamp01(t / 2.9), hx = lerp(-24, SX, k);
         hero(g, hx, 214, 46, { pose: 'walk', dir: 1, phase: t * 1.2, reach: [14, -50], bag: true });
-        teaGlass(g, hx + 7, 192, 1, t, 0.8);
+        teaGlass(g, hx + 7, 192, 0.55, t, 0.8);
       } else {
-        hero(g, BX + 108, 214, 46, { pose: 'sit', dir: 1, reach: [20, -36], bag: true });
-        teaGlass(g, BX + 117, 197, 1, t, 0.9 - seg(t, 11, 15) * 0.5);
+        const by = lerp(214, 220.6, seg(t, 3.1, 3.5));   // döner, sonra oturur (kalça bankın oturağına iner)
+        g.save(); g.beginPath(); g.rect(0, 0, VW, 199.5); g.clip();   // oturağın altı görünmez: bacaklar önde, Haliç'e doğru
+        hero(g, SX, by, 46, { pose: 'back', bag: false });
+        // lambadan başın ve omzun sağ kenarına ince bir okra ışık
+        const hy = by - 41.4, hr = 3.68;
+        g.save(); g.beginPath(); g.arc(SX, hy, hr, 0, TAU); g.clip(); rect(g, SX + hr - 1, hy - hr, 1, hr * 2, HOP.ochre); g.restore();
+        rect(g, SX + 3, by - 36.8, 0.8, 6, 'rgba(200,154,72,0.7)');
+        g.restore();
+        // yanında bankın üstünde: sağda tek bardak çay, solda kapalı çanta (laptop içinde kalır)
+        if (t > 3.2) { teaGlass(g, BX + 123, 199, 0.55, t, 0.9 - seg(t, 11, 15) * 0.5); A.box(g, BX + 99, 188.5, 9, 10.5, 1.6, '#3a3440', null); rect(g, BX + 100, 191, 7, 0.7, '#2a2630'); }
+        // arkalık önde: dikmeler ve iki çıta
+        for (const x of [BX + 100, BX + 130]) A.lin(g, x, 202, x - 2, 182, '#141a1c', 1.8);
+        for (const y of [184, 190]) { rect(g, BX + 96, y, 38, 3.4, '#5e2a26'); rect(g, BX + 96, y, 38, 0.7, HOP.ochreD); }
       }
       // rüzgârda bir yaprak
       if (t > 5 && t < 10) {
