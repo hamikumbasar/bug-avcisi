@@ -1589,6 +1589,10 @@
       ART.circle(ctx, px, py, 7.6, i === wi ? 'rgba(244,197,49,0.25)' : 'rgba(255,255,255,0.06)', null);
       ctx.globalAlpha = app.pieces[i] ? 1 : 0.2; ART.drawPiece(ctx, i, px, py, 0.46, app.t); ctx.globalAlpha = 1;
     }
+    // büyük deploy: bütün oyun boyunca dolan tek ince çubuk (yazısız). Her bölüm biraz doldurur; son sahnede yeşile döner
+    { const prog = app.S.stage / NL, bx = 28, bw = VW - 56;
+      ART.rr(ctx, bx, 207, bw, 3.2, 1.6); ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill();
+      if (prog > 0) { ART.rr(ctx, bx, 207, Math.max(3.2, bw * prog), 3.2, 1.6); ctx.fillStyle = '#bfe8ff'; ctx.fill(); } }
     const big = app.S.power > 0, hy = 228;
     if (L.boss) text('Patron: ' + L.bossName, 20, 214, '#ffa288', 6.6, 'left', null);
     ART.drawHero(ctx, VW - 66, hy, { big: false, face: 1, mode: 'stand', skin: app.S.power === 2 ? 'hacker' : 'normal', t: app.t });
