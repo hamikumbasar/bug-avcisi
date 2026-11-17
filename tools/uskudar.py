@@ -6,7 +6,7 @@
   4-2 Çarşı:  palindrom. tente → havuz → karpuz → (ortada balıkçı teknesinin babası: hatıra) → karpuz arkadan →
               havuz → tente. İkinci yarıda karpuzlar ters yöne, oyuncunun önüne yuvarlanır
   4-3 Sahil:  belli aralıkla kıyıyı basan dalgalar; yüksek suyla kalkan sallar (sır: tepe suda saldan mağaraya);
-              Dev Martı dalgakıranın üstünde, bölümün ortasında; ardından sakin bir sahil ve son dalgalar
+              Paket Kaybı (dev martı) dalgakıranın üstünde, bölümün ortasında; ardından sakin bir sahil ve son dalgalar
 İmza düşmanı: martı ('m', dalar). Güç blokları: 4-1 çay ve disket, 4-2 kahve ve çay, 4-3 kahve.
 """
 from elle import Canvas, arena, opening
@@ -189,7 +189,7 @@ def bolum_4_3():
     c.row(5, range(111, 115), 'b')
     c.put(118, FL - 1, 'Q')
 
-    # ---- Dev Martı: dalgakıranın üstünde, geniş gökyüzü; ortada uzun ince iskele rafı (dalışından kaçılır). bölümün ortasında
+    # ---- Paket Kaybı (dev martı): dalgakıranın üstünde, geniş gökyüzü; ortada uzun ince iskele rafı (dalışından kaçılır). bölümün ortasında
     ar = arena(c, 122, 'two-tier', width=24, goal=False)
 
     # ---- sakin sahil: patrondan sonra açılan duvarın ardında; düşman yok

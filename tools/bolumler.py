@@ -65,7 +65,7 @@ WORLDS = [
     {'name': 'Şişli', 'sub': 'Mecidiyeköy', 'enemies': 'es', 'boss': 'spam', 'boss_name': 'Spam Kraliçesi', 'seed': 12, 'dpos': 2,
      'saat': ['ogledenSonra', 'ogledenSonra', 'aksamustu'], 'yer': ['mecidiyekoy', 'plazaLobi', 'mesaiSonu'],
      'sections': ['Mecidiyeköy Meydanı', 'Plaza Lobisi', 'Mesai Sonu']},
-    {'name': 'Üsküdar', 'sub': 'Sahil', 'enemies': 'ems', 'boss': 'marti', 'boss_name': 'Dev Martı', 'seed': 13, 'dpos': 3,
+    {'name': 'Üsküdar', 'sub': 'Sahil', 'enemies': 'ems', 'boss': 'marti', 'boss_name': 'Paket Kaybı', 'seed': 13, 'dpos': 3,
      'saat': ['gunbatimi', 'gunbatimi', 'gunbatimi'], 'yer': ['iskeleAksam', 'carsiAksam', 'sahil'],
      'sections': ['İskele', 'Çarşı', 'Sahil']},
     {'name': 'Ataşehir', 'sub': 'Finans Merkezi', 'enemies': 'esvo', 'boss': 'fidye', 'boss_name': 'Fidye Yazılımı', 'seed': 11, 'dpos': 4,

@@ -5,7 +5,7 @@
                            Kırmızıda bekleyen kibar bug'lar; meydanda düşmansız bir ara, gizli yol otobüsün tavanından
   3-2 Plaza Lobisi:        TEK UZUN FİKİR: plazanın içinde kat kat yukarı. Kabine binince sonraki kata giden
                            asansörler, çağırma sensörleri, döner kapılar; ekspres asansör son katı geçip makine
-                           dairesine çıkar (hatıra: asansör muayene etiketi). Bölüm çatı katında biter
+                           dairesine çıkar (hatıra: temizlik görevlisinin anahtar destesi). Bölüm çatı katında biter
   3-3 Mesai Sonu:          yalnız yanına gelince yanan sensörlü lambalar, fotokopi makinesinin çakan ışığı (çakınca
                            görünen raflar gizli yoldur); Spam Kraliçesi bölümün ortasında, ardından ışıkları teker teker
                            sönen boş katta sakin bir yürüyüş
@@ -147,7 +147,7 @@ def bolum_3_2():
     room(48, 8, 58, 11)
     c.put(57, 11, 'g')                           # altın 1: 4. katın ucunda
     c.row(10, range(50, 55, 2), 'b')
-    # makine dairesi: ekspres asansörün makinesi; üstünde muayene etiketi (hatıra)
+    # makine dairesi: ekspres asansörün makinesi; üstünde temizlik görevlisinin unuttuğu anahtar destesi (hatıra)
     room(48, 2, 62, 6)
     c.rect(48, 5, 51, 6, '=')
     c.put(49, 4, 'h')
