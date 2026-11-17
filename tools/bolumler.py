@@ -928,7 +928,7 @@ def main():
                 lv['vcam'] = vcam
             if hand:
                 lv['hand'] = True    # el yapımı: çok kayıt noktası, altın simitler, zemine oturan kamera
-                for k in ('links', 'dark', 'objs', 'blok', 'dim', 'tente', 'arenaMid'):
+                for k in ('links', 'dark', 'objs', 'blok', 'dim', 'tente', 'arenaMid', 'goalDir'):
                     if hand.get(k):
                         lv[k] = hand[k]
             levels.append(lv)
