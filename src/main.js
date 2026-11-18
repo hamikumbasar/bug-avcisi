@@ -198,8 +198,45 @@
 
   // ---------- uygulama durumu ----------
   const NW = WORLDS.length, NL = LEVELS.length;
-  // her dünyadan sonra gösterilecek ara sahne (v2.0 sırası); son dünyadan sonra 'son'
-  const STORY_AFTER = ['ara1', 'ara4', 'ara8', 'ara2', 'atasehir', 'ara5', 'eyup', 'ara7', 'sile', 'sanayi', 'eve'];
+  // ana yol: üstü olmayan bölümler, yani teknik bölümler. Geçmiş temalı bölümler binişlerin ve iç kapıların altında
+  // (alt kat): oraya inilir, bitince inilen yere dönülür.
+  const MAIN = LEVELS.map((L, i) => i).filter((i) => LEVELS[i].ust == null);
+  const MAIN_W = [...new Set(MAIN.map((i) => LEVELS[i].world - 1))];       // ana yolun dünyaları, sırasıyla
+  const lvAt = (w, s) => (w - 1) * 3 + (s - 1);
+  // hikâye sahneleri bölümün sonunda oynar: ana yolda dünyanın son bölümünden sonra, geçmişte semtin en dip bölümünden
+  // sonra (yukarı dönmeden önce). 12-3'ten sonra 'son'.
+  const STORY_AT = {
+    [lvAt(1, 3)]: 'ara1', [lvAt(3, 3)]: 'ara8', [lvAt(5, 3)]: 'atasehir', [lvAt(8, 3)]: 'ara7', [lvAt(11, 3)]: 'eve',
+    [lvAt(2, 3)]: 'ara4', [lvAt(4, 3)]: 'ara2', [lvAt(6, 3)]: 'ara5', [lvAt(7, 3)]: 'eyup', [lvAt(9, 3)]: 'sile', [lvAt(10, 3)]: 'sanayi',
+  };
+  // bölümün alt kattaki yeri: [[ana bölüm, inilen araç], ..., [bölüm, null]]
+  function ancestry(i) {
+    const out = [[i, null]];
+    for (let c = i; LEVELS[c].ust != null; c = LEVELS[c].ust) out.unshift([LEVELS[c].ust, LEVELS[c].yol]);
+    return out;
+  }
+  // Bölüm seç listesi: oyunun sırasıyla bütün bölümler ve geçiş sahneleri. Ana bölümler sola yaslı; binişlerinin ve iç
+  // kapılarının altındaki geçmiş bölümleri girintili (kat kat, kapının bölümdeki sırasıyla); sahneler oynandıkları yerde.
+  const KIDS = {};
+  LEVELS.forEach((L, i) => { if (L.ust != null) (KIDS[L.ust] = KIDS[L.ust] || []).push(i); });
+  for (const k in KIDS) KIDS[k].sort((a, b) => LEVELS[a].sira - LEVELS[b].sira);
+  const ROWS = [];
+  {
+    const add = (i, d) => {
+      ROWS.push({ lv: i, d });
+      for (const c of KIDS[i] || []) add(c, d + 1);
+      if (STORY_AT[i] && ST.has(STORY_AT[i])) ROWS.push({ scene: STORY_AT[i], d, bg: i });
+    };
+    if (ST.has('giris')) ROWS.push({ scene: 'giris', d: 0, bg: MAIN[0] });
+    MAIN.forEach((i) => add(i, 0));
+    if (ST.has('son')) ROWS.push({ scene: 'son', d: 0, bg: MAIN[MAIN.length - 1] });
+  }
+  const SCENE_NAME = {
+    giris: 'Giriş · şafaktan önce evden çıkış', ara1: "Maslak'tan sonra · ilk bakış", ara8: "Şişli'den sonra · mesai sonu",
+    atasehir: "Ataşehir'den sonra · ışıklar geri gelir", ara7: "Köprü'den sonra · otobüste", eve: "Çamlıca'dan sonra · tepeden eve",
+    ara4: "Tünel'den sonra", ara2: "Üsküdar'dan sonra · vapur ve palamar", ara5: "Yerebatan'dan sonra · lambalar",
+    eyup: "Eyüp'ten sonra · tepedeki bank", sile: "Şile'den sonra · fener", sanayi: "Sanayi'den sonra · çay ocağı", son: 'Son · çatı ve fırın',
+  };
   // v2.0 (kayıt sürümü 4): dünya sırası ve hatıra parçaları değişti; ilerleme ve parçalar sıfırlanır, rekor kalır
   if (store.get('ba-kayit-surum', 1) < 4) {
     store.set('ba-ilerleme', 1); store.set('ba-parcalar', new Array(NW).fill(false)); store.set('ba-kayit-surum', 4);
@@ -229,16 +266,26 @@
     }
     store.set('ba-altin', h); store.set('ba-kayit-surum', 7);
   }
+  // kayıt sürümü 8 (v2.5, alt kat): ana yol yalnız teknik dünyalardan geçer. Kaydedilmiş ilerleme geçmiş bir dünyayı
+  // gösteriyorsa ondan sonraki ilk ana dünyaya taşınır; parçalar, altın çarklar ve rekor kalır
+  if (store.get('ba-kayit-surum', 1) < 8) {
+    const pr = store.get('ba-ilerleme', 1), mw = MAIN_W.map((w) => w + 1);
+    store.set('ba-ilerleme', mw.find((w) => w >= pr) || mw[mw.length - 1]); store.set('ba-kayit-surum', 8);
+  }
   const app = {
     screen: 'title', menu: 0, menuItems: [], t: 0, S: null, G: null, introT: 0, overT: 0, endT: 0,
-    progress: store.get('ba-ilerleme', 1), best: store.get('ba-rekor', 0), titleT: 0, selW: 0, selS: 0,
+    progress: store.get('ba-ilerleme', 1), best: store.get('ba-rekor', 0), titleT: 0, selRow: 0, selTop: 0, review: null,
     pieces: store.get('ba-parcalar', new Array(NW).fill(false)),
     golds: store.get('ba-altin', {}),   // el yapımı bölümlerin altın çarkları: {bölüm: üç bitlik maske}
+    // alt kat (geçmiş): inilen her bölüm yığına girer ({G, stage, cp, via}); geçmiş bölümü bitince üstteki sürer
+    stack: [], introResume: null,
   };
-  window.__ba = { app, BA, start: (stage) => startRun(stage || 0), render: () => render(), story: (id, then) => playStory(id, then || toTitle) };
+  window.__ba = { app, BA, start: (stage) => startRun(stage || 0), render: () => render(), story: (id, then) => playStory(id, then || toTitle),
+    rows: ROWS, main: MAIN };
 
   function startRun(stage, prologue) {
     acc = 0;   // yeni koşu: birikmiş adım süresi sıfırlanır (kayıtların tekrarı belirlenimci kalsın)
+    app.stack = []; app.introResume = null; app.review = null;
     app.S = BA.newRun();
     app.S.stage = stage;
     if (prologue && ST.has('giris')) playStory('giris', toIntro); else toIntro();
@@ -268,14 +315,67 @@
     AU.stopMusic();
   }
   function beginStage() {
-    app.G = BA.loadStage(app.S, app.S.stage);
-    // gökyüzündeki ay: bugünün tarihinde, bölümün sahne saatinde İstanbul'dan görünen ay (iç mekânda yok)
+    if (app.introResume) {
+      // alt kattan dönüş: bekleyen bölüm kaldığı yerden sürer (yeniden yüklenmez)
+      app.G = app.introResume; app.introResume = null;
+    } else {
+      app.G = BA.loadStage(app.S, app.S.stage);
+      // gökyüzündeki ay: bugünün tarihinde, bölümün sahne saatinde İstanbul'dan görünen ay (iç mekânda yok)
+      const L0 = app.G.L;
+      app.G.moon = L0.ic || !window.BA_MOON ? null : window.BA_MOON.forScene(L0.saat || 'gece', new Date(), L0.gun);
+    }
     const L = app.G.L;
-    app.G.moon = L.ic || !window.BA_MOON ? null : window.BA_MOON.forScene(L.saat || 'gece', new Date(), L.gun);
     app.screen = 'play';
-    AU.setRate(1);
+    AU.setRate(app.G.hurry ? 1.25 : 1);
     if (L.quiet) AU.stopMusic(); else AU.playMusic(AU.WORLD_SONG[app.G.world]);   // Eyüp'ün tepesinde müzik yok
     AU.ambient(AU.placeAmb(app.G.L), 0.45);
+  }
+  // Bölüm seç listesinden aç: bölüm ya da sahne. Bitince listeye, sıradaki satıra dönülür (app.review: açılan satır).
+  // Geçmiş bölümü tek başına açılır; yığının dibinde listeye dönüşü gösteren işaret durur (DÖNÜŞ direği listeye döndürür).
+  function openRow(r) {
+    const it = ROWS[r];
+    app.selRow = r;
+    if (it.scene) {
+      if (!app.S) app.S = BA.newRun();
+      app.stack = []; app.introResume = null; app.G = null;
+      app.review = r;
+      playStory(it.scene, () => toList(1));
+      return;
+    }
+    startRun(it.lv);
+    app.review = r;
+    if (LEVELS[it.lv].ust != null) app.stack = [{ G: null, stage: -1, cp: null, sel: true }];
+  }
+  function toList(step) {
+    const r = app.review != null ? app.review : app.selRow;
+    saveScore();
+    app.review = null; app.stack = []; app.introResume = null; app.G = null;
+    app.selRow = Math.max(0, Math.min(ROWS.length - 1, r + (step || 0)));
+    app.screen = 'select';
+    AU.stopAmbient(0.3); AU.setRate(1); AU.playMusic('title');
+  }
+  // alt kat: biniş ya da iç kapı geçmiş temalı bir bölüme indi. Bu bölüm yığında bekler, inilen bölüm açılır.
+  function enterAlt(G) {
+    const via = G.warp && G.warp.door ? (G.warp.door.tip || 'kapi') : (G.L.ride ? G.L.ride.type : 'kapi');
+    app.stack.push({ G, stage: app.S.stage, cp: app.S.checkpoint, via });
+    app.S.stage = G.altTo; app.S.checkpoint = null;
+    AU.stopAmbient(0.4);
+    toIntro(true);
+  }
+  // geçmiş bölümünün sonu (DÖNÜŞ direği): semtin en dip bölümüyse önce sahnesi oynar; sonra yığındaki bölüme
+  // dönülür, oyuncu indiği yerden çıkar. Bölüm seçten açılan geçmiş bölümü bitince listeye dönülür.
+  function leaveAlt() {
+    const sc = STORY_AT[app.S.stage], toSel = app.stack[app.stack.length - 1].sel;
+    const go = () => {
+      const f = app.stack.pop();
+      if (f.sel) { toList(1); return; }
+      app.S.stage = f.stage; app.S.checkpoint = f.cp;
+      BA.altReturn(f.G);
+      app.introResume = f.G;
+      toIntro(true);
+    };
+    AU.stopAmbient(0.6);
+    if (sc && ST.has(sc) && !toSel) toBlue(() => playStory(sc, go, SCREEN_RGB)); else go();
   }
   function pauseGame() { if (app.screen !== 'play') return; app.screen = 'pause'; app.menu = 0; AU.sfx('pause'); AU.stopMusic(); AU.stopAmbient(0.3); }
   function resume() {
@@ -292,8 +392,8 @@
 
   function titleItems() {
     const items = [{ label: 'OYNA', act: () => startRun(0, true) }];
-    if (app.progress > 1) items.push({ label: `DEVAM: DÜNYA ${app.progress}`, act: () => startRun((app.progress - 1) * 3) });
-    items.push({ label: 'BÖLÜM SEÇ', act: () => { app.screen = 'select'; app.selW = Math.min(NW - 1, app.progress - 1); app.selS = 0; } });
+    if (app.progress > 1) items.push({ label: `DEVAM: ${WORLDS[app.progress - 1].name.toLocaleUpperCase('tr')}`, act: () => startRun((app.progress - 1) * 3) });
+    items.push({ label: 'BÖLÜM SEÇ', act: () => { app.screen = 'select'; } });
     items.push({ label: 'NASIL OYNANIR', act: () => { app.screen = 'help'; app.helpPage = 0; } });
     items.push({ label: AU.style === 'alternatif' ? 'MÜZİK: ALTERNATİF' : 'MÜZİK: ÖZGÜN', act: toggleStyle });
     if (window.__ba.bridge && window.__ba.bridge.open) items.push({ label: 'TELEFONLA OYNA', act: () => window.__ba.bridge.open() });
@@ -311,11 +411,16 @@
       if ((k === 'ok' || k === 'start') && !app.helpPage && helpCredits().length) { app.helpPage = 1; AU.sfx('move'); }
       else if (k === 'ok' || k === 'back' || k === 'start') { app.screen = 'title'; app.helpPage = 0; AU.sfx('select'); }
     } else if (s === 'select') {
-      if (k === 'up') { app.selW = (app.selW + NW - 1) % NW; AU.sfx('move'); }
-      if (k === 'down') { app.selW = (app.selW + 1) % NW; AU.sfx('move'); }
-      if (k === 'left') { app.selS = (app.selS + 2) % 3; AU.sfx('move'); }
-      if (k === 'right') { app.selS = (app.selS + 1) % 3; AU.sfx('move'); }
-      if (k === 'ok' || k === 'start') { AU.sfx('select'); startRun(app.selW * 3 + app.selS); }
+      const n = ROWS.length;
+      if (k === 'up') { app.selRow = (app.selRow + n - 1) % n; AU.sfx('move'); }
+      if (k === 'down') { app.selRow = (app.selRow + 1) % n; AU.sfx('move'); }
+      // sol/sağ: önceki/sonraki ana satıra (ana bölüm ya da ana yolun sahnesi) atla
+      if (k === 'left' || k === 'right') {
+        const dir = k === 'left' ? -1 : 1;
+        for (let r = app.selRow + dir; r >= 0 && r < n; r += dir) if (ROWS[r].d === 0) { app.selRow = r; break; }
+        AU.sfx('move');
+      }
+      if (k === 'ok' || k === 'start') { AU.sfx('select'); openRow(app.selRow); }
       if (k === 'back') { app.screen = 'title'; AU.sfx('select'); }
     } else if (s === 'play') {
       if (k === 'start' || k === 'back') pauseGame();
@@ -328,6 +433,7 @@
         AU.sfx('select');
         if (app.menu === 0) resume();
         else if (app.menu === 1) { app.S.checkpoint = null; app.S.power = 0; toIntro(); }
+        else if (app.review != null) toList(0);
         else toTitle();
       }
     } else if (s === 'over') {
@@ -400,22 +506,30 @@
       }
       if (n >= 12) acc = 0;
       const G = app.G;
-      if (G.result === 'dead') {
+      if (G.result === 'alt') enterAlt(G);
+      else if (G.result === 'clear' && app.stack.length) leaveAlt();
+      else if (G.result === 'dead') {
         AU.stopAmbient(0.4);
         if (BA.afterDeath(app.S)) toIntro(true);
         else { app.screen = 'over'; app.overT = 0; app.menu = 0; AU.sfx('over'); saveScore(); }
       } else if (G.result === 'clear') {
-        BA.afterClear(app.S);
-        const w = Math.min(NW, Math.floor(app.S.stage / 3) + 1);
-        if (w > app.progress && app.S.stage < NL) { app.progress = w; store.set('ba-ilerleme', w); }
+        // ana yolda sıradaki teknik bölüm; dünyanın sonuysa önce sahnesi
+        const done = app.S.stage, k = MAIN.indexOf(done), next = k >= 0 && k + 1 < MAIN.length ? MAIN[k + 1] : -1;
+        app.S.checkpoint = null;
         AU.stopAmbient(0.6);
-        const after = STORY_AFTER[app.S.stage / 3 - 1];
-        if (app.S.stage >= NL) {
+        const after = STORY_AT[done];
+        if (app.review != null || k < 0) toList(1);   // bölüm seçten açılan bölüm bitti: listede sıradaki satır
+        else if (next < 0) {
           saveScore();
           const toEnd = () => { app.screen = 'end'; app.endT = 0; AU.sfx('win'); setTimeout(() => { if (app.screen === 'end') AU.playMusic('son'); }, 1600); };
           if (ST.has('son')) toBlue(() => playStory('son', toEnd, SCREEN_RGB)); else toEnd();
-        } else if (app.S.stage % 3 === 0 && after && ST.has(after)) toBlue(() => playStory(after, toIntro, SCREEN_RGB));
-        else toIntro();
+        } else {
+          app.S.stage = next;
+          const w = LEVELS[next].world;
+          if (w > app.progress) { app.progress = w; store.set('ba-ilerleme', w); }
+          if (after && ST.has(after)) toBlue(() => playStory(after, toIntro, SCREEN_RGB));
+          else toIntro();
+        }
       }
     } else if (app.screen === 'story') {
       const st = app.story, sc = ST.SCENES[st.id], t0 = st.t;
@@ -738,7 +852,7 @@
       if (G.phase !== 'clear') {
         const bob = Math.sin(app.t * 4) * 1.2, ly = mast ? gy - 150 : gy - 16;
         panel(gx - 12, ly + bob, 40, 11, 5.5, 'rgba(15,36,26,0.85)', '#7cff6a');
-        text('DEPLOY', gx + 8, ly + 2.4 + bob, '#7cff6a', 6, 'center', null);
+        text(app.stack.length ? 'DÖNÜŞ' : 'DEPLOY', gx + 8, ly + 2.4 + bob, '#7cff6a', 6, 'center', null);   // alt katta direk eve döndürür
       }
     }
     // biniş girişi (durak/istasyon), varış noktası ve odadaki çıkış merdiveni
@@ -753,6 +867,16 @@
       if (mi && !G.warp && G.area === 'main' && p.onGround && Math.abs(p.x + p.w / 2 - mi.x - 1) < 0.8 && Math.abs(p.y + p.h - mi.y - 1) < 0.05) {
         const ay = (mi.y - 3.4) * TS + Math.abs(Math.sin(app.t * 5)) * 3, ax = (mi.x + 1) * TS;
         ART.poly(ctx, [ax - 4, ay, ax + 4, ay, ax + 4, ay + 4, ax + 7, ay + 4, ax, ay + 10, ax - 7, ay + 4, ax - 4, ay + 4], '#ffffff', '#1a1430', 0.9);
+      }
+    }
+    // alt kat: iç kapılar (iskele, kapı); önünde dururken aşağı ok
+    for (const d of G.altDoors) {
+      if (d.x < G.cam - 3 || d.x > G.cam + 18) continue;
+      RD.drawGate(ctx, { type: d.tip || 'kapi', col: DOOR_COL[d.tip] || DOOR_COL.kapi, line: d.ad || '' }, d.x * TS, d.y * TS, app.t);
+      const p = G.player;
+      if (!G.warp && G.area === 'main' && p.onGround && Math.abs(p.x + p.w / 2 - d.x - 1) < 0.8 && Math.abs(p.y + p.h - d.y - 1) < 0.05) {
+        const ay = (d.y - 3.4) * TS + Math.abs(Math.sin(app.t * 5)) * 3, ax = (d.x + 1) * TS;
+        ART.poly(ctx, [ax - 4, ay, ax + 4, ay, ax + 4, ay + 4, ax + 7, ay + 4, ax, ay + 10, ax - 7, ay + 4, ax - 4, ay + 4], '#ffe2a8', '#1a1430', 0.9);
       }
     }
     // hareketli platformlar (metro treni dahil) ve dönen kıvılcımlar
@@ -1462,51 +1586,72 @@
     });
     if (Math.floor(app.t * 2) % 2) text(helpCredits().length ? 'DEVAM İÇİN Z  (2. SAYFA: MÜZİK)' : 'DEVAM İÇİN Z', VW / 2, 228, '#f4c531', 6.6, 'center');
   }
-  // Bölüm seç: 11 dünya × 3 bölüm
-  const SEL = { y0: 27, row: 13.4, x0: 144, col: 36 };
+  // Bölüm seç: oyunun sırasıyla kayan liste (ana yol, alt kat, sahneler)
+  const LIST = { y0: 24, row: 10.4, n: 15 };
+  function listRowAt(y) { const k = Math.floor((y - LIST.y0 + 2) / LIST.row); return k >= 0 && k < LIST.n ? app.selTop + k : -1; }
   function selectTap(x, y) {
     if (y < 22 && x < 70) { menuKey('back'); return; }
-    const w = Math.floor((y - SEL.y0 + 3) / SEL.row), c = Math.floor((x - SEL.x0 + 2) / SEL.col);
-    if (w < 0 || w > NW - 1) return;
-    const sec = c >= 0 && c <= 2 ? c : app.selS;
-    if (w === app.selW && sec === app.selS) { menuKey('ok'); return; }
-    app.selW = w; app.selS = sec; AU.sfx('move');
+    const r = listRowAt(y);
+    if (r < 0 || r >= ROWS.length) return;
+    if (r === app.selRow) { menuKey('ok'); return; }
+    app.selRow = r; AU.sfx('move');
   }
   function drawSelect() {
-    const w = app.selW;
-    screenBg(w * 3 + app.selS, 'rgba(14,12,34,0.62)', app.t * 8);
+    const it = ROWS[app.selRow];
+    screenBg(it.lv != null ? it.lv : it.bg, 'rgba(14,12,34,0.7)', app.t * 8);
     panel(4, 4, 52, 14, 7); ART.poly(ctx, [12, 11, 17, 7.6, 17, 14.4], '#c8ccdc', null); text('GERİ', 21, 6.8, '#c8ccdc', 6.4, 'left', null);
     text('BÖLÜM SEÇ', VW / 2, 6, '#f4c531', 9, 'center');
-    panel(4, SEL.y0 - 5, VW - 8, NW * SEL.row + 2, 8, 'rgba(18,16,44,0.78)');
-    for (let i = 0; i < NW; i++) {
-      const y = SEL.y0 + i * SEL.row, on = i === w;
-      if (on) { ART.rr(ctx, 7, y - 3.2, VW - 14, SEL.row - 1.6, 6); ctx.fillStyle = 'rgba(244,197,49,0.16)'; ctx.fill(); }
-      ART.circle(ctx, 17, y + 3.9, 5.2, on ? '#f4c531' : '#2e3460', null);
-      text(`${i + 1}`, 17, y + 0.8, on ? '#2a1a10' : '#9af4e4', 6, 'center', null);
-      text(WORLDS[i].name, 28, y + 0.6, on ? '#ffffff' : '#d4d8e8', 6.6, 'left', null);
-      ctx.globalAlpha = app.pieces[i] ? 1 : 0.22;
-      ART.drawPiece(ctx, i, 130, y + 3.9, 0.56, app.t);
-      ctx.globalAlpha = 1;
-      for (let k = 0; k < 3; k++) {
-        const x = SEL.x0 + k * SEL.col, sel = on && k === app.selS;
-        ART.rr(ctx, x, y - 2.2, 32, 11.2, 5.6);
-        ctx.fillStyle = sel ? '#f4c531' : k === 2 ? '#7a2e3a' : '#2e3460'; ctx.fill();
-        if (sel) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.stroke(); }
-        text(`${i + 1}-${k + 1}`, x + 16, y + 0.4, sel ? '#2a1a10' : '#fff8ec', 6, 'center', null);
-        // el yapımı bölümler: alınan altın çarklar düğmenin sağında üç küçük nokta
-        if (LEVELS[i * 3 + k].hand) {
-          const m = app.golds[i * 3 + k] || 0;
-          for (let j = 0; j < 3; j++) ART.circle(ctx, x + 28.6, y + 0.4 + j * 2.9, 1.05, (m >> j) & 1 ? '#f4c531' : 'rgba(255,255,255,0.25)', (m >> j) & 1 ? '#6a4a0a' : null, 0.4);
-        }
+    // küçük açıklama: ana yol mavi, alt kat (geçmiş) okra, sahne mor
+    [['#3d78c4', 'ana', 160], ['#a86a2a', 'alt kat', 182], ['#9a7fc4', 'sahne', 215]].forEach(([c, t, lx]) => {
+      ART.rr(ctx, lx, 8.4, 5, 5, 1.4); ctx.fillStyle = c; ctx.fill(); text(t, lx + 6.5, 7.6, '#c8ccdc', 4.8, 'left', null, 500);
+    });
+    // görünen pencere seçili satırı izler
+    if (app.selRow < app.selTop + 2) app.selTop = Math.max(0, app.selRow - 2);
+    if (app.selRow > app.selTop + LIST.n - 3) app.selTop = Math.max(0, Math.min(ROWS.length - LIST.n, app.selRow - LIST.n + 3));
+    panel(4, LIST.y0 - 4, VW - 8, LIST.n * LIST.row + 5, 8, 'rgba(18,16,44,0.82)');
+    for (let k = 0; k < LIST.n; k++) {
+      const r = app.selTop + k;
+      if (r >= ROWS.length) break;
+      const e = ROWS[r], y = LIST.y0 + k * LIST.row, on = r === app.selRow, x = 12 + e.d * 10;
+      if (on) { ART.rr(ctx, 7, y - 2.2, VW - 22, LIST.row - 0.6, 4.5); ctx.fillStyle = 'rgba(244,197,49,0.17)'; ctx.fill(); }
+      if (e.d > 0) { ctx.strokeStyle = 'rgba(200,150,80,0.55)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(x - 6, y - 2.4); ctx.lineTo(x - 6, y + 3.6); ctx.lineTo(x - 2, y + 3.6); ctx.stroke(); }
+      if (e.scene) {
+        ART.rr(ctx, x, y - 0.6, 10, 8.4, 3); ctx.fillStyle = on ? '#f4c531' : '#5a4a86'; ctx.fill();
+        ART.poly(ctx, [x + 3.6, y + 1.3, x + 7.4, y + 3.6, x + 3.6, y + 5.9], on ? '#2a1a10' : '#e8dcff', null);
+        text(SCENE_NAME[e.scene] || e.scene, x + 13, y + 0.2, on ? '#ffffff' : '#d8c8f0', 6, 'left', null, 500);
+        continue;
+      }
+      const L = LEVELS[e.lv], past = L.ust != null;
+      ART.rr(ctx, x, y - 0.6, 23, 8.4, 4); ctx.fillStyle = on ? '#f4c531' : past ? '#8a5522' : '#2e5a9a'; ctx.fill();
+      text(`${L.world}-${L.section}`, x + 11.5, y + 0.2, on ? '#2a1a10' : '#fff8ec', 5.8, 'center', null);
+      text(L.name, x + 27, y + 0.1, on ? '#ffffff' : past ? '#f0dcc0' : '#dfe6f6', 6.4, 'left', null, past ? 500 : 600);
+      text(WORLDS[L.world - 1].name + (L.boss ? ' · patron' : ''), VW - 20, y + 0.9, L.boss ? 'rgba(255,162,136,0.85)' : 'rgba(200,204,220,0.6)', 5, 'right', null, 500);
+      if (L.hand) {
+        const m = app.golds[e.lv] || 0;
+        for (let j = 0; j < 3; j++) ART.circle(ctx, VW - 16 + j * 0 + 0, y + 0.6 + j * 2.6, 0.95, (m >> j) & 1 ? '#f4c531' : 'rgba(255,255,255,0.22)', null);
       }
     }
-    const L = LEVELS[w * 3 + app.selS];
-    panel(4, 192, VW - 8, 44, 9, 'rgba(18,16,44,0.88)');
-    text(WORLDS[w].name + ' · ' + L.name, VW / 2, 196, '#ffffff', 7.4, 'center', null);
-    let info = L.boss ? 'Patron: ' + L.bossName : `${L.map[0].length} karo uzunluğunda`;
-    if (L.hand) { const m = app.golds[w * 3 + app.selS] || 0; info += ` · altın çark ${(m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1)}/3`; }
-    text(info, VW / 2, 209, L.boss ? '#ffa288' : '#aab0c8', 6.4, 'center', null, 500);
-    if (Math.floor(app.t * 2) % 2) text('BAŞLAMAK İÇİN Z', VW / 2, 223, '#f4c531', 6.6, 'center', null);
+    // kaydırma çubuğu
+    if (ROWS.length > LIST.n) {
+      const th = LIST.n * LIST.row, bh = Math.max(10, th * LIST.n / ROWS.length), by = LIST.y0 - 2 + (th - bh) * app.selTop / (ROWS.length - LIST.n);
+      ART.rr(ctx, VW - 9, LIST.y0 - 2, 2.4, th, 1.2); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
+      ART.rr(ctx, VW - 9, by, 2.4, bh, 1.2); ctx.fillStyle = 'rgba(244,197,49,0.6)'; ctx.fill();
+    }
+    // alt bilgi: bölümse yeri ve nereden inildiği, sahneyse nerede oynadığı
+    panel(4, 186, VW - 8, 50, 9, 'rgba(18,16,44,0.9)');
+    if (it.scene) {
+      text('Geçiş sahnesi', VW / 2, 190, '#c9b4f0', 6.6, 'center', null);
+      text(SCENE_NAME[it.scene] || it.scene, VW / 2, 202, '#ffffff', 7, 'center', null, 500);
+    } else {
+      const L = LEVELS[it.lv];
+      text(WORLDS[L.world - 1].name + ' · ' + L.name, VW / 2, 190, '#ffffff', 7.4, 'center', null);
+      let info;
+      if (L.ust != null) { const U = LEVELS[L.ust]; info = `alt kat: ${U.world}-${U.section} ${U.name} → ${VIA[L.yol] || L.yol}`; }
+      else info = 'ana yol';
+      if (L.boss) info += ' · patron: ' + L.bossName;
+      text(info, VW / 2, 203, L.ust != null ? '#f2c46a' : '#9fc8ee', 6, 'center', null, 500);
+    }
+    if (Math.floor(app.t * 2) % 2) text(it.scene ? 'İZLEMEK İÇİN Z' : 'BAŞLAMAK İÇİN Z', VW / 2, 222, '#f4c531', 6.6, 'center', null);
   }
   // ---------- İstanbul yol haritası: Maslak'tan Ümraniye'ye ----------
   // dünyaların haritadaki yerleri (kutuya göre 0..1, v2.0 sırası): Maslak, Tünel (Karaköy, Haliç'in ağzında kuzey kıyı),
@@ -1558,23 +1703,37 @@
     mapCache.set(w + ':' + h, c);
     return c;
   }
+  // alt kat bağları dünya düzeyinde: [üst dünya, inilen dünya] (Maslak→Eyüp, Eyüp→Üsküdar, Şişli→Tünel, ...)
+  const ALT_LINKS = [];
+  LEVELS.forEach((L) => {
+    if (L.ust == null) return;
+    const a = LEVELS[L.ust].world - 1, b = L.world - 1;
+    if (a !== b && !ALT_LINKS.some(([p, q]) => p === a && q === b)) ALT_LINKS.push([a, b]);
+  });
+  // cur: bulunulan dünya (ana yolda). Ana yol yedi teknik dünyadan geçer; geçmiş semtleri soluk duraklar, inildikleri
+  // dünyaya ince kesik çizgiyle bağlı (alt kat)
   function routeMap(x, y, w, h, cur) {
     ART.rr(ctx, x - 2, y - 2, w + 4, h + 4, 6); ctx.fillStyle = '#2a1e14'; ctx.fill();
     ctx.save(); ART.rr(ctx, x, y, w, h, 5); ctx.clip();
     img(mapBase(w, h), x, y);
     const P = ROUTE.map(([u, v]) => [x + u * w, y + v * h]);
-    // gidilecek yol kesik, geçilen yol altın; her yolculuk hafif bir kavis (yukarı ve aşağı katman arasında gidip gelen yol)
+    const M = MAIN_W.map((i) => P[i]), ci = Math.max(0, MAIN_W.indexOf(cur));
+    // alt kat: geçmiş semtlerine inen ince kesik çizgiler
+    ctx.setLineDash([1.2, 1.8]); ctx.strokeStyle = 'rgba(170,110,40,0.75)'; ctx.lineWidth = 0.8;
+    for (const [a, b] of ALT_LINKS) { ctx.beginPath(); ctx.moveTo(...P[a]); ctx.lineTo(...P[b]); ctx.stroke(); }
+    ctx.setLineDash([]);
+    // gidilecek yol kesik, geçilen yol altın; her yolculuk hafif bir kavis
     const legs = (n) => {
-      ctx.beginPath(); ctx.moveTo(...P[0]);
+      ctx.beginPath(); ctx.moveTo(...M[0]);
       for (let i = 1; i <= n; i++) {
-        const [ax, ay] = P[i - 1], [bx, by] = P[i], dx = bx - ax, dy = by - ay, k = (i % 2 ? 0.16 : -0.16);
+        const [ax, ay] = M[i - 1], [bx, by] = M[i], dx = bx - ax, dy = by - ay, k = (i % 2 ? 0.16 : -0.16);
         ctx.quadraticCurveTo((ax + bx) / 2 - dy * k, (ay + by) / 2 + dx * k, bx, by);
       }
     };
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.setLineDash([2.2, 2.4]); ctx.strokeStyle = 'rgba(90,60,40,0.7)'; ctx.lineWidth = 1.2;
-    legs(P.length - 1); ctx.stroke(); ctx.setLineDash([]);
-    if (cur > 0) { ctx.strokeStyle = '#1a1430'; ctx.lineWidth = 3.2; legs(cur); ctx.stroke(); ctx.strokeStyle = '#f4c531'; ctx.lineWidth = 1.8; ctx.stroke(); }
+    legs(M.length - 1); ctx.stroke(); ctx.setLineDash([]);
+    if (ci > 0) { ctx.strokeStyle = '#1a1430'; ctx.lineWidth = 3.2; legs(ci); ctx.stroke(); ctx.strokeStyle = '#f4c531'; ctx.lineWidth = 1.8; ctx.stroke(); }
     // yol üstünde Çamlıca Kulesi, hedef: Ümraniye'deki ev; Şile kenarda, doğuyu gösteren okla
     const [gx, gy] = P[W_CAMLICA], [ux, uy] = P[W_HOME], [sx, sy] = P[W_SILE];
     ART.poly(ctx, [sx + 5, sy - 2.2, sx + 9, sy - 2.2, sx + 9, sy - 4.4, sx + 13, sy, sx + 9, sy + 4.4, sx + 9, sy + 2.2, sx + 5, sy + 2.2], '#5a3a24', null);
@@ -1584,15 +1743,19 @@
     ART.lin(ctx, gx + 6, gy + 2, gx + 6, gy - 16, '#5a6488', 1.6);
     ART.ellipse(ctx, gx + 6, gy - 18, 3.2, 4, '#7ac0f0', '#1a1430', 0.6);
     ART.lin(ctx, gx + 6, gy - 22, gx + 6, gy - 27, '#5a6488', 0.8); ART.circle(ctx, gx + 6, gy - 27.5, 0.9, '#ff4a4a', null);
-    // duraklar
+    // duraklar: ana yol büyük, geçmiş semtleri küçük ve okra
     P.forEach(([px, py], i) => {
-      const done = i < cur, now = i === cur;
-      if (now) { const k = 3 + (Math.sin(app.t * 6) + 1) * 1.6; ART.circle(ctx, px, py, k + 2, null, 'rgba(255,255,255,0.8)', 1); }
-      ART.circle(ctx, px, py, now ? 3.6 : 2.8, done ? '#f4c531' : now ? '#ffffff' : '#c8bca8', '#1a1430', 0.8);
+      const k = MAIN_W.indexOf(i);
+      if (k < 0) { ART.circle(ctx, px, py, 2, '#e8c890', 'rgba(120,70,20,0.8)', 0.6); }
+      else {
+        const done = k < ci, now = k === ci;
+        if (now) { const r = 3 + (Math.sin(app.t * 6) + 1) * 1.6; ART.circle(ctx, px, py, r + 2, null, 'rgba(255,255,255,0.8)', 1); }
+        ART.circle(ctx, px, py, now ? 3.6 : 2.8, done ? '#f4c531' : now ? '#ffffff' : '#c8bca8', '#1a1430', 0.8);
+      }
       if (app.pieces[i]) ART.circle(ctx, px, py, 1.2, '#2a8a5a', null);
     });
     // bulunulan yerin üstünde kahramanın başı
-    const [hx, hy] = P[cur];
+    const [hx, hy] = M[ci];
     ART.drawHead(ctx, hx, hy - 9 - Math.abs(Math.sin(app.t * 4)) * 1.5, 4.2, { skin: app.S.power === 2 ? 'hacker' : 'normal' });
     ctx.restore();
     text('MASLAK', P[0][0], P[0][1] + 4, '#5a3a24', 5, 'center', null);
@@ -1604,9 +1767,17 @@
     screenBg(wi * 3 + L.section - 1, 'rgba(10,8,28,0.7)', app.introT * 10);
     hud(null);
     panel(10, 20, VW - 20, 216, 10);
-    text(`DÜNYA ${L.world}-${L.section}`, VW / 2, 24, '#fff8ec', 9.4, 'center');
-    text(Wd.name + ' · ' + L.name, VW / 2, 38, '#9af4e4', 7, 'center', null, 500);
-    routeMap(20, 50, VW - 40, 132, wi);
+    // alt kat: inişte ve dönüşte rota haritası yerine kat kat inilen bölümler (en üstte ana bölüm)
+    const down = app.stack.length > 0 && !app.introResume, up = !!app.introResume;
+    if (down || up) {
+      text(down ? 'GEÇMİŞE İNİŞ' : 'DÖNÜŞ', VW / 2, 24, down ? '#f2c46a' : '#bfe8ff', 9.4, 'center');
+      text(Wd.name + ' · ' + L.name, VW / 2, 38, down ? '#ffe2a8' : '#9af4e4', 7, 'center', null, 500);
+      altLadder(20, 54, ancestry(app.S.stage), up);
+    } else {
+      text(`DÜNYA ${L.world}-${L.section}`, VW / 2, 24, '#fff8ec', 9.4, 'center');
+      text(Wd.name + ' · ' + L.name, VW / 2, 38, '#9af4e4', 7, 'center', null, 500);
+      routeMap(20, 50, VW - 40, 132, wi);
+    }
     // hatıra parçaları: toplananlar parlak, kalanlar soluk
     for (let i = 0; i < NW; i++) {
       const px = 28 + i * (VW - 56) / (NW - 1), py = 196;
@@ -1614,7 +1785,7 @@
       ctx.globalAlpha = app.pieces[i] ? 1 : 0.2; ART.drawPiece(ctx, i, px, py, 0.46, app.t); ctx.globalAlpha = 1;
     }
     // büyük deploy: bütün oyun boyunca dolan tek ince çubuk (yazısız). Her bölüm biraz doldurur; son sahnede yeşile döner
-    { const prog = app.S.stage / NL, bx = 28, bw = VW - 56;
+    if (!down && !up) { const prog = Math.max(0, MAIN.indexOf(app.S.stage)) / MAIN.length, bx = 28, bw = VW - 56;
       ART.rr(ctx, bx, 207, bw, 3.2, 1.6); ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill();
       if (prog > 0) { ART.rr(ctx, bx, 207, Math.max(3.2, bw * prog), 3.2, 1.6); ctx.fillStyle = '#bfe8ff'; ctx.fill(); } }
     const big = app.S.power > 0, hy = 228;
@@ -1624,12 +1795,35 @@
     if (app.introT < 0.3) { ctx.fillStyle = `rgba(8,6,14,${1 - app.introT / 0.3})`; ctx.fillRect(0, 0, VW, VH); }   // kart siyahtan açılır
     void big;
   }
+  // iç kapıların tabela rengi: iskele Şehir Hatları mavisi, T1 tramvayının mavisi, eski kapılar koyu kahve
+  const DOOR_COL = { vapur: '#1d5fa8', tram: '#2a6fc4', kapi: '#6a3a1c' };
+  // kat kat inilen bölümler: her satır bir kat aşağıda ve biraz içeride; aralarında inilen araç
+  const VIA = { metrobus: 'metrobüs', metro: 'metro', minibus: 'minibüs', tram: 'tramvay', taxi: 'taksi', funicular: 'füniküler',
+    cablecar: 'teleferik', elevator: 'asansör', vapur: 'vapur', kapi: 'kapı' };
+  function altLadder(x0, y0, rows, up) {
+    const step = Math.min(32, 124 / Math.max(1, rows.length - 1));
+    rows.forEach(([st, via], k) => {
+      const L = LEVELS[st], x = x0 + 8 + k * 16, y = y0 + k * step, last = k === rows.length - 1;
+      const col = last ? (up ? '#bfe8ff' : '#f2c46a') : 'rgba(255,248,236,0.55)';
+      ART.circle(ctx, x + 3, y + 4.6, last ? 3 : 2.2, col, null);
+      text(`${L.world}-${L.section} ${L.name}`, x + 10, y, last ? '#fff8ec' : 'rgba(255,248,236,0.6)', last ? 7 : 6.2, 'left', null, last ? 600 : 500);
+      text(WORLDS[L.world - 1].name, x + 10, y + 9.5, last ? col : 'rgba(255,248,236,0.4)', 5.2, 'left', null, 500);
+      if (!last) {
+        // aşağı inen kısa çizgi ve ucunda ok; yanında araç
+        const ax = x + 3, ay0 = y + 9, ay1 = y + step - 2;
+        ctx.strokeStyle = 'rgba(242,196,106,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ax, ay0); ctx.lineTo(ax, ay1);
+        ctx.lineTo(ax + 12, ay1); ctx.stroke();
+        ART.poly(ctx, [ax + 12, ay1 - 2.4, ax + 15.5, ay1, ax + 12, ay1 + 2.4], 'rgba(242,196,106,0.9)', null);
+        text(VIA[via] || via, x + 10, y + 18.5, 'rgba(242,196,106,0.85)', 5, 'left', null, 500);   // dünya adının altında
+      }
+    });
+  }
   function drawPause() {
     drawPlay();
     app.menuItems = [];
     ctx.fillStyle = 'rgba(10,8,28,0.6)'; ctx.fillRect(0, 0, VW, VH);
     text('DURAKLATILDI', VW / 2, 66, '#f4c531', 11, 'center');
-    menu(['DEVAM', 'BÖLÜMÜ BAŞTAN AL', 'ANA MENÜ'], 100, app.menu);
+    menu(['DEVAM', 'BÖLÜMÜ BAŞTAN AL', app.review != null ? 'BÖLÜM LİSTESİ' : 'ANA MENÜ'], 100, app.menu);
   }
   function drawOver() {
     const w = app.S ? Math.min(NW - 1, Math.floor(app.S.stage / 3)) : 0;

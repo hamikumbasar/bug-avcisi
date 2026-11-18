@@ -95,6 +95,64 @@ WORLDS = [
 ]
 DSPAN = 32   # zorluk ölçeği: ilk 11 dünyanın 33 bölümü (0 → 1)
 
+# Alt kat (geçmiş): Mario'nun borusu gibi. Ana yol teknik bölümlerdir; binişler ve iç kapılar geçmiş temalı bir bölüme
+# iner, o bölüm bitince oyuncu indiği yere döner ve kaldığı bölüm sürer. Geçmiş bölümünün içinde de kapı olur (iç içe).
+# Her semt kat kat iner, patronu en dipte bekler.
+#   (dünya, bölüm) → 'binis':   binişin sonunda inilen bölüm (dünya, bölüm)
+#                    'kapilar': iç kapılar ('&'): (inilen bölüm, çizim, tabela, yer). yer: 'son' bölüm sonuna yakın,
+#                               'bas' başa yakın ilk uygun düzlük, sayı: o x'e en yakın düzlük; None: haritaya elle konmuş
+ALT_KAT = {
+    (0, 0): {'binis': (6, 0)},                                        # 1-1 Maslak: metrobüs Ayvansaray'a → 7-1 Balat
+    (6, 0): {'kapilar': [((3, 0), 'vapur', 'ÜSKÜDAR', None)],         # 7-1 Balat iskelesi: Haliç vapuru → 4-1 Üsküdar
+             'binis': (6, 1)},                                        #     teleferik Pierre Loti'ye → 7-2 Teleferik
+    (6, 1): {'kapilar': [((6, 2), 'kapi', 'TEPE', 'son')]},           # 7-2 → 7-3 Tepe (sessiz bank)
+    (3, 0): {'kapilar': [((3, 1), 'kapi', 'ÇARŞI', 'son')]},          # 4-1 İskele → 4-2 Çarşı
+    (3, 1): {'kapilar': [((3, 2), 'kapi', 'SAHİL', 'son')]},          # 4-2 Çarşı → 4-3 Sahil (Paket Kaybı)
+    (2, 0): {'binis': (1, 1)},                                        # 3-1 Şişli: M2 Şişhane'ye → 2-2 Tünel
+    (1, 1): {'kapilar': [((1, 0), 'kapi', 'KARAKÖY', 'bas'),          # 2-2 Tünel: alt istasyon → 2-1 Karaköy
+                         ((1, 2), 'kapi', 'İSTİKLAL', 'son')]},       #            üst istasyon → 2-3 İstiklal (Kilitlenme)
+    (1, 0): {'kapilar': [((5, 0), 'tram', 'T1', 116)]},               # 2-1 Karaköy: caddede T1 durağı, Sultanahmet'e → 6-1
+    (5, 0): {'kapilar': [((5, 1), 'kapi', 'MEDUSA', 'son')]},         # 6-1 Sütunlar → 6-2 Medusa
+    (5, 1): {'kapilar': [((5, 2), 'kapi', 'KARANLIK SU', 'son')]},    # 6-2 Medusa → 6-3 Karanlık Su (Bellek Sızıntısı)
+    (4, 0): {'binis': (9, 0)},                                        # 5-1 Ataşehir: minibüs Dudullu'ya → 10-1 İMES
+    (9, 0): {'binis': (9, 1)},                                        # 10-1 İMES: minibüs DES'e → 10-2 DES
+    (9, 1): {'kapilar': [((9, 2), 'kapi', 'KADOSAN', 'son')]},        # 10-2 DES → 10-3 Kadosan (Spagetti Kod)
+    (8, 0): {'binis': (8, 2)},                                        # 9-1 Şile yolu: minibüs Şile'ye → 9-3 Fener
+}
+
+
+def kapi_yeri(rows, yer, room_x=None):
+    """İç kapı için bölüm sonuna ('son') ya da başına ('bas') en yakın uygun yer: dört karo düz zemin, üstünde üç karo
+    boşluk; kayıt noktası, biniş girişi/çıkışı, başlangıç ve hedeften uzak. Önce hedefin (ya da başlangıcın) yüksekliğine
+    yakın düzlükler denenir (oyuncunun yolu), bulunmazsa bütün yükseklikler."""
+    H, Wd = len(rows), len(rows[0])
+    at = lambda x, y: rows[y][x] if 0 <= y < H and 0 <= x < Wd else '#'
+
+    def ok(x, y):
+        if any(at(x + i, y + 1) not in '#=' for i in (-1, 0, 1, 2)):
+            return False
+        if any(at(x + i, y - j) != '.' for i in (-1, 0, 1, 2) for j in (0, 1, 2)):
+            return False
+        if any(at(xx, yy) in 'QPG&' for yy in range(y - 4, y + 2) for xx in range(x - 3, x + 5)):
+            return False
+        return not any(at(xx, yy) in 'ERO' for yy in range(y - 4, y + 2) for xx in range(x - 6, x + 8))   # biniş kapısından uzak
+    gy, gx = next((y, r.index('G')) for y, r in enumerate(rows) if 'G' in r)
+    py, px = next((y, r.index('P')) for y, r in enumerate(rows) if 'P' in r)
+    lim = room_x if room_x else Wd
+    if isinstance(yer, int):     # elle verilen x: ona en yakın uygun düzlük, zemin katı önce
+        xs = sorted(range(max(2, yer - 20), min(lim - 4, yer + 20)), key=lambda x: abs(x - yer))
+        ty = None
+    else:
+        xs = range(gx - 6, max(2, gx - 80), -1) if yer == 'son' else range(px + 6, min(lim - 4, px + 80))
+        ty = gy if yer == 'son' else py
+    for band in (4, H):
+        for x in xs:
+            for y in range(H - 2, 2, -1):
+                if (ty is None or abs(y - ty) <= band) and ok(x, y):
+                    return x, y
+    raise ValueError(f'kapı yeri bulunamadı ({yer})')
+
+
 
 def wseed(w):
     return WORLDS[w].get('seed', w)
@@ -124,7 +182,7 @@ def ride(kind, line, col, a, b, scene=None, night=False, plan=None):
 # Dış mekân bölümleri koşu ve bloklar; iç mekânlar tavanlı ve dar; patron bölümleri kale gibi tuzaklı.
 PLACES = [
     [  # Maslak
-        {'parts': ['flat', 'blocks', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group'], 'ride': ride('metrobus', '34', '#c8102e', 'ZİNCİRLİKUYU', 'MECİDİYEKÖY', plan='bulvar'), 'vert': ['climb', 'descent']},
+        {'parts': ['flat', 'blocks', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group'], 'ride': ride('metrobus', '34', '#c8102e', 'ZİNCİRLİKUYU', 'AYVANSARAY', plan='bulvar'), 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'blocks', 'blocks', 'pillars', 'stairs', 'vertical', 'group', 'gap'], 'ceil': 2, 'vert': ['climb', 'climb']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'blocks', 'gap', 'tunnel', 'group'], 'ceil': 2},
     ],
@@ -134,7 +192,7 @@ PLACES = [
         {'parts': ['spikes', 'loop', 'pillars', 'gap', 'blocks', 'tunnel', 'group', 'flat']},
     ],
     [  # Şişli: Mecidiyeköy meydanı, plaza lobisi, mesai sonu
-        {'parts': ['flat', 'blocks', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group', 'blockgap'], 'ride': ride('metro', 'M2', '#2fa84f', 'TAKSİM', 'ŞİŞLİ-MECİDİYEKÖY', plan='ara_istasyon'), 'vert': ['climb', 'descent']},
+        {'parts': ['flat', 'blocks', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group', 'blockgap'], 'ride': ride('metro', 'M2', '#2fa84f', 'ŞİŞLİ-MECİDİYEKÖY', 'ŞİŞHANE', plan='ara_istasyon'), 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'blocks', 'pillars', 'stairs', 'vertical', 'group', 'gap', 'moving'], 'ceil': 2, 'vert': ['climb', 'climb']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'blocks', 'gap', 'tunnel', 'group'], 'ceil': 2},
     ],
@@ -144,7 +202,7 @@ PLACES = [
         {'parts': ['slope', 'slope', 'step', 'stairs', 'gap', 'bridge', 'flat', 'pillars']},
     ],
     [  # Ataşehir: finans merkezinin cam kuleleri (cephe asansörleri), veri merkezi, akıllı şehir kontrol odası
-        {'parts': ['flat', 'blocks', 'moving', 'pillars', 'vertical', 'gap', 'blocks', 'group', 'stairs', 'blockgap'], 'ride': ride('minibus', '', '#1fb5ad', 'ÜSKÜDAR', 'ATAŞEHİR', night=True, plan='isiklar'), 'vert': ['climb', 'climb']},
+        {'parts': ['flat', 'blocks', 'moving', 'pillars', 'vertical', 'gap', 'blocks', 'group', 'stairs', 'blockgap'], 'ride': ride('minibus', '', '#1fb5ad', 'ATAŞEHİR', 'DUDULLU', night=True, plan='isiklar'), 'vert': ['climb', 'climb']},
         {'parts': ['flat', 'tunnel', 'pillars', 'spikes', 'blocks', 'loop', 'group', 'blockgap', 'stairs'], 'ceil': 2, 'vert': ['descent', 'climb']},
         {'parts': ['flat', 'spikes', 'loop', 'moving', 'pillars', 'blocks', 'gap', 'group'], 'ceil': 2},
     ],
@@ -170,7 +228,7 @@ PLACES = [
         {'parts': ['moving', 'moving', 'gap', 'blockgap', 'bridge', 'pillars', 'loop', 'flat']},
     ],
     [  # Sanayi: İMES gece vardiyası, DES depoları, Kadosan atölyeleri (tornacı, kalıpçı, motorcu)
-        {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group'], 'ride': ride('minibus', '', '#1fb5ad', 'ŞİLE', 'DUDULLU', night=True, plan='gecit'), 'vert': ['climb', 'descent']},
+        {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group'], 'ride': ride('minibus', '', '#1fb5ad', 'İMES', 'DES', night=True, plan='gecit'), 'vert': ['climb', 'descent']},
         {'parts': ['pillars', 'pillars', 'vertical', 'blocks', 'gap', 'stairs', 'group', 'blockgap'], 'ceil': 2, 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group']},
     ],
@@ -924,6 +982,24 @@ def main():
                 lv['room'] = room
                 lv['roomW'] = ROOM_W
                 lv['ride'] = rd
+            ak = ALT_KAT.get((w, s), {})
+            if 'binis' in ak:
+                assert room is not None, f'{w + 1}-{s + 1}: alt kata inen binişin odası yok'
+                lv['alt'] = ak['binis'][0] * 3 + ak['binis'][1]
+            # iç kapılar: elle konmamışsa uygun düzlüğe yerleştir; tablo kapıların soldan sağa sırasıyla eşleşir
+            elle = [(r.index('&'), y) for y, r in enumerate(rows) if '&' in r]
+            kapilar = []
+            for t, tip, ad, yer in ak.get('kapilar', []):
+                if yer is None:
+                    x, y = elle.pop(0)
+                else:
+                    x, y = kapi_yeri(rows, yer, room)
+                    rows[y] = rows[y][:x] + '&' + rows[y][x + 1:]
+                kapilar.append({'to': t[0] * 3 + t[1], 'tip': tip, 'ad': ad, 'x': x})
+            assert not elle, f'{w + 1}-{s + 1}: tabloda olmayan iç kapı'
+            assert sum(r.count('&') for r in rows) == len(kapilar)
+            if kapilar:
+                lv['kapilar'] = sorted(kapilar, key=lambda k: k['x'])
             if len(rows) > H:
                 lv['vcam'] = vcam
             if hand:
@@ -932,6 +1008,23 @@ def main():
                     if hand.get(k):
                         lv[k] = hand[k]
             levels.append(lv)
+    # alt kat ağacı: her geçmiş bölümünün üstü (inildiği bölüm), oraya hangi araçla inildiği ve kapının yeri.
+    # Üstü olmayanlar ana yoldur. Her geçmiş bölümünün tek üstü olmalı ve zincir bir ana bölüme çıkmalı.
+    for (w, s), ak in ALT_KAT.items():
+        i = w * 3 + s
+        kids = []
+        if 'binis' in ak:
+            ex = next(r.index('E') for r in levels[i]['map'] if 'E' in r)
+            kids.append((levels[i]['alt'], levels[i]['ride']['type'], ex))
+        kids += [(k['to'], k['tip'], k['x']) for k in levels[i].get('kapilar', [])]
+        for c, yol, x in kids:
+            assert 'ust' not in levels[c], f'{c}: iki ayrı kapıdan iniliyor'
+            levels[c].update({'ust': i, 'yol': yol, 'sira': x})
+    for i, lv in enumerate(levels):
+        seen, c = set(), i
+        while 'ust' in levels[c]:
+            assert c not in seen, f'{i}: alt kat döngüsü'
+            seen.add(c); c = levels[c]['ust']
     worlds = [{'name': W['name'], 'sub': W['sub']} for W in WORLDS]
     out = Path(__file__).resolve().parent.parent / 'src' / 'levels.js'
     body = ',\n'.join('  ' + json.dumps(lv, ensure_ascii=False) for lv in levels)

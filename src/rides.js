@@ -500,6 +500,41 @@
   function drawGate(g, rd, x, y, t) {
     const type = rd ? rd.type : 'metro', col = rd ? rd.col : '#2fa84f', by = y + 16;
     if (type === 'metro') { A.drawMetroGate(g, x, y, t, col, rd ? rd.line : 'M'); return; }
+    if (type === 'vapur') {
+      // alt kata inen iskele (iç kapı): ahşap bekleme köşkü, saçak, kapı aralığında suyun parıltısı;
+      // üstünde vapur simgeli tabela ve gidilecek iskelenin adı
+      box(g, x + 1, by - 25, 30, 25, 1.6, grad(g, 0, by - 25, 0, by, [[0, '#f4eee0'], [1, '#d6ccb4']]), K, 0.8);
+      for (let k = 0; k < 4; k++) lin(g, x + 4 + k * 8, by - 24, x + 4 + k * 8, by, 'rgba(120,96,70,0.35)', 0.6);
+      poly(g, [x - 3, by - 25, x + 3, by - 31, x + 29, by - 31, x + 35, by - 25], col, K, 0.8);
+      box(g, x + 10, by - 18, 12, 18, 1.2, grad(g, 0, by - 18, 0, by, [[0, '#1d2a3c'], [1, '#0b1018']]), K, 0.6);
+      const sh = 0.5 + 0.5 * Math.sin(t * 2.2);
+      lin(g, x + 11.5, by - 6, x + 20.5, by - 6, `rgba(170,210,240,${0.18 + 0.2 * sh})`, 0.7);
+      lin(g, x + 13, by - 3.5, x + 19, by - 3.5, `rgba(170,210,240,${0.12 + 0.15 * (1 - sh)})`, 0.7);
+      box(g, x - 2, by - 45, 36, 12, 2.4, '#ffffff', K, 0.8);
+      ferryIcon(g, x + 5, by - 38.6, col);
+      txt(g, rd.line || 'İSKELE', x + 20.5, by - 38.8, rd.line && rd.line.length > 6 ? 4.6 : 5.4, col);
+      return;
+    }
+    if (type === 'kapi') {
+      // alt kata açılan eski kapı: taş söve, kemer, aralık kalmış ahşap kanatlardan sızan okra ışık (geçmişin ışığı);
+      // üstünde gidilecek yerin tabelası
+      box(g, x + 2, by - 30, 28, 30, 1.6, grad(g, 0, by - 30, 0, by, [[0, '#c9bda6'], [1, '#9a8e78']]), K, 0.8);
+      for (let k = 0; k < 3; k++) lin(g, x + 2.5, by - 8 - k * 8, x + 29.5, by - 8 - k * 8, 'rgba(90,76,58,0.35)', 0.5);   // taş sıraları
+      g.beginPath(); g.moveTo(x + 8, by); g.lineTo(x + 8, by - 18); g.arc(x + 16, by - 18, 8, Math.PI, 0); g.lineTo(x + 24, by); g.closePath();
+      const glow = 0.75 + 0.25 * Math.sin(t * 1.6);
+      g.fillStyle = grad(g, 0, by - 26, 0, by, [[0, `rgba(242,180,90,${glow})`], [1, `rgba(196,120,46,${glow})`]]); g.fill();
+      g.strokeStyle = K; g.lineWidth = 0.8; g.stroke();
+      // iki kanat, ortada ışık sızan aralık
+      box(g, x + 8.6, by - 22, 6.2, 22, 0.6, '#6b4528', K, 0.5);
+      box(g, x + 17.2, by - 22, 6.2, 22, 0.6, '#5a391f', K, 0.5);
+      for (const kx of [x + 10.6, x + 12.8, x + 19.2, x + 21.4]) lin(g, kx, by - 21, kx, by - 1, 'rgba(30,18,8,0.35)', 0.4);
+      circle(g, x + 13.6, by - 10, 0.7, '#e8c070', null); circle(g, x + 18.4, by - 10, 0.7, '#e8c070', null);
+      g.fillStyle = `rgba(255,214,140,${0.25 * glow})`; g.fillRect(x + 12, by - 1.2, 8, 1.2);   // eşiğe düşen ışık
+      const w = Math.max(28, Math.min(46, (rd.line || '').length * 3.3 + 10));
+      box(g, x + 16 - w / 2, by - 44, w, 11, 2.2, '#f6efe0', K, 0.8);
+      txt(g, rd.line || 'KAPI', x + 16, by - 38.4, (rd.line || '').length > 8 ? 4.4 : 5.2, col);
+      return;
+    }
     if (type === 'funicular') {
       // taş kemerli eski giriş, içinde aşağı inen merdiven
       g.save();
@@ -568,6 +603,13 @@
       box(g, x + 1, by - 8, 14, 2.2, 0.8, '#8a6a4a', K, 0.5);
       lin(g, x + 3, by - 6, x + 3, by, K, 1); lin(g, x + 13, by - 6, x + 13, by, K, 1);
     }
+  }
+  function ferryIcon(g, cx, cy, col) {
+    // yandan küçük bir şehir vapuru: koyu gövde, açık renk kamara, bacası
+    poly(g, [cx - 5, cy + 0.6, cx + 5, cy + 0.6, cx + 3.8, cy + 2.8, cx - 3.8, cy + 2.8], '#2a2f3a', null);
+    g.fillStyle = col; g.fillRect(cx - 3.8, cy - 1.8, 7.6, 2.4);
+    g.fillStyle = 'rgba(255,255,255,0.8)'; for (let k = 0; k < 3; k++) g.fillRect(cx - 3 + k * 2.4, cy - 1.2, 1.2, 1);
+    g.fillStyle = '#2a2f3a'; g.fillRect(cx - 0.8, cy - 4.2, 1.6, 2.4);
   }
   function vanIcon(g, cx, cy, col) {
     g.fillStyle = col;

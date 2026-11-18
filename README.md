@@ -50,6 +50,30 @@ döner; kahraman laptopunu kapatır, aşağı iner, fırından ekmek alır ve ba
 
 ## Dünyalar
 
+### Ana yol ve alt kat (v2.5)
+
+Oyun iki kattan oluşur. **Ana yol** teknik bölümlerdir: Maslak, Şişli, Ataşehir, Köprü, Şile yolu (9-1, 9-2), Çamlıca ve
+Ümraniye (20 bölüm). Geçmiş temalı bölümler **alt kattadır**: binişler (metrobüs, M2, minibüs, teleferik) Mario'nun
+boruları gibi geçmiş bir bölüme iner; bazı yerlerde doğrudan bir iç kapı (`&`: iskele, eski kapı, T1 durağı) iner.
+Geçmiş bölümünün sonundaki direkte DEPLOY yerine DÖNÜŞ yazar; ona varınca bir kat yukarı, inilen yere dönülür (binişle
+inildiyse varış durağından, kapıdan inildiyse kapının eşiğinden). İnişler iç içe olabilir; her semt kat kat iner,
+patronu en dipte bekler, o semtin hikâye sahnesi en dip bölüm bitince oynar.
+
+| Ana yoldaki kapı | İner | Oradan |
+|---|---|---|
+| 1-1 Büyükdere Cad. · metrobüs (Zincirlikuyu → Ayvansaray) | 7-1 Balat Yokuşu | iskele → 4-1 İskele → 4-2 Çarşı → 4-3 Sahil; teleferik → 7-2 → 7-3 Tepe |
+| 3-1 Mecidiyeköy · M2 (Şişli → Şişhane) | 2-2 Tünel | alt istasyon → 2-1 Karaköy → T1 → 6-1 → 6-2 Medusa → 6-3; üst istasyon → 2-3 İstiklal |
+| 5-1 Finans Merkezi · minibüs (Ataşehir → Dudullu) | 10-1 İMES | minibüs → 10-2 DES → 10-3 Kadosan |
+| 9-1 Gece Yolu · minibüs (Üsküdar → Şile) | 9-3 Fener | |
+
+Bağlar `tools/bolumler.py` içindeki `ALT_KAT` tablosundadır. İç kapılar el yapımı haritalara üretici tarafından konur
+(bölüm sonuna yakın, düz zeminde; `kapi_yeri`), her geçmiş bölümüne `ust` (inildiği bölüm), `yol` (araç) ve `sira`
+(kapının yeri) yazılır. **Bölüm seç** oyunun sırasıyla bir listedir: ana bölümler, kapılarının altında girintili geçmiş
+bölümleri ve geçiş sahneleri oynandıkları yerde; hepsi açıktır, açılan bölüm ya da sahne bitince listede sıradaki satıra
+dönülür.
+
+### Bölümler
+
 12 dünya, her biri 3 bölüm (toplam 36). Her bölüm ayrı bir mekânda ve günün bir saatinde geçer: kendi arka planı,
 ışığı, zemini, şehir sesi ve bölüm tipi vardır (dış mekânda koşu ve bloklar; iç mekânda tavanlı dar koridorlar;
 patron bölümlerinde kale gibi tuzaklar). Eyüp dışındaki her dünyanın 3. bölümünün sonunda bir patron var (11 patron).
@@ -243,6 +267,16 @@ Her `main` gönderiminde GitHub Actions üç testi çalıştırır ve siteyi Git
 
 Bu bölüm, işi başka bir sohbette ya da ajanla sürdürmek için yazıldı. Önce bütün bölümü oku; kararlar ve kısıtlar burada.
 
+### Durum özeti (18 Kasım 2026, v2.5 alt kat, `claude/alt-kat` dalı)
+
+- Ana yol teknik bölümlere indi, geçmiş temalı 16 bölüm binişlerin ve iç kapıların altına alındı (`ALT_KAT`); iç içe
+  iniş yığını (`app.stack`, `BA.altReturn`), DÖNÜŞ direği, inişte ve dönüşte kat kat bölüm kartı, haritada ana yol ve
+  alt kat bağları, hikâye sahneleri bölüme bağlı (`STORY_AT`), bölüm seç sıralı liste (bölümler ve sahneler, hepsi açık).
+  Kayıt sürümü 8: ilerleme geçmiş bir dünyayı gösteriyorsa sonraki ana dünyaya taşınır. Testler yeşil: `core: 557`,
+  `levels: 36 bölüm geçilebilir`, `ay: 30`.
+- Kullanıcı incelemesi bekleniyor; onaylayınca `main`'e birleşecek. Çamlıca ve Ümraniye'deki taksi, minibüs ve asansör
+  şimdilik eskisi gibi kısa bonus binişi.
+
 ### Durum özeti (17 Kasım 2026, v2.4)
 
 - İnceleme sonrası on değişiklik `main`'e birleşti (`claude/cozum-onerileri`): 11-2'nin bir saniyede bitmesi (DEPLOY artık
@@ -398,6 +432,7 @@ oynamak için zip'ini indirip yerelde aç (`python3 -m http.server`).
 
 | Sürüm | Tarih | İçerik | Kaynak |
 |---|---|---|---|
+| v2.5 | 18 Kasım 2026 | Alt kat: ana yol teknik bölümler (20 bölüm), geçmiş temalı 16 bölüm binişlerin ve iç kapıların altında, iç içe iniş ve indiği yere dönüş, DÖNÜŞ direği, kat kat bölüm kartı, sahneler bölüme bağlı, sıralı bölüm seç listesi (kayıt sürümü 8) | `claude/alt-kat` dalı (inceleniyor) |
 | v2.4 | 17 Kasım 2026 | İnceleme sonrası: Maslak sonrası ilk bakışa yakın plan ve onun gözünden plan; Eyüp sahnesinde arkadan görünüş; final kahramanın kendi çatısında başlar, kendi kapısında biter; dünya sonunda ekranın mavisine solma, atlamada kararma; bölüm kartında büyük deploy çubuğu; Eyüp 7., Köprü 8. dünya (kayıt sürümü 7); Üsküdar'da kartpostal silüet çıktı, Eyüp'te silüet küçüldü; Dev Martı'nın adı Paket Kaybı; Şişli'nin parçası anahtar destesi; 11-2'nin bir saniyede bitmesi ve bitiş ekranının zıplaması düzeltildi | [`d632bea`](https://github.com/hamiKumbasae/bug-avcisi/tree/d632bea63c9dd1886468f1750a927cda4cf79f83) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/d632bea63c9dd1886468f1750a927cda4cf79f83.zip) |
 | v2.3 | 2 Kasım 2026 | Yeni hikâye "Şehri ayakta tutanlar" (fırının üstündeki yazılımcı, her dünyanın sonunda şehri çalışır tutan biri); 12 yeni hatıra parçası (kayıt sürümü 6: toplanan parçalar sıfırlanır, ilerleme ve altın çarklar kalır); bölümlerde şehri çalışır tutanların küçük anları; 36 bölüm tekrarsız yeniden tasarlandı (görünmez basamak yok, farklı açılışlar, dikey bölümler, palindromlar, ortada arena, her patrona kendi arenası); Sanayi'nin kızgın demiri çıktı | [`df5ad58`](https://github.com/hamiKumbasae/bug-avcisi/tree/df5ad58b0492df399fc99ac4d12943d88de5305d) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/df5ad58b0492df399fc99ac4d12943d88de5305d.zip) |
 | v2.2 | 30 Ekim 2026 | Elle tasarlanmış 36 bölüm: her dünyanın kendi düzeneği (terazi, trafik, vapur, borsa panoları, sandal ve Medusa, rüzgâr, çamaşır ipi, dolmuş durağı, presler, sis, vinç), her bölümde gizli yer, 3 altın simit ve kayıt noktaları; canlar sonsuz (oyun bitmez) | [`ef9a3df`](https://github.com/hamiKumbasae/bug-avcisi/tree/ef9a3df7067d2a691ab086680b6b356098524a50) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/ef9a3df7067d2a691ab086680b6b356098524a50.zip) |

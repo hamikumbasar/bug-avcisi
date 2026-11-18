@@ -117,6 +117,8 @@
       brushes: [], foams: [], bubbles: [], beams: [],
       belts: [], beltAt: new Map(), crateSp: [], crates: [], presses: [], shake: 0,
       fogs: [], paters: [], waves: [], dawn: null, hooks: [],
+      // alt kat (geçmiş): iç kapılar ('&') ve binişin sonu geçmiş temalı bir bölüme iner; altTo: inilecek bölüm
+      altDoors: [], altTo: null,
     };
     if (L.room) G.room = { x0: L.room, x1: L.room + (L.roomW || ROOM_W), y0: MH - VHT, exit: null, used: false,
       // yer altı (metro, füniküler): merdivenle inilir; sokak araçlarında durağa yürünür
@@ -183,6 +185,7 @@
           case 'A': G.arena = { ax: x, locked: false, started: false, opened: false, cam: x + 3, L: x + 3, R: x + 18 }; break;
           case 'B': G.bossSpawn = { x, y }; break;
           case 'h': G.piece = { x: x + 0.125, y: y + 0.1, w: 0.75, h: 0.8, taken: false }; break;
+          case '&': G.altDoors.push({ x, y }); break;   // iç kapı: önünde aşağı basınca alt kata inilir
         }
       }
     }
@@ -234,6 +237,9 @@
     // hatıra parçası da öyle: bu koşuda alındıysa ölüp kayıt noktasından dönünce yeniden 2000 puan vermez
     if (G.piece && S.pieces && S.pieces[G.world]) G.piece.taken = true;
     setupDoors(G, L);
+    // iç kapıların hedefleri: L.kapilar soldan sağa haritadaki '&' sırasıyla ({to: bölüm, tip: çizim, ad: tabela})
+    G.altDoors.sort((a, b) => a.x - b.x);
+    G.altDoors.forEach((d, k) => Object.assign(d, (L.kapilar || [])[k] || {}));
     // kayıt noktasından başla
     if (S.checkpoint && S.checkpoint.stage === idx && G.checkpoints.length) {
       const k = Math.min(G.checkpoints.length - 1, S.checkpoint.k || 0), cp = G.checkpoints[k];
@@ -1810,7 +1816,12 @@
     w.t += dt;
     p.vx = 0; p.vy = 0; p.walkT += dt * 3;
     if (w.kind === 'in') {
-      if (w.t < 0.6 && G.room.under) p.y += 2.3 * dt; // merdivenden aşağı (sokakta durakta bekler)
+      if (w.t < 0.6 && (w.door || G.room.under)) p.y += 2.3 * dt; // merdivenden aşağı (sokakta durakta bekler)
+      // iç kapı: inişin sonunda bölüm alt kata geçer (uygulama bu bölümü bekletir, geçmiş bölümünü açar)
+      if (w.door) {
+        if (w.t >= 0.85) { w.t = 0.85; G.result = 'alt'; G.altTo = w.door.to; }
+        return;
+      }
       if (!w.moved && w.t >= 0.85) {
         w.moved = true; G.area = 'room'; w.clip = null;
         p.x = G.room.x0 + 2.1; p.y = G.room.y0 + 2.05; p.onGround = false; p.plat = null; p.carry = 0; p.carryT = null;
@@ -1827,11 +1838,14 @@
         else { p.x += 2.2 * dt; p.y -= 0.9 * dt; } // yürüyen merdivene bin
       }
       if (!w.moved && w.t >= 0.85) {
+        // binişin sonu alt kata iniyorsa: önce geçmiş bölümü oynanır, dönüşte buradan sürer (altDone)
+        if (w.alt != null && !w.altDone) { w.t = 0.85; G.result = 'alt'; G.altTo = w.alt; return; }
         w.moved = true; G.area = 'main';
-        const R = G.metroOut || G.metroIn;
+        // w.at: alt kattan iç kapıya dönüş (kapının eşiğinden yukarı çıkılır)
+        const R = w.at || G.metroOut || G.metroIn, under = w.at ? true : G.room.under;
         p.x = R.x + 1 - p.w / 2; p.y = R.y + 1; p.plat = null; p.carry = 0; p.carryT = null;
         w.rise = R.y + 1 - p.h; w.clip = { y1: R.y + 1 };
-        if (!G.room.under) { p.y = w.rise; w.clip = null; } // sokakta duraktan yürüyerek çıkar
+        if (!under) { p.y = w.rise; w.clip = null; } // sokakta duraktan yürüyerek çıkar
         p.gFeet = w.rise + p.h;
         G.cam = clamp(p.x - 6.5, 0, G.mainW - VW);
         { const cx = colAt(G, p.x + p.w / 2); G.camY = clamp(w.rise + p.h - G.camOff[cx], G.camLo[cx], G.camHi[cx]); }
@@ -2957,6 +2971,16 @@
       p.vx = 0; p.vy = 0; p.carry = 0; p.carryT = null; p.plat = null; ev(G, 'fall');
       return;
     }
+    // alt kat: iç kapının önünde aşağı basınca geçmiş temalı bölüme inilir; o bölüm bitince bu kapıdan çıkılır
+    if (!p.dead && p.onGround && inp.down && G.area === 'main' && G.altDoors.length) {
+      const cx = p.x + p.w / 2;
+      const d = G.altDoors.find((q) => q.to != null && cx > q.x + 0.2 && cx < q.x + 1.8 && Math.abs(p.y + p.h - (q.y + 1)) < 0.05);
+      if (d) {
+        G.warp = { kind: 'in', t: 0, moved: false, door: d, clip: { y1: d.y + 1 } };
+        p.vx = 0; p.vy = 0; p.star = 0; ev(G, 'warp');
+        return;
+      }
+    }
     // metro: girişte aşağı basınca bonus odasına in; odadaki yürüyen merdivenden yukarı çık
     if (!p.dead && G.room && p.onGround) {
       const cx = p.x + p.w / 2, mi = G.metroIn, ex = G.room.exit;
@@ -2966,7 +2990,8 @@
         return;
       }
       if (G.area === 'room' && ex && inp.right && p.x + p.w > ex.x + 0.3) {
-        G.warp = { kind: 'out', t: 0, moved: false, clip: { x1: G.room.x1 - 1 } };
+        // L.alt: binişin sonu alt kata iner (raylara düşen inemez, doğrudan sokağa döner)
+        G.warp = { kind: 'out', t: 0, moved: false, clip: { x1: G.room.x1 - 1 }, alt: G.L.alt != null ? G.L.alt : null };
         p.vx = 0; p.vy = 0; p.face = 1; ev(G, 'warp');
         return;
       }
@@ -3122,6 +3147,15 @@
     }
   }
 
+  // Alt kattan dönüş: geçmiş bölümü bitti, bekleyen bölüm indiği yerden sürer.
+  // İç kapıdan inildiyse oyuncu kapının eşiğinden yukarı çıkar; binişle inildiyse binişin varış durağından (R) çıkar.
+  function altReturn(G) {
+    const w = G.warp;
+    G.result = null; G.altTo = null;
+    if (w && w.door) G.warp = { kind: 'out', t: 0.85, moved: false, at: w.door, clip: null };
+    else if (w) w.altDone = true;
+  }
+
   // Sonraki bölüme geçiş için oturumu güncelle
   function afterClear(S) { S.stage += 1; S.checkpoint = null; }
   // canlar sonsuz: düşen oyuncu küçülür, son kayıt noktasından devam eder (oyun bitmez)
@@ -3129,7 +3163,7 @@
 
   root.BA = {
     H, VW, VHT, PH, T, SOLID, BOSS, PW, SMALL_H, BIG_H, STAR_TIME, ROOM_W, TRAIN_W, TRAIN_V, GOAL_MAST, GOAL_STEPS, deathY,
-    rng, newRun, loadStage, step, tile, solid, afterClear, afterDeath, overlap,
+    rng, newRun, loadStage, step, tile, solid, afterClear, afterDeath, overlap, altReturn,
     levels, moveX, moveY, runUpSpeed, jumpSpeed,
     FAN, CART_V, fanAt, fanVy, cartUnder, updateFans, updateShutters, CAR, greenNow,
     updateBoards, chartY, laserBox, zapUnder, gazeBox, windAt, beamLit, beamAngle, pressY, fogAt,

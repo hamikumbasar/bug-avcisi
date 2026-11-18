@@ -42,6 +42,7 @@ def bolum_8_1(room=None):
     c.row(4, range(14, 19, 2), 'b')
     c.put(21, 11, 'v')
     house(c, 22, 29, 6)
+    c.put(31, 11, '&')                           # Balat iskelesi: Haliç vapuru Üsküdar'a (iç kapı, alt kat)
     c.row(5, range(23, 29, 2), 'b')
 
     # ---- GELİŞTİR: inşaat çukurunun üstünde basamak basamak üç ip; ipten ipe tırman, karşı damda bug

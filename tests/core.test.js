@@ -11,6 +11,7 @@ vm.createContext(ctx);
 for (const f of ['levels.js', 'core.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8'), ctx, { filename: f });
 const BA = ctx.BA;
 const LV = ctx.BA_LEVELS;
+const NREAL = LV.length;   // oyunun bölümleri; testler sona deneme bölümleri ekler
 const NL = LV.length, NW = NL / 3; // gerçek bölümler (denemeler sona eklenir)
 const dt = 1 / 120;
 
@@ -33,6 +34,16 @@ function run(G, inp, secs, until) {
     if (until && until(G)) return true;
   }
   return false;
+}
+// alt kata inen binişler ve iç kapılar: uygulama geçmiş bölümünü oynatır, bitince bekleyen bölüme döner.
+// Bu yardımcı geçmiş bölümünü bitmiş sayar (altReturn) ve bekleyen bölümü sürdürür.
+function runBack(G, inp, secs) {
+  const n = Math.round(secs / dt);
+  for (let i = 0; i < n; i++) {
+    if (G.result === 'alt') BA.altReturn(G);
+    BA.step(G, Object.assign({}, NONE, typeof inp === 'function' ? inp(G, i * dt) : inp), dt);
+  }
+  if (G.result === 'alt') BA.altReturn(G);
 }
 const flat = (w, extraRows) => {
   const rows = extraRows || [];
@@ -343,7 +354,7 @@ const flat = (w, extraRows) => {
     run(G, { down: true }, 0.05); run(G, NONE, 2);
     const inRoom = G.area === 'room' && p.onGround && !p.dead && Math.abs(G.camY - G.room.y0) < 0.01;
     const e = G.room.exit; p.x = e.x - 1.2; p.y = e.y + 1 - p.h;
-    run(G, { right: true }, 1); run(G, NONE, 2.5);
+    run(G, { right: true }, 1); runBack(G, NONE, 2.5);
     const cx = Math.floor(p.x + p.w / 2);
     const back = G.area === 'main' && !p.dead && p.onGround && G.camY >= G.camLo[cx] - 0.01 && G.camY <= G.camHi[cx] + 0.01;
     if (inRoom && back) good++;
@@ -391,7 +402,7 @@ const flat = (w, extraRows) => {
     ok(p.plat === tr && !p.dead && G.area === 'room', 'oyuncu tüm yol boyunca aracın üstünde kaldı');
     run(G, { right: true }, 4, (g) => !!g.warp);
     ok(G.warp && G.warp.kind === 'out' && !G.warp.fall, 'öbür duraktan çıkışa girildi');
-    run(G, NONE, 2.5);
+    runBack(G, NONE, 2.5);
     ok(G.area === 'main' && !p.dead && p.onGround, 'binişten bölüme dönüldü');
   }
   {
@@ -404,7 +415,7 @@ const flat = (w, extraRows) => {
       const climbed = ['funicular', 'cablecar', 'elevator'].includes(L.ride.type) ? tr.y < y0 - 3.5 : tr.y === y0;
       run(G, (g) => { g.player.inv = 9; return { right: true }; }, 5, (g) => !!g.warp);
       const exited = G.warp && G.warp.kind === 'out' && !G.warp.fall;
-      run(G, NONE, 2.5);
+      runBack(G, NONE, 2.5);
       if (tr.state === 'stop' && climbed && exited && G.area === 'main' && !p.dead) good++;
       else console.log('  biniş sorunu', L.world + '-' + L.section, L.ride.type, tr.state, climbed, exited, G.area, p.dead);
     }
@@ -1720,6 +1731,111 @@ const mkBug = (x, y, vx) => ({ kind: 'bug', x, y: y + 0.125, w: 0.875, h: 0.875,
   ok(pc.taken && S.pieces[G.world], 'hatıra parçası alındı');
   BA.afterDeath(S); G = BA.loadStage(S, idx);
   ok(G.piece.taken, 'ölüp kayıt noktasından dönünce hatıra parçası yeniden puan vermez');
+}
+
+// ---------- alt kat: biniş ve iç kapı geçmiş bölümüne iner, o bitince oyuncu indiği yerden çıkar ----------
+{
+  const code = (i) => `${LV[i].world}-${LV[i].section}`;
+  const atDoor = (G, d) => { const p = G.player; p.x = d.x + 1 - p.w / 2; p.y = d.y + 1 - p.h; p.vy = 0; p.onGround = true; G.cam = Math.max(0, d.x - 7); };
+  // ana yol teknik bölümler; geçmişin 16 bölümü kapıların altında, her birinin tek üstü var ve zincir ana yola çıkar
+  const REAL = LV.slice(0, NREAL);
+  const main = REAL.map((L, i) => i).filter((i) => LV[i].ust == null).map(code);
+  ok(main.join(' ') === '1-1 1-2 1-3 3-1 3-2 3-3 5-1 5-2 5-3 8-1 8-2 8-3 9-1 9-2 11-1 11-2 11-3 12-1 12-2 12-3', `ana yol: ${main.join(' ')}`);
+  const top = (i) => { let c = i, n = 0; while (LV[c].ust != null && n < 20) { c = LV[c].ust; n++; } return c; };
+  ok(REAL.every((L, i) => L.ust == null || LV[top(i)].ust == null), 'her geçmiş bölümünün zinciri bir ana bölüme çıkar');
+  const links = [];
+  REAL.forEach((L, i) => {
+    if (L.alt != null) links.push([i, L.alt, L.ride.type]);
+    for (const k of L.kapilar || []) links.push([i, k.to, k.tip]);
+  });
+  ok(links.length === 16 && links.every(([i, c, yol]) => LV[c].ust === i && LV[c].yol === yol), `16 iniş, her biri inilen bölümün üstüyle eşleşir (${links.length})`);
+  const want = { '1-1': ['7-1', 'metrobus'], '7-1': ['4-1', 'vapur'], '3-1': ['2-2', 'metro'], '5-1': ['10-1', 'minibus'], '9-1': ['9-3', 'minibus'], '2-1': ['6-1', 'tram'] };
+  for (const [a, [b, yol]] of Object.entries(want)) ok(links.some(([i, c, y]) => code(i) === a && code(c) === b && y === yol), `${a} → ${b} (${yol})`);
+  // iç kapılar düz zeminde, üstleri açık
+  REAL.forEach((L, i) => {
+    const doors = [];
+    L.map.forEach((r, y) => { for (let x = r.indexOf('&'); x >= 0; x = r.indexOf('&', x + 1)) doors.push([x, y]); });
+    ok(doors.length === (L.kapilar || []).length, `${code(i)}: ${doors.length} iç kapı`);
+    for (const [x, y] of doors) ok('#='.includes(L.map[y + 1][x]) && '#='.includes(L.map[y + 1][x + 1]) && L.map[y][x + 1] === '.' && L.map[y - 1][x] === '.',
+      `${code(i)}: (${x},${y}) kapısı düz zeminde`);
+  });
+  ok(LV[0].ride.b === 'AYVANSARAY', 'Maslak metrobüsü Ayvansaray-Eyüpsultan durağına gider');
+
+  // biniş: odanın çıkışında bölüm alt kata geçer; dönüşte varış durağından (R) çıkılır
+  const S = BA.newRun(), stack = [];
+  const G0 = BA.loadStage(S, 0), p0 = G0.player;
+  atDoor(G0, G0.metroIn);
+  run(G0, { down: true }, 0.05); run(G0, NONE, 2);
+  const e = G0.room.exit; p0.x = e.x - 1.2; p0.y = e.y + 1 - p0.h;
+  run(G0, { right: true }, 2, (g) => g.result === 'alt');
+  ok(G0.result === 'alt' && G0.altTo === 18 && G0.area === 'room', `metrobüsten inince alt kata geçilir (${G0.result}, ${G0.altTo})`);
+  run(G0, NONE, 1);
+  ok(G0.result === 'alt' && G0.area === 'room', 'geçmiş bölümü bitene kadar Maslak bekler');
+  stack.push(G0);
+
+  // iç kapı: 7-1'de iskelenin önünde aşağı basınca 4-1'e inilir
+  const G1 = BA.loadStage(S, G0.altTo), p1 = G1.player, door = G1.altDoors[0];
+  ok(G1.altDoors.length === 1 && door.to === 9 && door.tip === 'vapur' && door.ad === 'ÜSKÜDAR', 'Balat iskelesinin kapısı Üsküdar\'a gider');
+  atDoor(G1, door);
+  run(G1, { down: true }, 0.05);
+  ok(G1.warp && G1.warp.door === door, 'iskeleye inişe başlandı');
+  run(G1, NONE, 1.5, (g) => g.result === 'alt');
+  ok(G1.result === 'alt' && G1.altTo === 9, `iskeleden alt kata geçilir (${G1.result}, ${G1.altTo})`);
+  stack.push(G1);
+
+  // en alt: 4-1 oynanır (burada bitmiş sayılır), sonra kapı kapı geri çıkılır: önce Balat, sonra Maslak
+  const G2 = BA.loadStage(S, G1.altTo);
+  ok(code(G2.idx) === '4-1' && G2.altDoors.length === 1 && code(G2.altDoors[0].to) === '4-2', 'iki kat aşağıda Üsküdar İskele (onun da Çarşı\'ya kapısı var)');
+  const back1 = stack.pop();
+  BA.altReturn(back1);
+  run(back1, NONE, 2.5, (g) => !g.warp);
+  ok(back1 === G1 && !G1.warp && G1.area === 'main' && p1.onGround && !p1.dead && Math.abs(p1.x + p1.w / 2 - (door.x + 1)) < 0.05 && Math.abs(p1.y + p1.h - (door.y + 1)) < 0.05,
+    `Üsküdar bitince Balat'ta iskelenin kapısından çıkılır (x ${(p1.x + p1.w / 2).toFixed(2)})`);
+  run(G1, { right: true }, 1);
+  ok(!p1.dead && p1.x > door.x + 2 && G1.result == null, 'Balat yokuşunda yola devam edilir');
+  const back0 = stack.pop();
+  BA.altReturn(back0);
+  run(back0, NONE, 2.5, (g) => !g.warp);
+  const R = G0.metroOut;
+  ok(back0 === G0 && G0.area === 'main' && p0.onGround && !p0.dead && Math.abs(p0.x + p0.w / 2 - (R.x + 1)) < 0.05,
+    `Balat bitince Maslak'ta metrobüsün varış durağından çıkılır (${(p0.x + p0.w / 2).toFixed(2)} / ${R.x + 1})`);
+  ok(stack.length === 0 && G0.result == null, 'iç içe iniş bitti: Maslak → Eyüp → Üsküdar → Eyüp → Maslak');
+
+  // binişten raylara düşen alt kata inemez: doğrudan sokağa döner
+  const G3 = BA.loadStage(BA.newRun(), 0), p3 = G3.player;
+  atDoor(G3, G3.metroIn);
+  run(G3, { down: true }, 0.05); run(G3, NONE, 2);
+  p3.y = G3.room.y0 + 12.8;
+  run(G3, NONE, 3);
+  ok(G3.result == null && G3.area === 'main' && !p3.dead, 'raylara düşen alt kata inmeden bölüme döner');
+
+  // bütün inişler: her biniş ve iç kapı kendi bölümüne iner, dönüşte oyuncu indiği yerden çıkar
+  for (const [i, c, yol] of links) {
+    const G = BA.loadStage(BA.newRun(), i), p = G.player;
+    p.inv = 1e9;
+    if (G.L.alt === c) {
+      atDoor(G, G.metroIn);
+      run(G, { down: true }, 0.05); run(G, NONE, 2);
+      const e = G.room.exit; p.x = e.x - 1.2; p.y = e.y + 1 - p.h; p.vy = 0;
+      run(G, { right: true }, 2, (g) => g.result === 'alt');
+    } else {
+      const d = G.altDoors.find((q) => q.to === c);
+      atDoor(G, d);
+      run(G, { down: true }, 0.05); run(G, NONE, 1.5, (g) => g.result === 'alt');
+    }
+    const okDown = G.result === 'alt' && G.altTo === c;
+    BA.altReturn(G);
+    run(G, NONE, 2.5, (g) => !g.warp);
+    const at = G.L.alt === c ? G.metroOut : G.altDoors.find((q) => q.to === c);
+    ok(okDown && !G.warp && G.area === 'main' && !p.dead && Math.abs(p.x + p.w / 2 - (at.x + 1)) < 0.05 && Math.abs(p.y + p.h - (at.y + 1)) < 0.05,
+      `${code(i)} → ${code(c)} (${yol}): iner, dönüşte ${G.L.alt === c ? 'varış durağından' : 'kapıdan'} çıkar`);
+  }
+
+  // kapının önünde değilken aşağı basmak bir şey yapmaz
+  const G4 = BA.loadStage(BA.newRun(), 18), d4 = G4.altDoors[0];
+  atDoor(G4, { x: d4.x - 1.5, y: d4.y });   // kapının bir adım solu (evin duvarıyla kapı arası)
+  run(G4, { down: true }, 0.5);
+  ok(!G4.warp && G4.result == null, 'kapının yanında aşağı basınca inilmez');
 }
 
 console.log(fails ? `${fails} hata, ${passes} geçti` : `core: ${passes} denetim geçti`);
