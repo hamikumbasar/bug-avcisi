@@ -359,7 +359,7 @@ const flat = (w, extraRows) => {
     const back = G.area === 'main' && !p.dead && p.onGround && G.camY >= G.camLo[cx] - 0.01 && G.camY <= G.camHi[cx] + 0.01;
     if (inRoom && back) good++;
   });
-  ok(n === 13 && good === n, `bütün metro girişleri odaya iner, çıkıştan yukarı çıkılır (${good}/${n})`);
+  ok(n === 14 && good === n, `bütün metro girişleri odaya iner, çıkıştan yukarı çıkılır (${good}/${n})`);
 }
 
 // ---------- bonus binişleri: duraktan araca bin, yolculuk, öbür duraktan çık ----------
@@ -371,7 +371,7 @@ const flat = (w, extraRows) => {
     return G;
   };
   const rides = LV.map((L, i) => [L, i]).filter(([L, i]) => i < NL && L.room);
-  ok(rides.length === 13 && rides.every(([L]) => L.ride && L.ride.w && L.ride.v && L.ride.way && L.ride.way.length), `13 bonus binişinin hepsinde araç bilgisi ve yol noktaları var (${rides.length})`);
+  ok(rides.length === 14 && rides.every(([L]) => L.ride && L.ride.w && L.ride.v && L.ride.way && L.ride.way.length), `14 bonus binişinin hepsinde araç bilgisi ve yol noktaları var (${rides.length})`);
   ok(new Set(rides.map(([L]) => JSON.stringify(L.ride.way) + JSON.stringify(L.ride.props))).size === rides.length, 'her binişin yolu ve sahne öğeleri birbirinden farklı');
   const kinds = new Set(rides.map(([L]) => L.ride.type));
   ok(['metro', 'metrobus', 'minibus', 'tram', 'taxi', 'funicular', 'cablecar', 'elevator'].every((k) => kinds.has(k)) && kinds.size === 8, `sekiz araç türü de var (${[...kinds].join(', ')})`);
@@ -620,7 +620,8 @@ function finishAfterBoss(G) {
     const p = G.player; p.x = G.arena.R + 1.2; p.y = 12 - p.h; p.vy = 0; G.cam = Math.max(0, p.x - 6);
     return run(G, (g) => { g.player.inv = 99; return botStep(g, 1, {}); }, 40, (g) => g.result === 'clear');
   }
-  return run(G, (g) => { g.player.inv = 99; return { right: true }; }, 12, (g) => g.result === 'clear');
+  // DEPLOY'a yürür; önündeki alçak sütunun (röntgen cihazı) üstünden zıplar
+  return run(G, (g) => { g.player.inv = 99; return botStep(g, 1, {}); }, 12, (g) => g.result === 'clear');
 }
 {
   for (let k = 2; k < NL; k += 3) {
@@ -680,6 +681,7 @@ function arenaLevel(boss, shape, width, opt) {
     fidye: [['classic', 18], ['twotier', 25], ['steps', 21]],
     kilit: [['pit', 18], ['pit', 24, { pit: 4 }], ['pit', 26, { pit: 8, mid: true }]],
     glitch: [['classic', 18], ['twotier', 23]],
+    yanlis: [['pillars', 22], ['flat', 18], ['steps', 21]],
   };
   ok(Object.keys(BA.BOSS).every((k) => plan[k]) && !BA.BOSS.truva, `her patron arena denemesinde (${Object.keys(BA.BOSS).join(', ')})`);
   for (const [boss, list] of Object.entries(plan)) {
@@ -741,7 +743,9 @@ function arenaLevel(boss, shape, width, opt) {
   ok(qs.length === 1 && qs[0][1] === 6 * 3 + 2, `tek sessiz bölüm 7-3 (${qs.map(([L]) => L.world + '-' + L.section).join(', ')})`);
   const bosses = new Set(LV.slice(0, NL).filter((L) => L.boss).map((L) => L.boss));
   const heis = LV.slice(0, NL).filter((L) => L.boss === 'glitch').map((L) => `${L.world}-${L.section} ${L.bossName}`);
-  ok(bosses.size === 12 && bosses.has('kilit') && !bosses.has('truva') && heis.join() === '13-3 Heisenbug', `12 patron (Kilitlenme var, Truva Atı yok), Glitch yalnız 13-3'te Heisenbug (${bosses.size}; ${heis.join()})`);
+  const yp = LV.slice(0, NL).filter((L) => L.boss === 'yanlis').map((L) => `${L.world}-${L.section} ${L.bossName}`);
+  ok(bosses.size === 13 && bosses.has('kilit') && !bosses.has('truva') && heis.join() === '13-3 Heisenbug' && yp.join() === '14-3 Yanlış Pozitif',
+    `13 patron (Kilitlenme var, Truva Atı yok), Glitch yalnız 13-3'te Heisenbug, Yanlış Pozitif 14-3'te (${bosses.size}; ${heis.join()}; ${yp.join()})`);
   const idx = qs[0][1];
   const G = BA.loadStage(BA.newRun(), idx), p = G.player;
   ok(G.quiet && G.bench && !G.goal && !G.boss && !G.arena, 'sessiz bölümde DEPLOY ve patron yok, bank var');
@@ -1743,7 +1747,7 @@ const mkBug = (x, y, vx) => ({ kind: 'bug', x, y: y + 0.125, w: 0.875, h: 0.875,
   // ana yol main.js'teki gibi dünyaların akış sırasıyla (akis): Teknokent (13) Maslak'tan hemen sonra gelir
   const AK = (i) => { const w = ctx.BA_WORLDS[LV[i].world - 1]; return w && w.akis != null ? w.akis : LV[i].world - 1; };
   const main = REAL.map((L, i) => i).filter((i) => LV[i].ust == null).sort((a, b) => AK(a) - AK(b) || a - b).map(code);
-  ok(main.join(' ') === '1-1 1-2 1-3 13-1 13-2 13-3 3-1 3-2 3-3 5-1 5-2 5-3 8-1 8-2 8-3 9-1 9-2 11-1 11-2 11-3 12-1 12-2 12-3', `ana yol: ${main.join(' ')}`);
+  ok(main.join(' ') === '1-1 1-2 1-3 13-1 13-2 13-3 3-1 3-2 3-3 14-1 14-2 14-3 5-1 5-2 5-3 8-1 8-2 8-3 9-1 9-2 11-1 11-2 11-3 12-1 12-2 12-3', `ana yol: ${main.join(' ')}`);
   const top = (i) => { let c = i, n = 0; while (LV[c].ust != null && n < 20) { c = LV[c].ust; n++; } return c; };
   ok(REAL.every((L, i) => L.ust == null || LV[top(i)].ust == null), 'her geçmiş bölümünün zinciri bir ana bölüme çıkar');
   const links = [];

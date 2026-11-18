@@ -47,9 +47,10 @@ import sanayi  # noqa: E402  Sanayi
 import camlica  # noqa: E402  Çamlıca
 import umraniye  # noqa: E402  Ümraniye
 import teknokent  # noqa: E402  Teknokent (Maslak'ın Ar-Ge kampüsü; ana yolda Maslak'tan sonra)
+import havalimani  # noqa: E402  Havalimanı (Sabiha Gökçen; ana yolda Şişli'den sonra)
 import binisler as BIN  # noqa: E402  bonus binişlerinin odaları
 HAND = {0: maslak, 1: karakoy, 2: sisli, 3: uskudar, 4: atasehir, 5: yerebatan, 6: eyup, 7: kopru, 8: sile, 9: sanayi, 10: camlica,
-        11: umraniye, 12: teknokent}   # elle tasarlanan dünyalar; öteki dünyalar üretilir
+        11: umraniye, 12: teknokent, 13: havalimani}   # elle tasarlanan dünyalar; öteki dünyalar üretilir
 
 H = 14
 # v2.0: iki katmanlı İstanbul. Yukarısı bugünün şehri (Maslak, Şişli, Ataşehir, Köprü, Çamlıca), aşağısı eski İstanbul
@@ -97,6 +98,10 @@ WORLDS = [
     {'name': 'Teknokent', 'sub': 'Ar-Ge kampüsü', 'enemies': 'eso', 'boss': 'glitch', 'boss_name': 'Heisenbug', 'seed': 17, 'dpos': 0.6,
      'akis': 0.5, 'saat': ['ogle', 'ogle', 'ogle'], 'yer': ['kampus', 'derleme', 'testlab'],
      'sections': ['Kampüs', 'Derleme Hattı', 'Test Laboratuvarı']},
+    # 14. dünya (v2.5): ana yolda Şişli'den sonra, Ataşehir'den önce (akis 2.5): gün batımından akşama
+    {'name': 'Havalimanı', 'sub': 'Sabiha Gökçen', 'enemies': 'eqs', 'boss': 'yanlis', 'boss_name': 'Yanlış Pozitif', 'seed': 19, 'dpos': 2.5,
+     'akis': 2.5, 'saat': ['gunbatimi', 'gunbatimi', 'gece'], 'yer': ['apron', 'bagaj', 'guvenlik'],
+     'sections': ['Apron', 'Bagaj Sıralama', 'Güvenlik']},
 ]
 DSPAN = 32   # zorluk ölçeği: ilk 11 dünyanın 33 bölümü (0 → 1)
 
@@ -249,6 +254,11 @@ PLACES = [
     ],
     [  # Teknokent: kampüsün teslimat dronları, derleme hattı, test laboratuvarı (elle tasarlanır)
         {'parts': ['flat', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group', 'moving'], 'ride': ride('minibus', '', '#2a8fd6', 'AYAZAĞA', 'TEKNOKENT', plan='kampus'), 'vert': ['climb', 'descent']},
+        {'parts': ['flat', 'blocks', 'pillars', 'stairs', 'group', 'gap', 'moving', 'blockgap'], 'ceil': 2, 'vert': ['climb', 'climb']},
+        {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group'], 'ceil': 2},
+    ],
+    [  # Havalimanı: apron, bagaj sıralama, güvenlik (elle tasarlanır)
+        {'parts': ['flat', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group', 'moving'], 'ride': ride('metrobus', '', '#2a6fd0', 'KAPI 204', 'UÇAK', plan='apron'), 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'blocks', 'pillars', 'stairs', 'group', 'gap', 'moving', 'blockgap'], 'ceil': 2, 'vert': ['climb', 'climb']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group'], 'ceil': 2},
     ],

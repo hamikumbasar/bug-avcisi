@@ -220,6 +220,23 @@ def kampus(rd):
     return r.finish(way, props)
 
 
+def apron(rd):
+    """14-1 Apron otobüsü (gün batımı, kapı 204 → uçak): yolcuları kapıdan uçağa taşır. Yolda taksi yapan uçağın
+    önünden geçmez: yer görevlisi ışıklı çubuklarıyla durdurur, uçak geçince el sallar, otobüs yoluna devam eder"""
+    w, R = rd['w'], 9
+    r = Room(rd, w, False, R, R)
+    r.trio(18, R, first=True)
+    s1 = 34
+    r.row(R - 2, 26, 33)                       # bekleme çizgisine kadar çark sırası
+    r.arc(47, R, (3, 4, 6, 6, 4, 3))
+    r.trio(58, R)
+    r.row(R - 5, 66, 77, 'b', 2)
+    r.put(83, R - 3, 'X')
+    way = [[s1, R, 2.6, 1.0], [B0 - w, R, 0, 1.1]]
+    props = [{'k': 'marshal', 'x': s1 + w + 3, 'i': 0}, {'k': 'taksi', 'x': s1 + w + 8, 'i': 0}]
+    return r.finish(way, props)
+
+
 # ---------------------------------------------------------------- yukarı çıkışlar
 def tunel(rd):
     """2-1 Füniküler (Tünel, Karaköy → Beyoğlu): dik tünelde 6 satır yukarı; ortada karşıdan inen vagon"""
@@ -287,6 +304,6 @@ def asansor(rd):
 PLANS = {
     'bulvar': bulvar, 'ara_istasyon': ara_istasyon, 'deniz_alti': deniz_alti, 'isiklar': isiklar,
     'yokus_tram': yokus_tram, 'kirlar': kirlar, 'gecit': gecit, 'inis_taksi': inis_taksi, 'duraklar': duraklar,
-    'kampus': kampus,
+    'kampus': kampus, 'apron': apron,
     'tunel': tunel, 'teleferik': teleferik, 'asansor': asansor,
 }

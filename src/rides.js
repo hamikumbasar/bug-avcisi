@@ -62,13 +62,13 @@
   // ---------------- araç gövdeleri (önbellekli; tavanın sol üstü 0,0) ----------------
   const bodyCache = A.cache();
   function body(rd, w, slope) {
-    const k = rd.type + ':' + w + ':' + rd.col + ':' + (slope || 0).toFixed(4);
+    const k = rd.type + ':' + w + ':' + rd.col + ':' + (rd.plan || '') + ':' + (slope || 0).toFixed(4);
     let c = bodyCache.get(k);
     if (c) return c;
     const H = HT[rd.type], pad = rd.type === 'taxi' ? 8 : 0;
     c = mk(w + 4, H + pad, (g) => {
       g.translate(2, pad);
-      if (rd.type === 'metrobus') metrobusBody(g, w, H, rd.col);
+      if (rd.type === 'metrobus') metrobusBody(g, w, H, rd.col, rd.plan === 'apron' ? 'APRON' : '34');
       else if (rd.type === 'tram') tramBody(g, w, H, rd.col);
       else if (rd.type === 'minibus') minibusBody(g, w, H, rd.col);
       else if (rd.type === 'taxi') taxiBody(g, w, H, rd.col);
@@ -82,7 +82,7 @@
   }
   // körüklü metrobüs: arka bölüm, körük, ön bölüm; üç dingil
   function metrobusAxles(w) { const bx = Math.round(w * 0.46); return { bx, bw: 7, ax: [24, bx + 7 + 26, w - 24] }; }
-  function metrobusBody(g, w, H, col) {
+  function metrobusBody(g, w, H, col, hat) {
     const { bx, bw, ax } = metrobusAxles(w), by = H - 6;
     const secs = [[0, bx], [bx + bw, w]];
     // körük
@@ -119,7 +119,7 @@
         poly(g, [x1 - 11, 7.5, x1 - 3, 3.2, x1, 6, x1, 30, x1 - 11, 30], grad(g, 0, 4, 0, 30, [[0, '#5a7aa0'], [1, '#1c2a3e']]), null);
         lin(g, x1 - 8, 10, x1 - 3, 15, 'rgba(255,255,255,0.4)', 0.8);
         box(g, x1 - 27, 1.2, 15, 5, 1, '#16130e', null);
-        txt(g, '34', x1 - 19.5, 3.9, 4.4, '#ffb02e', 600);
+        txt(g, hat || '34', x1 - 19.5, 3.9, (hat || '34').length > 2 ? 3.2 : 4.4, '#ffb02e', 600);
         box(g, x1 - 6, by - 11, 5.5, 3.6, 1.2, '#f6f2e0', '#5c616c', 0.5);
       } else {
         rect(g, x0, 7.5, 3, 20, '#3a4456');
@@ -479,6 +479,40 @@
         rect(g, px + 65, ground - 38, 22, 12, 'rgba(150,200,235,0.85)');
         box(g, px + 60, ground - 50, 32, 7, 1.4, rd.col, K, 0.6);
         txt(g, 'GÜVENLİK', px + 76, ground - 46.4, 3.8, '#ffffff');
+      } else if (pr.k === 'marshal' || pr.k === 'taksi') {
+        // apron: otobüs bekleme çizgisinde dururken taksi yapan uçak arkadan geçer; yer görevlisi ışıklı çubuklarını
+        // başının üstünde çaprazlar (dur), uçak geçince ileri sallar (geç)
+        const stopI = pr.i, here = wi === stopI && dwell, passed = wi > stopI;
+        const u = here ? clamp01(1 - tr.dw / (tr.way[stopI].dw || 1)) : passed ? 1 : 0;
+        if (pr.k === 'taksi') {
+          if (u <= 0 || u >= 1) continue;
+          const x = px + 220 - u * 420, by = ground - 28, sc = 0.9;
+          g.save(); g.translate(x, by); g.scale(-sc, sc);
+          box(g, -62, -22, 120, 22, 10, '#f2f4f8', K, 1);
+          g.fillStyle = '#2a6fd0'; g.fillRect(-60, -9, 116, 3);
+          for (let k = -48; k < 40; k += 8) box(g, k, -17, 4, 4.6, 1.6, '#3a4a66', null);
+          poly(g, [-58, -22, -46, -22, -60, -54, -72, -54], '#1e3f8a', K, 0.9);
+          poly(g, [-10, -2, 24, 0, 8, 10, -16, 8], '#c4ccd8', K, 0.8);
+          box(g, -4, 6, 28, 11, 5, '#d8dde6', K, 0.8);
+          for (const wx of [-30, 34]) { lin(g, wx, 0, wx, 24, K, 2.4); circle(g, wx, 26, 4, '#22242a', K, 0.5); }
+          circle(g, -66, -54, 1.8, Math.floor(t * 2) % 2 ? '#ff3a2a' : '#6a1a14', null);
+          g.restore();
+          continue;
+        }
+        const stopNow = here && u < 0.85, a = stopNow ? 2.7 : 1.3 + Math.sin(t * 7) * 0.6;
+        const bx = px, by = ground - 2;
+        lin(g, bx - 2, by, bx - 2, by - 16, '#2e3648', 3); lin(g, bx + 2, by, bx + 2, by - 16, '#2e3648', 3);
+        box(g, bx - 5, by - 30, 10, 15, 3, '#ff7a2a', K, 0.6); rect(g, bx - 5, by - 24, 10, 1.6, '#f4f4f0');
+        circle(g, bx, by - 34, 4, '#c89a7a', K, 0.5); box(g, bx - 4.5, by - 39, 9, 3.4, 1.4, '#f4f4f0', K, 0.4);
+        for (const d of [-1, 1]) {
+          const ang = stopNow ? (d < 0 ? -2.5 : -0.64) : -Math.PI / 2 + d * 0.3 + Math.sin(t * 7 + d) * 0.5;
+          const ex = bx + Math.cos(ang) * 11, ey = by - 27 + Math.sin(ang) * 11;
+          lin(g, bx, by - 27, ex, ey, '#ff7a2a', 2.2);
+          const wx = ex + Math.cos(ang + (stopNow ? d * 0.9 : 0)) * 9, wy = ey + Math.sin(ang + (stopNow ? d * 0.9 : 0)) * 9;
+          lin(g, ex, ey, wx, wy, '#ffb45a', 2);
+          const gr = g.createRadialGradient(wx, wy, 0.5, wx, wy, 9); gr.addColorStop(0, 'rgba(255,170,80,0.6)'); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.fillRect(wx - 9, wy - 9, 18, 18);
+        }
+        void a;
       } else if (pr.k === 'sarj') {
         // elektrikli servisin şarj istasyonu: güneş paneli saçağı, ekranında dolan pil, yere sarkan kablo
         box(g, px - 30, ground - 72, 60, 5, 1.2, '#2b3a55', K, 0.6);

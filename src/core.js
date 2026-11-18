@@ -65,6 +65,7 @@
     spagetti: { hp: 5, w: 2.25, h: 1.75 },
     teknikborc: { hp: 7, w: 2.5, h: 2.5 },
     fidye:     { hp: 5, w: 2.25, h: 2.25 },
+    yanlis:    { hp: 5, w: 2.25, h: 2.25 },   // Yanlış Pozitif: güvenlik tarayıcısı (Havalimanı)
   };
 
   function rng(seed) {
@@ -117,6 +118,7 @@
       brushes: [], foams: [], bubbles: [], beams: [],
       belts: [], beltAt: new Map(), crateSp: [], crates: [], presses: [], shake: 0,
       fogs: [], paters: [], waves: [], dawn: null, hooks: [],
+      sorters: [],   // Havalimanı: bagaj sıralayıcıları (kabarcık sıralaması)
       // alt kat (geçmiş): iç kapılar ('&') ve binişin sonu geçmiş temalı bir bölüme iner; altTo: inilecek bölüm
       altDoors: [], altTo: null,
     };
@@ -472,7 +474,7 @@
       // ya/yb verilirse tarayıcı: yatay ışın ikisi arasında inip kalkar. Değen alarmı çaldırır
       const vert = o.x !== undefined;
       G.lasers.push({ vert, x0: vert ? o.x : o.x0, x1: vert ? o.x : o.x1, y0: vert ? o.y0 : o.y, y1: vert ? o.y1 : o.y, y: vert ? 0 : o.y + 0.5,
-        per: o.per || 0, on: o.on || 0, ph: o.ph || 0, ya: o.ya, yb: o.yb, active: true });
+        per: o.per || 0, on: o.on || 0, ph: o.ph || 0, ya: o.ya, yb: o.yb, active: true, look: o.look || null });
     } else if (o.k === 'alarmkapi') {
       // alarm kapısı: alarm çalınca iner (katı), susunca kalkar. inv: tersine, alarmda açılan yangın çıkışı
       G.agates.push({ x0: o.x0 === undefined ? o.x : o.x0, x1: o.x1 === undefined ? o.x : o.x1, y0: o.y0, y1: o.y1, inv: !!o.inv, solid: false, k: 0 });
@@ -492,9 +494,12 @@
       if (!(grp in G.power)) G.power[grp] = true;
     } else if (o.k === 'ray') {
       // elektrikli raylı platform: yalnız grubunda elektrik varken gider (yatay: x0..x1, dikey: y0..y1)
-      const grp = o.grp || 'a', h = o.y0 === undefined;
-      G.plats.push({ kind: h ? 'h' : 'v', rail: true, grp, x: h ? o.x0 : o.x, y: h ? o.y : o.y1, w: o.w || 3, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0,
-        a: h ? o.x0 : o.y0, b: h ? o.x1 : o.y1, sp: o.v || 2.2, dir: h ? 1 : -1, pause: 0.4, hold: 0 });
+      // rev: öbür uçtan başlar (yatayda x1'den sola, dikeyde y0'dan aşağı); wait: uçlarda bekleme; look: çizim
+      // (Havalimanı: 'dolly' bagaj arabası, 'koprucuk' yolcu köprüsü (anchor: körüğün bağlandığı sütun), 'ucak' uçağın sırtı)
+      const grp = o.grp || 'a', h = o.y0 === undefined, rev = !!o.rev;
+      G.plats.push({ kind: h ? 'h' : 'v', rail: true, grp, x: h ? (rev ? o.x1 : o.x0) : o.x, y: h ? o.y : (rev ? o.y0 : o.y1), w: o.w || 3, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0,
+        a: h ? o.x0 : o.y0, b: h ? o.x1 : o.y1, sp: o.v || 2.2, dir: (h ? 1 : -1) * (rev ? -1 : 1), pause: o.wait === undefined ? 0.4 : o.wait, hold: o.hold0 || 0,
+        look: o.look || null, anchor: o.anchor, yon: o.yon || 1, ground: o.ground });
       if (!(grp in G.power)) G.power[grp] = true;
     } else if (o.k === 'sandal') {
       // sandal: suda yüzer; içine her inişte (zıplayıp düşünce) oyuncunun baktığı yana itilir, su yavaşlatır.
@@ -598,7 +603,7 @@
     } else if (o.k === 'kepenk') {
       // dükkân kepengi: belli aralıkla iner (katı), bir süre kapalı kalır, kalkar
       // dawn: şafak ışığı değince kalkar ve açık kalır (o zamana dek kapalı)
-      G.shutters.push({ x: o.x, y0: o.y0, y1: o.y1, ph: o.ph || 0, per: o.per || 4, open: o.open || 2, k: o.dawn ? 0 : 1, solid: false, dawn: !!o.dawn });
+      G.shutters.push({ x: o.x, y0: o.y0, y1: o.y1, ph: o.ph || 0, per: o.per || 4, open: o.open || 2, k: o.dawn ? 0 : 1, solid: false, dawn: !!o.dawn, look: o.look || null });
     } else if (o.k === 'safak') {
       // şafak: ışık x0'dan başlayıp v hızıyla sağa ilerler; değdiği kepenkleri açar, uyuyan bug'ları uyandırır
       G.dawn = { x0: o.x0, x: o.x0, v: o.v || 3, wait: o.wait || 0, tiles: [] };
@@ -613,6 +618,15 @@
       hk.plat = { kind: 'hook', x: hk.ax, y: hk.ay, w: hk.w, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, hk, a: 0, b: 0 };
       placeHook(G, hk, 0);
       G.plats.push(hk.plat); G.hooks.push(hk);
+    } else if (o.k === 'siralama') {
+      const S = makeSorter(o);
+      sorterSlots(G, S);
+      for (const col of S.cols) { col.x = S.x0 + S.slot[col.c] * S.pitch; G.plats.push(col); }
+      G.sorters.push(S);
+    } else if (o.k === 'ikram') {
+      // ikram kamyonu: kasası makasla bot'tan top'a kalkar, uçlarda wait sn bekler (kasanın tavanı basılır)
+      G.plats.push({ kind: 'v', x: o.x, y: o.bot, w: o.w || 3, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, a: o.top, b: o.bot, sp: o.v || 2,
+        dir: -1, pause: o.wait === undefined ? 1 : o.wait, hold: o.hold0 || 0, look: 'ikram', base: o.base === undefined ? o.bot + 1 : o.base });
     }
   }
   // kefedeki (vagondaki) ağırlık: oyuncu 1, bug 0,6, rulman sandığı taşıyan yük bug'ı 1,5
@@ -937,6 +951,56 @@
     }
   }
   function chartY(G, pl) { return pl.b - (pl.b - pl.a) * (0.5 - 0.5 * Math.cos(2 * Math.PI * (G.t / pl.per + pl.ph))); }
+  // ---------------- Havalimanı: bagaj sıralayıcı (kabarcık sıralaması) ----------------
+  // n bavul sütunu; her sütun bir platformdur (yalnız tepesine basılır). Yuva k'nin sol kenarı x + k * (w + gap).
+  // Sütun c'nin yüksekliği hs[c]; döngünün başında sütun c yuva c'dedir (karışık dizi). Kabarcık sıralaması komşu
+  // yuvaları karşılaştırır (cmp sn); yanlış sıradaysa yer değiştirirler (swap sn, kayarak). Bir geçişte hiç değişim yoksa
+  // biter. Sıralanınca wait sn durur (merdiven), sonra hepsi birden karışık diziye kayar (mix sn) ve baştan.
+  // Her şey G.t'den hesaplanır; desc: büyükten küçüğe (merdiven aşağı iner). ph: döngüde başlangıç (sn).
+  function makeSorter(o) {
+    const n = o.hs.length, w = o.w || 2;
+    const S = { x0: o.x, base: o.base, bot: o.bot === undefined ? 14 : o.bot, w, pitch: w + (o.gap === undefined ? 1 : o.gap), hs: o.hs.slice(),
+      cmp: o.cmp || 0.3, swap: o.swap || 0.55, wait: o.wait || 3, mix: o.mix || 1.2, desc: !!o.desc, ph: o.ph || 0,
+      cols: [], steps: [], slot: new Array(n).fill(0), hi: null, at: -1, label: o.label || null };
+    const key = (c) => (S.desc ? -S.hs[c] : S.hs[c]);
+    const ord = []; for (let k = 0; k < n; k++) ord.push(k);   // ord[yuva] = sütun
+    let t = 0;
+    for (let pass = 0; pass < n - 1; pass++) {
+      let any = false;
+      for (let k = 0; k < n - 1 - pass; k++) {
+        const sw = key(ord[k]) > key(ord[k + 1]);
+        S.steps.push({ t0: t, k, sw, before: ord.slice() });
+        t += S.cmp + (sw ? S.swap : 0);
+        if (sw) { const a = ord[k]; ord[k] = ord[k + 1]; ord[k + 1] = a; any = true; }
+      }
+      if (!any) break;
+    }
+    S.sortT = t; S.sorted = ord.slice(); S.T = t + S.wait + S.mix;
+    for (let c = 0; c < n; c++) S.cols.push({ kind: 'sort', x: 0, y: S.base - S.hs[c], w, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, srt: S, c, a: 0, b: 0 });
+    return S;
+  }
+  const smooth = (f) => f * f * (3 - 2 * f);
+  // her sütunun (kesirli) yuvası; S.hi: karşılaştırılan iki sütun ve değişimin ilerlemesi (çizim için); S.state
+  function sorterSlots(G, S) {
+    const n = S.hs.length, u = (((G.t + S.ph) % S.T) + S.T) % S.T;
+    S.hi = null;
+    if (u < S.sortT) {
+      let st = S.steps[0];
+      for (const q of S.steps) { if (u >= q.t0) st = q; else break; }
+      for (let k = 0; k < n; k++) S.slot[st.before[k]] = k;
+      const a = st.before[st.k], b = st.before[st.k + 1], f = st.sw ? clamp((u - st.t0 - S.cmp) / S.swap, 0, 1) : 0;
+      if (st.sw) { S.slot[a] = st.k + smooth(f); S.slot[b] = st.k + 1 - smooth(f); }
+      S.hi = { a, b, sw: st.sw, f, cmp: clamp((u - st.t0) / S.cmp, 0, 1) };
+      S.state = 'sort';
+    } else if (u < S.sortT + S.wait) {
+      for (let k = 0; k < n; k++) S.slot[S.sorted[k]] = k;
+      S.state = 'done';
+    } else {
+      const e = smooth(clamp((u - S.sortT - S.wait) / S.mix, 0, 1));
+      for (let k = 0; k < n; k++) { const c = S.sorted[k]; S.slot[c] = k + (c - k) * e; }
+      S.state = 'mix';
+    }
+  }
   function laserOn(G, l) { if (!l.per) return true; return (((G.t / l.per + l.ph) % 1) + 1) % 1 * l.per < l.on; }
   function laserBox(l) {
     return l.vert ? { x: l.x0 + 0.4, y: l.y0, w: 0.2, h: l.y1 - l.y0 + 1 } : { x: l.x0, y: l.y - 0.08, w: l.x1 - l.x0 + 1, h: 0.16 };
@@ -1254,7 +1318,7 @@
       sp.t += dt;
       if (sp.t < sp.every) continue;
       sp.t = 0; sp.made++;
-      const c = { kind: 'crate', x: sp.x + 0.05, y: sp.y + 0.1, w: 0.9, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, a: 0, b: 0, vx: 0, vy: 0 };
+      const c = { kind: 'crate', x: sp.x + 0.05, y: sp.y + 0.1, w: 0.9, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, a: 0, b: 0, vx: 0, vy: 0, k: sp.made + Math.floor(sp.x) };
       G.plats.push(c); G.crates.push(c);
     }
     const p = G.player;
@@ -2301,6 +2365,7 @@
     if (kind === 'marti') { b.y = 3; b.x = b.R - b.w - 1; }
     if (kind === 'dongu') { b.y = 5.5; b.cx = (b.L + b.R) / 2 - b.w / 2; b.orb = 0; b.wv = 0.55; }
     if (kind === 'glitch') { b.state = 'intro'; }
+    if (kind === 'yanlis') { b.scan = 0.35; b.sdir = 1; b.half = 0.2; b.beam = 6; b.seen = false; b.turnT = 0; }
     // Kral Bug'ın peşinden ayrılmayan küçük taklitçi: tacı da var, zıplayışı da; dövüşe karışmaz
     if (kind === 'kralbug') b.prince = { x: b.x + b.w + 0.6, y: 12 - 0.55, vy: 0, face: -1, t: 0, ground: true };
     if (kind === 'kilit') initKilit(G, b);
@@ -2438,6 +2503,18 @@
     G.ents.push(e);
   }
   function bshot(G, o) { G.bshots.push(Object.assign({ w: 0.5, h: 0.5, vx: 0, vy: 0, g: 0, t: 0 }, o)); }
+  // iki nokta arasında katı karo var mı (ince platformlar görüşü kesmez)
+  function sightClear(G, x0, y0, x1, y1) {
+    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 0.25);
+    for (let k = 1; k < n; k++) { const f = k / n; if (SOLID[tile(G, Math.floor(x0 + (x1 - x0) * f), Math.floor(y0 + (y1 - y0) * f))]) return false; }
+    return true;
+  }
+  // tarama ışınının boyu: baştan (x, y) face yönünde, a açısıyla (aşağı artı) ilk katı karoya ya da max'a dek
+  function beamLen(G, x, y, face, a, max) {
+    const dx = Math.cos(a) * face, dy = Math.sin(a);
+    for (let d = 0.3; d < max; d += 0.25) if (SOLID[tile(G, Math.floor(x + dx * d), Math.floor(y + dy * d))]) return d;
+    return max;
+  }
   // Kral Bug'ın tacı açılır, içinden n küçük bug iki yana fırlar
   function crownMinions(G, b, n) {
     const bcx = b.x + b.w / 2;
@@ -2498,7 +2575,7 @@
       return;
     }
     if (b.state === 'intro') {
-      if (b.kind === 'kralbug' || b.kind === 'sizinti' || b.kind === 'maviekran' || b.kind === 'spagetti' || b.kind === 'teknikborc') bossGravity(G, b, dt);
+      if (b.kind === 'kralbug' || b.kind === 'sizinti' || b.kind === 'maviekran' || b.kind === 'spagetti' || b.kind === 'teknikborc' || b.kind === 'yanlis') bossGravity(G, b, dt);
       if (b.st > 1.4) set(b.kind === 'glitch' ? 'hide' : 'go');
       return;
     }
@@ -2644,6 +2721,47 @@
         }
         break;
       }
+      case 'yanlis': {
+        // Yanlış Pozitif: aşırı hevesli güvenlik tarayıcısı. Başındaki ışın önünde aşağı yukarı tarar; ışın oyuncuyu
+        // görünce (arada katı karo yoksa) alarm verir: durur, ışını kilitler, kırmızı bayraklar atar, sonra soğur
+        // (bir süre kör ve durgun). Sütunlar (röntgen cihazları) ışından saklar; arkasından yaklaşılır.
+        // Tepesine basılınca sıçrayıp uzaklaşır ve oyuncuya döner. Öfkelendikçe daha hızlı ve geniş tarar.
+        const hx = bcx + b.face * 0.55, hy = b.y + 0.45, pcy = p.y + p.h / 2;
+        b.half = 0.2 + anger * 0.09;
+        b.seen = false;
+        if (b.state === 'go') {
+          b.scan += b.sdir * (1.4 + anger * 1.6) * dt;
+          if (b.scan > 0.95) { b.scan = 0.95; b.sdir = -1; } else if (b.scan < -0.25) { b.scan = -0.25; b.sdir = 1; }
+          if (b.onGround) b.vx = b.face * (1 + anger * 1.2);
+          // arada bir arkasına bakar
+          b.turnT += dt;
+          if (b.turnT > 3.6 - anger * 1.4) { b.turnT = 0; b.face = -b.face; ev(G, 'look'); }
+          const fx = (pcx - hx) * b.face, fy = pcy - hy;
+          if (!p.dead && fx > 0.2 && Math.hypot(fx, fy) < 11 && Math.abs(Math.atan2(fy, fx) - b.scan) < b.half && sightClear(G, hx, hy, pcx, pcy)) {
+            b.seen = true; set('alarm'); b.vx = 0; b.shotN = 0; ev(G, 'lockon');
+          }
+        } else if (b.state === 'alarm') {
+          b.vx = 0;
+          b.scan = clamp(Math.atan2(pcy - hy, Math.max(0.3, (pcx - hx) * b.face)), -1.2, 1.3);
+          b.seen = true;
+          const n = anger > 0.5 ? 4 : 3;
+          if (b.st > 0.55 && b.shotN < n && b.st > 0.55 + b.shotN * 0.2) {
+            const a = Math.atan2(pcy - hy, pcx - hx) + (b.shotN - (n - 1) / 2) * 0.14, sp = 6.5 + anger * 2;
+            bshot(G, { kind: 'bayrak', x: hx - 0.25, y: hy - 0.25, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: 0.5, h: 0.5, life: 3, solidKill: true });
+            b.shotN++; ev(G, 'zap');
+          }
+          if (b.st > 0.75 + n * 0.2) { set('cool'); ev(G, 'cool'); }
+        } else if (b.state === 'cool') {
+          b.vx = 0;
+          b.scan = approach(b.scan, 1.1, 2.4 * dt);   // ışın söner, baş öne düşer
+          if (b.st > 1.7 - anger * 0.5) { set('go'); b.sdir = -1; b.turnT = 0; }
+        }
+        const r = bossGravity(G, b, dt);
+        if (r.hx && b.state === 'go') b.face = -b.face;
+        if (b.state === 'hop' && r.landed) { set('go'); b.face = toward; b.vx = 0; b.turnT = 0; G.shake = 0.15; ev(G, 'thud'); }
+        b.beam = b.state === 'cool' ? 0 : beamLen(G, hx, hy, b.face, b.scan, 11);
+        break;
+      }
       case 'spagetti': {
         // birbirine dolanmış kod: yürür, durup kemer çizerek erişte topları fırlatır, öfkelenince zıplar
         if (b.state === 'go' && b.onGround) {
@@ -2767,6 +2885,7 @@
         if (b.kind === 'glitch' && !b.dead) set('vanish');
         if (b.kind === 'spam' && !b.dead && b.state === 'low') set('rise');
         if (b.kind === 'fidye' && !b.dead && b.state === 'down') { set('up'); b.fired = false; }
+        if (b.kind === 'yanlis' && !b.dead) { b.vy = -10; b.vx = (bcx < pcx ? -1 : 1) * (3.6 + anger * 1.5); b.face = toward; set('hop'); ev(G, 'bossjump'); }
       } else hurt(G);
     }
   }
@@ -2881,6 +3000,10 @@
         pl.x = b.x + (pl.upper ? 3 : 0);
       } else if (pl.kind === 'chart') {
         pl.y = chartY(G, pl);
+      } else if (pl.kind === 'sort') {
+        const S = pl.srt;
+        if (S.at !== G.t) { sorterSlots(G, S); S.at = G.t; }
+        pl.x = S.x0 + S.slot[pl.c] * S.pitch;
       } else if (pl.kind === 'sandal') {
         updateSandal(G, pl.boat, dt); pl.x = pl.boat.x;
       } else if (pl.kind === 'hook') {

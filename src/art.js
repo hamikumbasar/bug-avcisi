@@ -591,6 +591,39 @@
         if (o.tired) { g.fillStyle = '#ffffff'; g.font = '700 7px Fredoka, sans-serif'; g.fillText('z', 18, -26 - Math.sin(t * 3) * 2); }
         break;
       }
+      case 'yanlis': {
+        // Yanlış Pozitif: aşırı hevesli güvenlik tarayıcısı. Paletli gövde, ekran yüz, tepede tarama başlığı ve çakar.
+        // Tarıyor (mavi gözler bakış yönünde), alarm (kırmızı ekran, ünlem, öfkeli kaşlar), soğuyor (çizgi gözler, buhar)
+        const d = o.face > 0 ? 1 : -1, st = o.state || 'go', alarm = st === 'alarm', cool = st === 'cool';
+        g.save(); g.scale(d, 1);
+        // palet
+        box(g, -18, -9, 36, 9, 4, '#2a2e38', K, 0.9);
+        for (let k = 0; k < 5; k++) circle(g, -13 + k * 6.5, -4.5, 2.4, '#5a606c', K, 0.4);
+        g.fillStyle = 'rgba(255,255,255,0.15)'; for (let k = 0; k < 8; k++) g.fillRect(-16 + ((k * 5 + t * 30 * (st === 'go' ? 1 : 0)) % 32), -8.4, 1.4, 1);
+        // gövde
+        box(g, -16, -31, 32, 23, 5, grad(g, 0, -31, 0, -8, [[0, '#f2f4f8'], [1, '#b8c0cc']]), K, 1);
+        g.fillStyle = '#2a6fd0'; g.fillRect(-15.4, -13, 30.8, 3);
+        // ekran yüz
+        box(g, -11, -27, 22, 12, 2.4, alarm ? '#3a0a0e' : '#0e1a2a', K, 0.8);
+        if (cool) {
+          lin(g, -6.5, -21, -2.5, -21, '#6a8ab0', 1.2); lin(g, 2.5, -21, 6.5, -21, '#6a8ab0', 1.2);
+        } else {
+          const ec = alarm ? '#ff4a3a' : '#5ad8ff';
+          for (const ex of [-4.5, 4.5]) { box(g, ex - 2.2, -24, 4.4, 5.6, 1.6, ec, null); circle(g, ex + 1.1, -21.6, 0.9, alarm ? '#ffd8d8' : '#e8fbff', null); }
+          if (alarm) { lin(g, -7, -26.2, -2.4, -24.6, '#ff4a3a', 1.2); lin(g, 7, -26.2, 2.4, -24.6, '#ff4a3a', 1.2); }
+        }
+        // tarama başlığı (ön üst köşe) ve çakar
+        box(g, -6, -36, 12, 6, 3, '#d8dde6', K, 0.8);
+        circle(g, 9, -29, 3, alarm ? '#ff4a3a' : cool ? '#3a4a5a' : '#5ad8ff', K, 0.7);
+        circle(g, 9.6, -29.6, 1, 'rgba(255,255,255,0.8)', null);
+        lin(g, -2, -36, -3, -41, K, 1.2);
+        const sp = alarm && Math.floor(t * 8) % 2;
+        circle(g, -3, -42, 2, sp ? '#ff2a2a' : alarm ? '#2a6aff' : '#7a2a2a', K, 0.5);
+        if (alarm) { g.fillStyle = '#ffffff'; g.font = '700 9px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.scale(d, 1); g.fillText('!', 0, -48); g.restore(); }
+        if (cool) for (let k = 0; k < 3; k++) circle(g, -6 + k * 5, -40 - ((t * 10 + k * 4) % 8), 1.6 + k * 0.3, 'rgba(230,236,244,0.55)', null);
+        g.restore();
+        break;
+      }
       case 'glitch': {
         // Heisenbug: piksel piksel bozuk bir figür. Gözlenirken (o.watched) uslanır: renkleri durulur, titremesi azalır,
         // gözleri masum masum kırpışır; sırtını dönünce yeniden bozulur
@@ -753,7 +786,7 @@
     fener: 4, finans: 18, halatlarGece: 14, imes: 17, iskeleAksam: 12, istiklal: 3, kadosan: 17, karakoy: 3, karanlikSu: 4, kontrol: 20,
     kopruGece: 6, kopruTepe: 14, maslak: 0, mecidiyekoy: 0, medusa: 4, mesaiSonu: 10, plazaLobi: 10, sahil: 1,
     sarnic: 4, sileYol: 6, sunucu: 11, teleferik: 5, tunel: 13, tepe: 5, toplanti: 10, umraniyeCarsi: 16, umraniyeSafak: 16, veri: 19, yayin: 8,
-    yeniPlazalar: 0, kampus: 0, derleme: 17, testlab: 10,
+    yeniPlazalar: 0, kampus: 0, derleme: 17, testlab: 10, apron: 17, bagaj: 17, guvenlik: 10,
   };
   const WATER_OF = {
     sarnic: '#0f4a50', medusa: '#0e5a58', karanlikSu: '#081c22', iskeleAksam: '#4a6a9a', sahil: '#4a4a86', kopruGece: '#141e48', fener: '#1a2a44',
@@ -1454,7 +1487,7 @@
   // ---------------- hatıra parçaları (her dünyadan bir tane) ----------------
   // v2.3: her dünyanın parçası o dünyada şehri çalışır tutanlardan birine aittir (Maslak'tan Ümraniye'ye sırayla)
   const PIECES = ['cekcek', 'jeton', 'anahtar', 'palamar', 'sigorta', 'ampul', 'cay', 'firca', 'elfeneri', 'talas', 'radyo', 'ekmek',
-    'cagri'];
+    'cagri', 'etiket'];
   // buhar: iki ince kıvrım (çay ve ekmek)
   function steam(g, y, t) {
     g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 0.5;
@@ -1481,6 +1514,20 @@
         g.restore();
         circle(g, 3.6, -5.4, 0.9, 'rgba(160,220,255,0.9)', K, 0.4); circle(g, 5.6, -2.8, 0.6, 'rgba(160,220,255,0.9)', K, 0.3);
         glint(g, -5.4, -8.4, 2.2 + Math.sin(t * 3) * 0.5, 0.95);
+        break;
+      case 'etiket':
+        // bagaj etiketi (Havalimanı'nın kayıp eşya görevlisi: sahibine kavuşturduğu bavulun etiketi): krem karton,
+        // tepesinde sarı şerit ve delik, ip halkası, barkod ve SAW kodu
+        g.save(); g.rotate(0.18);
+        g.strokeStyle = K; g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, -7); g.bezierCurveTo(-5, -14, 5, -15, 2, -7.6); g.stroke();
+        g.strokeStyle = '#d8423a'; g.lineWidth = 0.8; g.stroke();
+        box(g, -5, -8, 10, 16, 1.6, '#fff4d8', K, 0.8);
+        g.fillStyle = '#f4c531'; g.fillRect(-4.4, -7.4, 8.8, 3);
+        circle(g, 0, -5.9, 1, '#5a4a3a', null);
+        g.fillStyle = '#1a1a24'; g.font = '700 4px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SAW', 0, -1);
+        for (let k = 0; k < 7; k++) g.fillRect(-3.6 + k * 1.15, 2.4, k % 3 === 0 ? 0.8 : 0.45, 4);
+        g.restore();
+        glint(g, 6, -8, 1.8 + Math.sin(t * 3) * 0.4, 0.85);
         break;
       case 'cagri':
         // çağrı cihazı (Teknokent'in nöbetçi mühendisi: gece yarısı sistem çökünce o kalkar): siyah gövde, yeşil ekranda

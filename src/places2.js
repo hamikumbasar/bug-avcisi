@@ -1,7 +1,7 @@
 // Bug Avcısı: İstanbul — v2.0 mekânları. Yeni dünyalar eski çizimlerin başka ışıktaki hâlleriyle kurulur
 // (SC.at: aynı çizim başka bir saatte); yalnız gerekenler yeni çizilir: plaza lobisi, Eyüp'ün teleferiği ve tepesi,
 // Şile yolu, benzin istasyonu, Şile Feneri, DES'in depo rafları, Kadosan'ın dükkân sırası, Ümraniye'de çatılar ve
-// Teknokent (v2.5): kampüs, derleme hattı, test laboratuvarı.
+// Teknokent (v2.5): kampüs, derleme hattı, test laboratuvarı; Havalimanı: apron, bagaj salonu, güvenlik.
 // Katmanlar 512 mantıksal piksel genişliğinde, kenarlardan kesintisiz tekrarlanır; zemin çizgisi y=214.
 (function (root) {
   'use strict';
@@ -779,6 +779,202 @@
     },
   };
 
+  // ================= 14 HAVALİMANI (Sabiha Gökçen; gün batımı → akşam) =================
+  // uzak uçak silüeti (yandan): s ölçek, yon 1 burnu sağa; lights: çakarlar
+  function farPlane(g, x, by, s, col, lights, t) {
+    g.save(); g.translate(x, by); g.scale(s, s);
+    P(g, [-60, -16, 40, -16, 56, -10, 60, -4, 40, 0, -50, 0, -66, -14], col);
+    P(g, [-56, -16, -44, -16, -58, -44, -70, -44], col);
+    P(g, [-6, -6, 26, -6, 8, 6, -14, 6], mix(col, '#000000', 0.15));
+    E(g, 4, 6, 14, 5, mix(col, '#000000', 0.2));
+    if (lights) { C(g, -64, -44, 2, '#ff5a3a'); C(g, 58, -6, 2, '#fff6c8'); }
+    g.restore();
+  }
+  // apronun yer donanımı: koniler
+  function cone(g, x, by) { P(g, [x - 3.4, by, x + 3.4, by, x + 1, by - 9, x - 1, by - 9], '#ff7a2a'); rect(g, x - 2, by - 5.4, 4, 1.4, '#f4f4f0'); }
+  // 14-1 Apron: gün batımında aprondan terminal: uzun dalgalı çatılı cam terminal, yolcu köprüleri ve uçaklar,
+  // sağda kontrol kulesi; önde apron ışık direği, koniler, yer güç ünitesi, merdivenli araç, rüzgâr tulumu
+  DR.apron = {
+    sky: SC.skyOf('gunbatimi', { clouds: [[70, 52, 1.1, 'rgba(255,190,170,0.85)'], [300, 34, 1.3, 'rgba(255,170,160,0.8)'], [450, 70, 0.8, 'rgba(255,200,170,0.75)']] }),
+    far(g) {
+      pen(null);
+      // uzakta Pendik'in tepeleri ve şehrin ışıkları
+      g.fillStyle = '#8c6a8e'; g.beginPath(); g.moveTo(0, 240);
+      for (let x = 0; x <= W; x += 8) g.lineTo(x, 166 + Math.sin(x / 57) * 8 + Math.sin(x / 23) * 3);
+      g.lineTo(W, 240); g.closePath(); g.fill();
+      const r = rng(1401);
+      for (let i = 0; i < 70; i++) rect(g, r() * W, 168 + r() * 14, 1.2, 1.2, `rgba(255,214,150,${0.35 + r() * 0.5})`);
+      // kontrol kulesi: ince gövde, camlı kabin, anten
+      const tx = 404;
+      P(g, [tx - 7, 196, tx + 7, 196, tx + 4, 86, tx - 4, 86], '#9a8aa6');
+      B(g, tx - 15, 66, 30, 20, 3, '#7a6a8c'); rect(g, tx - 13, 70, 26, 9, '#ffd89a'); for (let k = 1; k < 4; k++) rect(g, tx - 13 + k * 6.5, 70, 0.8, 9, '#7a6a8c');
+      P(g, [tx - 17, 66, tx + 17, 66, tx + 11, 59, tx - 11, 59], '#6a5a7a');
+      lin(g, tx, 59, tx, 40, '#6a5a7a', 1.2); C(g, tx, 39, 1.6, '#ff4a3a');
+      // terminal: uzun cam gövde, dalgalı çatı, sıcak ışıklı içi
+      rect(g, 0, 150, W, 46, '#5a4a6e');
+      g.fillStyle = grad(g, 0, 156, 0, 192, [[0, '#ffcf96'], [1, '#e89a6a']]); g.fillRect(0, 158, W, 34);
+      for (let x = 0; x < W; x += 16) rect(g, x, 156, 1.6, 40, '#4a3a5c');
+      rect(g, 0, 174, W, 1.4, '#4a3a5c');
+      g.fillStyle = '#e8dce4'; g.beginPath(); g.moveTo(0, 156);
+      for (let x = 0; x <= W; x += 4) g.lineTo(x, 150 - 6 * Math.sin(x / W * Math.PI * 4));
+      g.lineTo(W, 158); g.lineTo(0, 158); g.closePath(); g.fill();
+      // kapılarda uçaklar ve yolcu köprüleri
+      for (const [x, s] of [[86, 0.55], [246, 0.6]]) {
+        rect(g, x - 52, 168, 34, 9, '#d8ccd8'); rect(g, x - 52, 168, 34, 1.4, '#f4eef4');
+        farPlane(g, x, 196, s, '#f0e8ee', true);
+      }
+      // apron zemini ve uzaktaki taksi yolu ışıkları
+      rect(g, 0, 196, W, 44, '#6a5a6e');
+      for (let x = 6; x < W; x += 22) { C(g, x, 201, 1, '#5ad8ff'); C(g, x + 11, 204, 1, '#ffd45a'); }
+    },
+    near(g) {
+      pen('rgba(30,24,40,0.55)', 0.5);
+      // apron zemini çizgileri
+      rect(g, 0, 207, W, 7, '#7a6a72');
+      g.fillStyle = '#f4c531'; for (let x = 0; x < W; x += 32) g.fillRect(x, 210, 18, 1.4);
+      // apron ışık direği: kafes gövde, tepede projektör sırası
+      lin(g, 60, 214, 60, 40, '#4a4054', 2.4);
+      for (let y = 50; y < 210; y += 16) lin(g, 57, y, 63, y + 9, 'rgba(74,64,84,0.8)', 0.8);
+      B(g, 46, 32, 28, 9, 1.5, '#3a3044');
+      for (let k = 0; k < 4; k++) { glow(g, 50 + k * 6.6, 41, 22, 'rgb(255,230,170)', 0.3); C(g, 50 + k * 6.6, 38.6, 2, '#fff2c8'); }
+      // yer güç ünitesi (GPU) ve kablosu
+      B(g, 116, 192, 30, 16, 2, '#e8c43a'); rect(g, 118, 196, 12, 6, '#2a2e36'); C(g, 122, 209, 3.4, '#22242a'); C(g, 140, 209, 3.4, '#22242a');
+      g.strokeStyle = '#1a1a20'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(146, 198); g.quadraticCurveTo(162, 214, 176, 204); g.stroke();
+      cone(g, 190, 214); cone(g, 206, 214);
+      // merdivenli araç (yolcu merdiveni)
+      B(g, 262, 196, 54, 12, 2, '#f2f2ee'); rect(g, 264, 200, 50, 2, '#2a6fd0');
+      for (let k = 0; k < 9; k++) rect(g, 270 + k * 5, 196 - k * 6, 8, 2, '#c8ccd4');
+      lin(g, 270, 194, 314, 142, '#8a909a', 1.4); lin(g, 270, 186, 314, 134, '#8a909a', 1.2);
+      C(g, 272, 209, 4, '#22242a'); C(g, 306, 209, 4, '#22242a');
+      // bagaj arabaları sırası
+      for (let k = 0; k < 3; k++) {
+        const x = 344 + k * 30;
+        B(g, x, 196, 26, 10, 1, '#5a626e'); C(g, x + 5, 208, 3, '#22242a'); C(g, x + 21, 208, 3, '#22242a');
+        const cs = ['#d8423a', '#2a6fd0', '#3aa86a', '#f4c531'];
+        for (let j = 0; j < 3; j++) B(g, x + 2 + j * 8, 186 - (j % 2) * 3, 7, 10 + (j % 2) * 3, 1.4, cs[(k + j) % 4]);
+      }
+      lin(g, 340, 202, 330, 204, '#1a1a20', 1.4);
+      // rüzgâr tulumu
+      lin(g, 478, 214, 478, 150, '#5a5260', 1.6);
+      for (let k = 0; k < 5; k++) P(g, [479 + k * 6, 151 + k * 0.6, 485 + k * 6, 152 + k * 0.6, 485 + k * 6, 160 - k * 0.6, 479 + k * 6, 161 - k * 0.6], k % 2 ? '#f4f4f0' : '#ff6a2a');
+    },
+  };
+
+  // 14-2 Bagaj Sıralama: terminalin altındaki bagaj salonu; arkada kat kat bantlar ve üstlerinde valizler, sarmal
+  // kaydırak, uçuş-bant ekranı; önde bagaj arabaları, tarama tüneli (EDS), kayıp eşya kafesi, sarı-siyah şerit
+  DR.bagaj = {
+    sky: { stops: [[0, '#141a26'], [1, '#232c3c']], noMoon: true },
+    far(g) {
+      pen(null);
+      rect(g, 0, 0, W, 240, '#2c3646');
+      for (let x = 0; x < W; x += 64) { rect(g, x + 26, 0, 12, 240, '#252e3c'); rect(g, x + 26, 0, 2, 240, '#344156'); }
+      rect(g, 0, 0, W, 34, '#1e2632');
+      for (let x = 0; x < W; x += 40) { lin(g, x, 34, x + 40, 34, '#3a465a', 1); rect(g, x + 4, 38, 30, 3, '#4a5468'); }
+      // arkadaki bantlar: iki katta, üstlerinde valizler
+      const cs = ['#d8423a', '#2a6fd0', '#f4c531', '#3aa86a', '#9a5ad8', '#e8742a'];
+      for (const [y, off] of [[96, 0], [140, 23]]) {
+        rect(g, 0, y, W, 6, '#3a4252'); for (let x = 0; x < W; x += 8) C(g, x + 4, y + 3, 1.6, '#55607a');
+        for (let x = 10 + off; x < W; x += 46) { B(g, x, y - 12, 16, 12, 2, mix(cs[(x >> 4) % cs.length], '#2c3646', 0.62)); }
+        for (let x = 60; x < W; x += 128) { rect(g, x, y + 6, 3, 214 - y - 6, '#2a3240'); }
+      }
+      // sarmal kaydırak
+      const sx = 452;
+      for (let k = 0; k < 6; k++) { g.fillStyle = 'rgba(120,136,160,0.5)'; g.beginPath(); g.ellipse(sx, 70 + k * 22, 26, 7, 0, 0, Math.PI); g.fill(); g.strokeStyle = '#6a7890'; g.lineWidth = 1.2; g.stroke(); }
+      rect(g, sx - 2, 60, 4, 154, '#3a4252');
+      // uçuş-bant ekranı (arka planda kalsın diye soluk)
+      g.save(); g.globalAlpha = 0.5;
+      B(g, 150, 46, 150, 40, 2, '#0e141e');
+      g.font = '700 6px Fredoka, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillStyle = '#8aa4c8'; g.fillText('UÇUŞ   YÖN     BANT', 158, 54);
+      [['BG 101', 'ANKARA', '3', '#ffd45a'], ['BG 214', 'İZMİR', '5', '#62ff86'], ['BG 330', 'ANTALYA', '7', '#62ff86']].forEach(([f, d, b, c], i) => {
+        g.fillStyle = c; g.fillText(f, 158, 63 + i * 8); g.fillText(d, 194, 63 + i * 8); g.fillText(b, 258, 63 + i * 8);
+      });
+      g.restore();
+      // döşemenin altı (çukurlar karanlık)
+      g.fillStyle = grad(g, 0, 214, 0, 240, [[0, '#141a24'], [1, '#080b10']]); g.fillRect(0, 214, W, 26);
+    },
+    near(g) {
+      pen('rgba(0,0,10,0.6)', 0.5);
+      // tarama tüneli (EDS): büyük kutu, kurşun perdeler, ekran
+      B(g, 196, 150, 74, 56, 3, '#c4cad4'); rect(g, 198, 152, 70, 6, '#2a6fd0');
+      g.fillStyle = '#1e3f8a'; g.font = '700 6px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TARAMA', 233, 155.4);
+      rect(g, 206, 172, 54, 34, '#1a2030');
+      for (let k = 0; k < 9; k++) rect(g, 208 + k * 6, 172, 5, 26, k % 2 ? '#3a4252' : '#2a3242');
+      rect(g, 186, 200, 94, 6, '#3a4252'); for (let x = 188; x < 280; x += 7) C(g, x, 203, 1.6, '#5a6478');
+      B(g, 276, 160, 18, 14, 1.4, '#0e141e'); rect(g, 278, 162, 14, 10, '#1a4a6a'); P(g, [282, 170, 285, 164, 288, 170], '#7ad8ff');
+      // bagaj arabası ve valizler
+      B(g, 30, 198, 60, 10, 1.4, '#5a626e'); C(g, 38, 210, 4, '#22242a'); C(g, 82, 210, 4, '#22242a');
+      const cs = ['#d8423a', '#2a6fd0', '#f4c531', '#3aa86a', '#9a5ad8'];
+      for (let k = 0; k < 5; k++) B(g, 32 + k * 11, 184 - (k % 2) * 4, 10, 14 + (k % 2) * 4, 1.6, cs[k]);
+      // kayıp eşya kafesi
+      B(g, 360, 146, 80, 62, 1, 'rgba(30,36,48,0.6)');
+      g.strokeStyle = '#6a7486'; g.lineWidth = 0.7; g.beginPath();
+      for (let x = 362; x < 440; x += 6) { g.moveTo(x, 146); g.lineTo(x, 208); }
+      for (let y = 150; y < 208; y += 6) { g.moveTo(360, y); g.lineTo(440, y); }
+      g.stroke();
+      for (let k = 0; k < 6; k++) B(g, 366 + (k % 3) * 24, 172 + Math.floor(k / 3) * 18, 18, 14, 2, mix(cs[k % 5], '#1a1a24', 0.25));
+      B(g, 372, 138, 56, 10, 1.4, '#f4c531'); g.fillStyle = '#1a1a24'; g.font = '700 5.4px Fredoka, sans-serif'; g.fillText('KAYIP EŞYA', 400, 143.4);
+      for (let x = 0; x < W; x += 12) { g.fillStyle = (x / 12) % 2 ? '#f4c531' : '#1a1a1a'; P(g, [x, 214, x + 6, 214, x + 12, 210, x + 6, 210], g.fillStyle); }
+    },
+  };
+
+  // 14-3 Güvenlik: akşam terminalin güvenlik noktası; boydan boya cam cephenin ardında gece apronu (pist ışıkları,
+  // ışıklı uçak, kontrol kulesi), tavandan sarkan kalkış ekranı; önde kuyruk bantları, tepsiler, röntgen cihazları
+  DR.guvenlik = {
+    sky: SC.skyOf('gece', { stars: 60 }),
+    far(g) {
+      pen(null);
+      // dışarısı: gece apronu
+      g.fillStyle = '#1a2040'; g.fillRect(0, 150, W, 64);
+      for (let x = 0; x < W; x += 10) C(g, x + 3, 186, 1, x % 20 ? '#5ad8ff' : '#ffd45a');
+      for (let x = 4; x < W; x += 6) C(g, x, 198, 0.8, '#fff2c8');
+      farPlane(g, 150, 178, 0.5, '#c8d0e0', true);
+      farPlane(g, 400, 182, 0.42, '#b8c0d4', true);
+      const tx = 300;
+      rect(g, tx - 3, 96, 6, 60, '#2a3050'); B(g, tx - 11, 82, 22, 15, 2, '#2a3050'); rect(g, tx - 9, 85, 18, 7, '#ffe0a0'); C(g, tx, 76, 1.4, '#ff4a3a');
+      // cam cephe: dikmeler ve kat kirişi
+      g.fillStyle = 'rgba(160,200,240,0.08)'; g.fillRect(0, 40, W, 174);
+      for (let x = 0; x < W; x += 48) rect(g, x, 40, 3, 174, '#8a94a8');
+      rect(g, 0, 120, W, 2.4, '#8a94a8');
+      for (let x = 0; x < W; x += 96) P(g, [x + 8, 212, x + 30, 212, x + 70, 44, x + 48, 44], 'rgba(255,255,255,0.06)');
+      // tavan ve sarkan kalkış ekranı
+      rect(g, 0, 0, W, 40, '#d4dae2'); rect(g, 0, 38, W, 2, '#aab2be');
+      for (let x = 24; x < W; x += 64) { B(g, x, 30, 30, 4, 1, '#f4f8fc'); glow(g, x + 15, 36, 26, 'rgb(240,248,255)', 0.3); }
+      lin(g, 196, 40, 196, 52, '#5a6272', 1); lin(g, 316, 40, 316, 52, '#5a6272', 1);
+      B(g, 180, 52, 152, 38, 2, '#0e141e');
+      g.font = '700 6px Fredoka, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillStyle = '#ffd45a'; g.fillText('KALKIŞ', 188, 59);
+      [['19:40', 'ANKARA', 'KAPI 204', '#62ff86'], ['19:55', 'İZMİR', 'KAPI 207', '#62ff86'], ['20:10', 'TRABZON', 'GECİKMELİ', '#ff8a5a']].forEach(([s1, d, k, c], i) => {
+        g.fillStyle = '#d8e2f0'; g.fillText(s1, 188, 68 + i * 7.4); g.fillText(d, 220, 68 + i * 7.4); g.fillStyle = c; g.fillText(k, 280, 68 + i * 7.4);
+      });
+      // iç zemin bandı
+      rect(g, 0, 196, W, 18, '#c8cfd8');
+      g.fillStyle = grad(g, 0, 214, 0, 240, [[0, '#4a5462'], [1, '#1e242c']]); g.fillRect(0, 214, W, 26);
+    },
+    near(g) {
+      pen('rgba(30,40,50,0.55)', 0.5);
+      // kuyruk direkleri ve bantları
+      for (let k = 0; k < 6; k++) {
+        const x = 14 + k * 22;
+        rect(g, x - 1, 190, 2.4, 24, '#9aa2ae'); E(g, x + 0.2, 213, 4, 1.4, '#7a8290'); C(g, x + 0.2, 189, 1.8, '#c8ccd4');
+        if (k < 5) { g.strokeStyle = '#2a6fd0'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + 1, 192); g.quadraticCurveTo(x + 11, 196, x + 21, 192); g.stroke(); }
+      }
+      // röntgen cihazı ve tepsiler
+      B(g, 176, 168, 70, 30, 3, '#d8dde6'); rect(g, 178, 170, 66, 4, '#2a6fd0');
+      rect(g, 190, 178, 42, 20, '#1a2030'); for (let k = 0; k < 7; k++) rect(g, 192 + k * 6, 178, 5, 16, k % 2 ? '#3a4252' : '#2a3242');
+      rect(g, 156, 198, 112, 6, '#5a6272');
+      B(g, 160, 192, 14, 6, 1.4, '#8a94a8'); B(g, 250, 192, 14, 6, 1.4, '#8a94a8');
+      B(g, 270, 182, 20, 16, 1.6, '#4a5260'); rect(g, 272, 184, 16, 10, '#1a3a5a');
+      // vücut tarayıcısı: yarım silindir kabin
+      B(g, 322, 140, 40, 74, 18, 'rgba(190,210,230,0.55)'); rect(g, 326, 150, 32, 2, '#5ad8ff'); rect(g, 326, 200, 32, 2, '#5ad8ff');
+      // "sıvılar" levhası ve görevli masası
+      B(g, 392, 168, 46, 30, 2, '#f4f6f8'); g.fillStyle = '#1e3f8a'; g.font = '700 5px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText('SIVILAR', 415, 178); g.fillText('EN ÇOK 100 ML', 415, 187);
+      rect(g, 412, 198, 2, 16, '#8a94a8');
+      B(g, 450, 184, 52, 14, 2, '#c8cfd8'); rect(g, 452, 198, 3, 16, '#8a94a8'); rect(g, 496, 198, 3, 16, '#8a94a8');
+      B(g, 468, 172, 18, 12, 1.4, '#1a2030'); rect(g, 470, 174, 14, 8, '#1a4a6a');
+    },
+  };
+
   // ================= oyun içi küçük anlar =================
   // Şehri çalışır tutanlar arka planda, kimse bakmasa da işini yapar: her dünyada en fazla iki küçük an.
   // Hepsi yakın katmanın üstüne çizilen canlı dekordur (anim); dokunulmaz, engel olmaz, oynanışı değiştirmez.
@@ -1164,5 +1360,34 @@
     const wr = Math.sin(t * 5) * 0.12;
     const w = keeper(g, 292, 214, 24, { dir: -1, body: '#f4f6f8', legs: '#3a4258', skin: '#d8a888', arms: [1.25 + wr, 1.05] });
     const [hx, hy] = w.hands[1]; B(g, hx - 4, hy - 3, 6, 7.4, 0.6, '#c89a5a'); rect(g, hx - 3.4, hy - 2, 4.8, 5.6, '#ffffff');
+  });
+  // 14-1 Apron: ışıklı çubuklarıyla yer görevlisi; uzakta arada bir bir uçak kalkar, ışıkları yanıp söner
+  moment('apron', (g, t) => {
+    const T = t % 22, k = clamp01((T - 4) / 9);
+    if (T > 4 && T < 13) {
+      const x = 120 + k * 360, y = 150 - k * k * 110, s = 0.22 + k * 0.1;
+      g.save(); g.translate(x, y); g.rotate(-0.16 - k * 0.1); g.scale(s, s);
+      P(g, [-60, -16, 40, -16, 60, -6, 40, 0, -50, 0, -66, -14], 'rgba(60,40,70,0.85)'); P(g, [-56, -16, -44, -16, -58, -44, -70, -44], 'rgba(60,40,70,0.85)');
+      g.restore();
+      if (Math.floor(t * 2.5) % 2) C(g, x - 15 * s * 4, y - 6, 1.4, '#ff4a3a');
+      C(g, x + 10, y - 2, 1.2, '#fff6c8');
+    }
+    const a = Math.sin(t * 2.6), w = keeper(g, 228, 214, 22, { dir: -1, body: '#ff7a2a', legs: '#2e3648', skin: '#c89a7a', cap: '#f4f4f0', arms: [2.6 + a * 0.5, 2.6 - a * 0.5] });
+    for (const [hx, hy] of w.hands) { const ex = hx - 2, ey = hy - 7; lin(g, hx, hy, ex, ey, '#ff8a2a', 1.6); glowRaw(g, ex, ey, 6, 'rgb(255,150,60)', 0.5); }
+  });
+  // 14-2 Bagaj Sıralama: kayıp eşya görevlisi listeden etiketleri okur; üstteki bantta valizler akar
+  moment('bagaj', (g, t) => {
+    for (let k = 0; k < 4; k++) { const x = ((t * 22 + k * 128) % (W + 40)) - 20; B(g, x, 84, 14, 12, 2, ['#d8423a', '#2a6fd0', '#f4c531', '#3aa86a'][k]); }
+    const look = Math.sin(t * 0.7) > 0;
+    const w = keeper(g, 452, 214, 22, { dir: -1, body: '#2a6fd0', legs: '#262c3a', skin: '#c89a7a', arms: [look ? 1.6 : 1.1, 0.9] });
+    const [hx, hy] = w.hands[0]; B(g, hx - 6, hy - 4, 7, 9, 0.6, '#f4f4f0'); for (let k = 0; k < 3; k++) rect(g, hx - 5, hy - 2 + k * 2.4, 5, 0.6, '#5a6272');
+  });
+  // 14-3 Güvenlik: görevli el dedektörüyle yolcuyu arar; tepsiler röntgene girer
+  moment('guvenlik', (g, t) => {
+    for (let k = 0; k < 3; k++) { const x = 160 + ((t * 9 + k * 30) % 90); if (x < 192 || x > 230) B(g, x, 192, 14, 6, 1.4, '#8a94a8'); }
+    keeper(g, 360, 214, 24, { dir: -1, body: '#8a5ad8', legs: '#2a2e3e', skin: '#d8a888', arms: [1.4, 1.4] });
+    const sw = Math.sin(t * 3) * 0.5, w = keeper(g, 376, 214, 25, { dir: -1, body: '#2a3a5a', legs: '#1e2638', skin: '#c89a7a', cap: '#2a3a5a', arms: [1.2 + sw, 0.3] });
+    const [hx, hy] = w.hands[0]; lin(g, hx, hy, hx - 6, hy - 2, '#2a2e36', 2.2); C(g, hx - 7, hy - 2.4, 2.2, '#2a2e36');
+    if (Math.floor(t * 3) % 3 === 0) glowRaw(g, hx - 7, hy - 2.4, 6, 'rgb(255,80,60)', 0.5);
   });
 })(window);

@@ -776,6 +776,7 @@
   }
 
   const TILEK = { 2: 'solid', 8: 'solid', 3: 'oneway', 5: 'used', 6: 'crack', 7: 'spike', 10: 'crack' };
+  const SUITCASE = { bagaj: true, guvenlik: true };   // bu yerlerde bantlardaki koliler valizdir
   const SOLID_T = BA.SOLID;
   function drawPlay() {
     const G = app.G, w = G.world, pl = G.place, theme = ART.placeTiles(pl);
@@ -888,6 +889,11 @@
     for (const pl of G.plats) {
       if (pl.train) { if (G.area === 'room') RD.drawVehicle(ctx, G.L.ride, pl, app.t, TS); }
       else if (pl.kind === 'chart') HD.drawChartBar(ctx, pl);                     // canlı borsa grafiğinin çubuğu
+      else if (pl.kind === 'sort') HD.drawSortCol(ctx, pl, app.t);                // Havalimanı: sıralayıcının bavul sütunu
+      else if (pl.look === 'ucak') HD.drawPlane(ctx, pl, app.t);                  // uçak (sırtı platform)
+      else if (pl.look === 'dolly') HD.drawDolly(ctx, pl, app.t);                 // otonom bagaj arabası
+      else if (pl.look === 'koprucuk') HD.drawJetBridge(ctx, pl, app.t);          // yolcu köprüsü
+      else if (pl.look === 'ikram') HD.drawCatering(ctx, pl, app.t);              // ikram kamyonu
       else if (pl.kind === 'sandal') HD.drawSandal(ctx, pl.boat, app.t);          // sarnıçta zıplayarak itilen sandal
       else if (pl.kind === 'trolley') HD.drawTrolley(ctx, pl.tr, app.t);         // halat makarası
       else if (pl.kind === 'cabin') HD.drawCabin3(ctx, pl);                       // teleferik kabini
@@ -895,7 +901,7 @@
       else if (pl.kind === 'press') HD.drawPress(ctx, pl.pr, app.t);              // pres, şahmerdan
       else if (pl.kind === 'pater') HD.drawPater(ctx, pl);                        // dolap asansör kabini
       else if (pl.kind === 'hook') HD.drawHook(ctx, pl.hk);                       // vincin taşıdığı kiriş
-      else if (pl.kind === 'crate') ctx.drawImage(HD.crate(), pl.x * TS - 1, pl.y * TS - 1, 16, 16);   // bantta koli
+      else if (pl.kind === 'crate') ctx.drawImage(SUITCASE[G.L.yer] ? HD.suitcase(pl.k || 0) : HD.crate(), pl.x * TS - 1, pl.y * TS - 1, 16, 16);   // bantta koli (havalimanında valiz)
       else if (pl.kind === 'bubble') HD.drawBubble(ctx, pl, app.t);               // köpük baloncuğu
       else if (pl.kind === 'rope') HD.drawRope(ctx, pl.rope, app.t);              // çamaşır ipi
       else if (pl.kind === 'swing') HD.drawSwing(ctx, pl.sw);                    // sallanan bakım sepeti
@@ -1064,7 +1070,9 @@
   }
   // önde: kapılar, okuyucular, fan kanatları, gazete bayileri, altın çarklar
   function drawHandFront(G) {
-    for (const s of G.shutters) if (onScreen(G, s.x)) HD.drawShutter(ctx, s);
+    for (const s of G.shutters) if (onScreen(G, s.x)) (s.look === 'egate' ? HD.drawEgate : HD.drawShutter)(ctx, s);
+    // Havalimanı: sıralayıcıların ekranı (dizinin o anki hâli)
+    for (const S of G.sorters) if (onScreen(G, S.x0 - 1, S.hs.length * S.pitch + 2)) HD.drawSorterPanel(ctx, S, app.t);
     for (const gt of G.agates) if (onScreen(G, gt.x0 - 1, gt.x1 - gt.x0 + 3)) HD.drawGate(ctx, gt, app.t, G.alarm > 0);
     for (const m of G.medusas) if (onScreen(G, m.x - (m.dir === 'l' ? m.len : 1), m.len + 3)) HD.drawMedusa(ctx, m, app.t);
     for (const st of G.stones) ctx.drawImage(HD.stoneBug(), st.x * TS - 1, st.y * TS - 2, 16, 16);
@@ -1219,7 +1227,16 @@
     let shakeX = 0;
     if (b.kind === 'kralbug' && b.state === 'go' && b.st > 1.5) shakeX = Math.floor(app.t * 30) % 2 ? 1 : -1;
     const o = { face: b.face || -1, hurt: false, tired: b.kind === 'ddos' && b.state === 'tired', dive: b.kind === 'marti' && b.state === 'dive',
-      watched: b.kind === 'glitch' && b.state === 'go' && !!b.watched };
+      watched: b.kind === 'glitch' && b.state === 'go' && !!b.watched, state: b.state };
+    // Yanlış Pozitif: tarama ışını (koni); alarmda kırmızı, soğurken yok
+    if (b.kind === 'yanlis' && !b.dead && b.state !== 'intro' && b.beam > 0) {
+      const hx = (b.x + b.w / 2 + b.face * 0.55) * TS, hy = (b.y + 0.45) * TS, len = b.beam * TS, a = b.face > 0 ? b.scan : Math.PI - b.scan;
+      const col = b.state === 'alarm' ? '255,70,60' : '120,220,255';
+      const gr = ctx.createRadialGradient(hx, hy, 2, hx, hy, len);
+      gr.addColorStop(0, `rgba(${col},0.45)`); gr.addColorStop(1, `rgba(${col},0.05)`);
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.arc(hx, hy, len, a - b.half, a + b.half); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(${col},0.7)`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * len, hy + Math.sin(a) * len); ctx.stroke();
+    }
     if (b.crownT !== undefined) { const k = (b.t - b.crownT) / 0.5; if (k >= 0 && k < 1) o.crownUp = Math.sin(k * Math.PI); }
     ctx.save();
     if (b.dead) { const my = by - b.h * TS / 2; ctx.translate(0, my); ctx.scale(1, -1); ctx.translate(0, -my); }
@@ -1253,6 +1270,14 @@
       case 'packet': {
         ART.box(ctx, x, y, w, h, 1.4, '#3ae0ff');
         ctx.fillStyle = '#0a3a4a'; ctx.font = `600 ${h * 0.62}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('01', cx, cy + 0.3);
+        break;
+      }
+      case 'bayrak': {
+        // Yanlış Pozitif'in "şüpheli" bayrağı: kısa direk, kırmızı üçgen; uçtuğu yöne döner
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.atan2(s.vy, s.vx)); if (s.vx < 0) ctx.scale(1, -1);
+        ART.lin(ctx, -5, 0, 4, 0, '#3a3e48', 1.3);
+        ART.poly(ctx, [-4, -0.6, -4, -6.4, 3, -3.5], Math.floor(app.t * 10) % 2 ? '#ff3a2a' : '#ff6a4a', ART.K, 0.5);
+        ctx.restore();
         break;
       }
       case 'pixel': {
@@ -1661,10 +1686,13 @@
   }
   // ---------- İstanbul yol haritası: Maslak'tan Ümraniye'ye ----------
   // dünyaların haritadaki yerleri (kutuya göre 0..1, dünya numarasıyla): Maslak, Tünel (Karaköy, Haliç'in ağzında kuzey
-  // kıyı), Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp, Şile, Sanayi (Dudullu), Çamlıca, Ümraniye, Teknokent.
+  // kıyı), Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp, Şile, Sanayi (Dudullu), Çamlıca, Ümraniye, Teknokent,
+  // Havalimanı.
   // Şile haritanın çok doğusunda kalır: Karadeniz kıyısında kenarda, yön okuyla.
   const ROUTE = [[0.46, 0.22], [0.505, 0.64], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.36, 0.58], [0.635, 0.46], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6],
-    [0.34, 0.15]];   // 13: Teknokent (Ayazağa, Maslak'ın kuzeybatısı; Maslak yazısının üstünde kalır)
+    [0.34, 0.15],    // 13: Teknokent (Ayazağa, Maslak'ın kuzeybatısı; Maslak yazısının üstünde kalır)
+    [0.955, 0.855]]; // 14: Havalimanı (Sabiha Gökçen, Pendik: Marmara kıyısında, haritanın güneydoğu kenarı)
+  const W_HAVA = 13;
   const W_SILE = 8, W_CAMLICA = 10, W_HOME = 11;
   const STRAIT = [[0.67, -0.02], [0.69, 0.12], [0.63, 0.28], [0.645, 0.4], [0.625, 0.5], [0.605, 0.62], [0.585, 0.72], [0.575, 0.84]];
   const mapCache = ART.cache();
@@ -1747,6 +1775,10 @@
     ART.box(ctx, ux - 4, uy - 9, 8, 6, 0.6, '#e8d8b8', '#1a1430', 0.6); ART.poly(ctx, [ux - 5, uy - 9, ux + 5, uy - 9, ux, uy - 13], '#c8503a', '#1a1430', 0.6);
     ART.box(ctx, ux + 2, uy - 14, 2, 4, 0.3, '#6a5a5a', null);
     for (let k = 0; k < 3; k++) ART.circle(ctx, ux + 3 + k * 1.4, uy - 16 - k * 2.4 - (app.t * 3 % 2), 0.9 + k * 0.4, `rgba(220,220,220,${0.6 - k * 0.15})`, null);
+    // havalimanında küçük uçak: kanatları açık, burnu kuzeybatıya (Şişli'den gelişe) dönük
+    { const [hx, hy] = P[W_HAVA]; ctx.save(); ctx.translate(hx + 7, hy - 6); ctx.rotate(-0.6);
+      ART.poly(ctx, [0, -5, 1.2, -1.6, 5, 0.4, 5, 1.4, 1.2, 0.6, 0.9, 3.4, 2.4, 4.4, 2.4, 5.1, 0, 4.4, -2.4, 5.1, -2.4, 4.4, -0.9, 3.4, -1.2, 0.6, -5, 1.4, -5, 0.4, -1.2, -1.6], '#2a6fd0', '#1a1430', 0.5);
+      ctx.restore(); }
     ART.lin(ctx, gx + 6, gy + 2, gx + 6, gy - 16, '#5a6488', 1.6);
     ART.ellipse(ctx, gx + 6, gy - 18, 3.2, 4, '#7ac0f0', '#1a1430', 0.6);
     ART.lin(ctx, gx + 6, gy - 22, gx + 6, gy - 27, '#5a6488', 0.8); ART.circle(ctx, gx + 6, gy - 27.5, 0.9, '#ff4a4a', null);

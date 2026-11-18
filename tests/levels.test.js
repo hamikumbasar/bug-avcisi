@@ -124,6 +124,12 @@ function analyse(idx, revealHidden) {
       // sal: suyla alçalıp yükselir (dalga ya da taşkın)
       const td = [...G.tides, ...G.floods].reduce((m, d) => (!m || Math.abs((d.x0 + d.x1) / 2 - p.x) < Math.abs((m.x0 + m.x1) / 2 - p.x) ? d : m), null);
       if (td) { const a = { x: p.x, y: td.lo - p.off, w: p.w, h: 0.5, dy: 0 }, z = { x: p.x, y: td.hi - p.off, w: p.w, h: 0.5, dy: 0 }; statics.push(a, z); rides.push([a, z]); }
+    } else if (p.kind === 'sort') {
+      // bagaj sıralayıcı: sütun karışık dizideki yuvasında ve sıralı dizideki yuvasında durur; arasında taşır
+      const S = p.srt, k1 = S.sorted.indexOf(p.c), y = S.base - S.hs[p.c];
+      const a = { x: S.x0 + p.c * S.pitch, y, w: S.w, h: 0.5, dy: 0 }, z = { x: S.x0 + k1 * S.pitch, y, w: S.w, h: 0.5, dy: 0 };
+      statics.push(a);
+      if (k1 !== p.c) { statics.push(z); rides.push([a, z]); }
     } else if (p.kind === 'funi') {
       // füniküler: iki vagon aynı hatta; tarifede de ağırlıkla da (yük bug'ı, oyuncu) iki yöne taşır
       const fn = p.fn;

@@ -52,8 +52,8 @@ döner; kahraman laptopunu kapatır, aşağı iner, fırından ekmek alır ve ba
 
 ### Ana yol ve alt kat (v2.5)
 
-Oyun iki kattan oluşur. **Ana yol** teknik bölümlerdir: Maslak, Teknokent, Şişli, Ataşehir, Köprü, Şile yolu (9-1, 9-2),
-Çamlıca ve Ümraniye (23 bölüm). Geçmiş temalı bölümler **alt kattadır**: binişler (metrobüs, M2, minibüs, teleferik) Mario'nun
+Oyun iki kattan oluşur. **Ana yol** teknik bölümlerdir: Maslak, Teknokent, Şişli, Havalimanı, Ataşehir, Köprü, Şile yolu
+(9-1, 9-2), Çamlıca ve Ümraniye (26 bölüm). Geçmiş temalı bölümler **alt kattadır**: binişler (metrobüs, M2, minibüs, teleferik) Mario'nun
 boruları gibi geçmiş bir bölüme iner; bazı yerlerde doğrudan bir iç kapı (`&`: iskele, eski kapı, T1 durağı) iner.
 Geçmiş bölümünün sonundaki direkte DEPLOY yerine DÖNÜŞ yazar; ona varınca bir kat yukarı, inilen yere dönülür (binişle
 inildiyse varış durağından, kapıdan inildiyse kapının eşiğinden). İnişler iç içe olabilir; her semt kat kat iner,
@@ -82,11 +82,20 @@ kampüsü, `tools/teknokent.py`:
 | 13-2 Derleme Hattı | yazılımın sürüm hattı istasyon istasyon: DERLE (sıcak fırınların altında bant), TEST (yeşil GEÇTİ / kırmızı KALDI panoları), yapı deposu (hatıra: nöbetçinin çağrı cihazı), PAKETLE (presler), GERİ ALMA (ters bant), DAĞIT (şalter yük asansörünü çalıştırır) |
 | 13-3 Test Laboratuvarı | rüzgâr tüneli (yan ve karşı rüzgâr, aralıklı fan), titreşim masaları, portal robot, ısı odası (sıcak tavan: kısa zıpla), patron Heisenbug: arkanda belirir, ona bakarken ateş etmez |
 
+**Havalimanı (14. dünya, v2.5):** Sabiha Gökçen, gün batımından akşama; ana yolda Şişli'den sonra, Ataşehir'den önce
+(`akis` 2.5), `tools/havalimani.py`:
+
+| Bölüm | Fikir |
+|---|---|
+| 14-1 Apron | yer hizmeti araçları seni taşır: ikram kamyonunun kasası (`ikram`) uçağın sırtına kaldırır (uçak `ray` + `look: 'ucak'`, sırtı tek yönlü platform), otonom bagaj arabaları servis kanalının üstünde gidip gelir, yolcu köprüsü uçağa uzanır ve taksi yapan uçak seni öbür yakaya taşır, sonda pist yaklaşma ışıkları soldan sağa koşar (`pano` `sym: 'pist'`). Apron otobüsü (yer görevlisi taksi yapan uçak geçene dek durdurur) |
+| 14-2 Bagaj Sıralama | kabarcık sıralaması (`siralama`): bavul sütunları komşularıyla karşılaştırılır, yanlış sıradakiler yer değiştirir, sıralanınca merdiven olur; tavandaki ekran dizinin o anki hâlini gösterir. Ters köşe: her geçişte en büyük sona kabarır, en uzun sütuna binip çukuru geçersin. Sonda artan ve azalan iki dizi. Hatıra: bagaj etiketi |
+| 14-3 Güvenlik | kapı dedektörleri, vücut tarayıcıları, e-kapılar (`kepenk` `look: 'egate'`); ışına değmek alarmı çaldırır, acil çıkış yalnız alarmda açılır. Patron Yanlış Pozitif: aşırı hevesli tarayıcı, ışını seni görünce bayrak yağdırır, sonra soğur; röntgen cihazlarının (sütunlar) ardına saklan |
+
 ### Bölümler
 
-13 dünya, her biri 3 bölüm (toplam 39). Her bölüm ayrı bir mekânda ve günün bir saatinde geçer: kendi arka planı,
+14 dünya, her biri 3 bölüm (toplam 42). Her bölüm ayrı bir mekânda ve günün bir saatinde geçer: kendi arka planı,
 ışığı, zemini, şehir sesi ve bölüm tipi vardır (dış mekânda koşu ve bloklar; iç mekânda tavanlı dar koridorlar;
-patron bölümlerinde kale gibi tuzaklar). Eyüp dışındaki her dünyanın 3. bölümünün sonunda bir patron var (12 patron).
+patron bölümlerinde kale gibi tuzaklar). Eyüp dışındaki her dünyanın 3. bölümünün sonunda bir patron var (13 patron).
 
 Bölümlerin hepsi elle tasarlandı. Her dünyanın kendine özgü düzenekleri var. Bir düzenek önce **tanıtılır** (güvenli
 bir yerde gösterilir), sonra **geliştirilir** (zorlaşır), bir **ters köşe** ile beklenmedik biçimde kullanılır ve en
@@ -277,7 +286,12 @@ Her `main` gönderiminde GitHub Actions üç testi çalıştırır ve siteyi Git
 
 Bu bölüm, işi başka bir sohbette ya da ajanla sürdürmek için yazıldı. Önce bütün bölümü oku; kararlar ve kısıtlar burada.
 
-### Durum özeti (18 Kasım 2026, v2.5 alt kat + Teknokent, `claude/alt-kat` dalı)
+### Durum özeti (18 Kasım 2026, v2.5 alt kat + Teknokent + Havalimanı, `claude/alt-kat` dalı)
+
+- İkinci yeni teknik dünya Havalimanı (14-1 Apron, 14-2 Bagaj Sıralama, 14-3 Güvenlik) Şişli'den sonra ana yola girdi.
+  Yeni motor parçaları: bagaj sıralayıcı (kabarcık sıralaması, zaman çizelgesi `G.t`'den), ikram kamyonu, raylı
+  platformun `rev`/`wait`/`look` seçenekleri, patron Yanlış Pozitif (tarama ışını, görüş çizgisi, bayraklar, soğuma).
+  Testler yeşil: `core: 591`, `levels: 42 bölüm geçilebilir`, `ay: 30`.
 
 - Yeni teknik dünya Teknokent (13-1 Kampüs, 13-2 Derleme Hattı, 13-3 Test Laboratuvarı) Maslak'tan sonra ana yola girdi:
   dron hatları, test panoları, Heisenbug, üç yeni arka plan ve küçük anları, ring servisi binişi (`kampus` planı:
@@ -449,7 +463,7 @@ oynamak için zip'ini indirip yerelde aç (`python3 -m http.server`).
 
 | Sürüm | Tarih | İçerik | Kaynak |
 |---|---|---|---|
-| v2.5 | 18 Kasım 2026 | Teknokent (13. dünya, Maslak'tan sonra; dronlar, sürüm hattı, test laboratuvarı, Heisenbug). Alt kat: ana yol teknik bölümler (23 bölüm), geçmiş temalı 16 bölüm binişlerin ve iç kapıların altında, iç içe iniş ve indiği yere dönüş, DÖNÜŞ direği, kat kat bölüm kartı, sahneler bölüme bağlı, sıralı bölüm seç listesi (kayıt sürümü 8) | `claude/alt-kat` dalı (inceleniyor) |
+| v2.5 | 18 Kasım 2026 | Teknokent (13. dünya, Maslak'tan sonra; dronlar, sürüm hattı, test laboratuvarı, Heisenbug). Havalimanı (14. dünya, Şişli'den sonra; uçaklar, kabarcık sıralaması, güvenlik, Yanlış Pozitif). Alt kat: ana yol teknik bölümler (26 bölüm), geçmiş temalı 16 bölüm binişlerin ve iç kapıların altında, iç içe iniş ve indiği yere dönüş, DÖNÜŞ direği, kat kat bölüm kartı, sahneler bölüme bağlı, sıralı bölüm seç listesi (kayıt sürümü 8) | `claude/alt-kat` dalı (inceleniyor) |
 | v2.4 | 17 Kasım 2026 | İnceleme sonrası: Maslak sonrası ilk bakışa yakın plan ve onun gözünden plan; Eyüp sahnesinde arkadan görünüş; final kahramanın kendi çatısında başlar, kendi kapısında biter; dünya sonunda ekranın mavisine solma, atlamada kararma; bölüm kartında büyük deploy çubuğu; Eyüp 7., Köprü 8. dünya (kayıt sürümü 7); Üsküdar'da kartpostal silüet çıktı, Eyüp'te silüet küçüldü; Dev Martı'nın adı Paket Kaybı; Şişli'nin parçası anahtar destesi; 11-2'nin bir saniyede bitmesi ve bitiş ekranının zıplaması düzeltildi | [`d632bea`](https://github.com/hamiKumbasae/bug-avcisi/tree/d632bea63c9dd1886468f1750a927cda4cf79f83) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/d632bea63c9dd1886468f1750a927cda4cf79f83.zip) |
 | v2.3 | 2 Kasım 2026 | Yeni hikâye "Şehri ayakta tutanlar" (fırının üstündeki yazılımcı, her dünyanın sonunda şehri çalışır tutan biri); 12 yeni hatıra parçası (kayıt sürümü 6: toplanan parçalar sıfırlanır, ilerleme ve altın çarklar kalır); bölümlerde şehri çalışır tutanların küçük anları; 36 bölüm tekrarsız yeniden tasarlandı (görünmez basamak yok, farklı açılışlar, dikey bölümler, palindromlar, ortada arena, her patrona kendi arenası); Sanayi'nin kızgın demiri çıktı | [`df5ad58`](https://github.com/hamiKumbasae/bug-avcisi/tree/df5ad58b0492df399fc99ac4d12943d88de5305d) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/df5ad58b0492df399fc99ac4d12943d88de5305d.zip) |
 | v2.2 | 30 Ekim 2026 | Elle tasarlanmış 36 bölüm: her dünyanın kendi düzeneği (terazi, trafik, vapur, borsa panoları, sandal ve Medusa, rüzgâr, çamaşır ipi, dolmuş durağı, presler, sis, vinç), her bölümde gizli yer, 3 altın simit ve kayıt noktaları; canlar sonsuz (oyun bitmez) | [`ef9a3df`](https://github.com/hamiKumbasae/bug-avcisi/tree/ef9a3df7067d2a691ab086680b6b356098524a50) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/ef9a3df7067d2a691ab086680b6b356098524a50.zip) |

@@ -369,6 +369,13 @@
         g.stroke(); lin(g, 0, 7.6, 16, 7.6, '#3a4048', 1.2);
         return;
       }
+      if (kind === 'oneway' && style === 'konteyner') {
+        // apron: konteyner arabasının alçak kasası (sarı kenarlı çelik)
+        box(g, 0.2, 0.4, 15.6, 4, 0.8, '#5a626e', K, 0.8);
+        g.fillStyle = '#f4c531'; g.fillRect(0.6, 0.6, 14.8, 1);
+        circle(g, 4, 6.6, 2, '#22242a', K, 0.4); circle(g, 12, 6.6, 2, '#22242a', K, 0.4);
+        return;
+      }
       if (kind === 'oneway' && style === 'veri') {
         // kablo tavası: delikli metal raf
         box(g, 0.2, 0.4, 15.6, 3.6, 0.8, '#8a929e', K, 0.8);
@@ -417,6 +424,13 @@
         g.fillStyle = '#454c5a'; g.fillRect(1.4, 1.4, 13.2, 5.6);
         g.fillStyle = 'rgba(0,0,0,0.35)'; for (let x = 2.4; x < 14; x += 2.2) g.fillRect(x, 9.6, 1.2, 3.6);
         circle(g, 13.2, 4.2, 0.7, '#3ad0ff', null);
+      } else if (style === 'konteyner') {
+        // ULD hava kargo konteyneri: alüminyum levha, dikey nervürler, üstte kenar profili, köşede numara etiketi
+        box(g, 0.3, 0.3, 15.4, 15.4, 0.6, '#c4cad2', K, 0.8);
+        g.fillStyle = '#d6dbe2'; g.fillRect(1, 1, 14, 2.2);
+        for (const x of [4, 8, 12]) { g.fillStyle = 'rgba(70,78,90,0.3)'; g.fillRect(x - 0.4, 3.4, 0.8, 11.6); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x + 0.4, 3.4, 0.5, 11.6); }
+        g.fillStyle = '#1e3f8a'; g.fillRect(1.6, 5, 4.6, 2.6);
+        g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0.6, 14.4, 14.8, 1);
       } else if (style === 'beton') {
         // üst geçit ayağı: düz beton, kalıp izleri
         box(g, 0.4, 0.4, 15.2, 15.2, 0.8, '#a8aab0', K, 0.8);
@@ -831,6 +845,7 @@
       return;
     }
     if (b.sym === 'test') return drawTestBoard(g, b, t, x, y, w);
+    if (b.sym === 'pist') return drawApproachLight(g, b, t, x, y, w);
     if (!b.lit) {
       // sönük: koyu cam, kesik çizgili çerçeve, ortada küçük bekleme noktaları
       g.fillStyle = 'rgba(14,20,34,0.55)'; g.fillRect(x + 1, y + 1, w - 2, 12);
@@ -908,6 +923,13 @@
     };
     if (l.vert) {
       const x = l.x0 * 16 + 8, y0 = l.y0 * 16, y1 = (l.y1 + 1) * 16;
+      if (l.look === 'dedektor') {
+        // havalimanı kapı dedektörü: gri kemer, tepesinde ışık (yanıkken kırmızı, sönükken yeşil)
+        g.fillStyle = 'rgba(200,210,224,0.35)'; g.fillRect(x - 7, y0 + 3, 14, y1 - y0 - 3);
+        box(g, x - 9, y0 - 3, 4, y1 - y0 + 3, 1.2, '#b8c0cc', K, 0.7); box(g, x + 5, y0 - 3, 4, y1 - y0 + 3, 1.2, '#9aa2ae', K, 0.7);
+        box(g, x - 10, y0 - 6, 20, 5, 1.4, '#d8dde6', K, 0.7);
+        circle(g, x, y0 - 3.5, 1.4, on ? '#ff3a2a' : '#5aff7a', null);
+      }
       beam(x, y0 + 2, x, y1 - 1);
       box(g, x - 3.5, y0 - 1, 7, 4, 1, '#3a404c', K, 0.6);
       circle(g, x, y0 + 2.6, 1, on ? '#ff3a44' : '#6a2a2e', null);
@@ -996,6 +1018,8 @@
   }
   // raylı platform ve rayı: elektrik varken uçlarındaki ışıklar yanar
   function drawTrack(g, pl) {
+    if (pl.look === 'ucak' || pl.look === 'koprucuk') return;   // uçak ve yolcu köprüsü tekerlekleriyle gider
+    if (pl.look === 'dolly') { const y = pl.y * 16 + 27.5; lin(g, pl.a * 16, y, (pl.b + pl.w) * 16, y, '#1e222a', 2.2); lin(g, pl.a * 16, y, (pl.b + pl.w) * 16, y, '#6a7280', 0.8); return; }
     if (pl.kind === 'h') { const y = pl.y * 16 + 3; lin(g, pl.a * 16, y, (pl.b + pl.w) * 16, y, '#1e222a', 2.4); lin(g, pl.a * 16, y, (pl.b + pl.w) * 16, y, '#4a505c', 0.8); }
     else { const x = (pl.x + pl.w / 2) * 16; lin(g, x, pl.a * 16, x, pl.b * 16 + 16, '#1e222a', 2.6); lin(g, x, pl.a * 16, x, pl.b * 16 + 16, '#4a505c', 0.9); }
   }
@@ -1427,6 +1451,207 @@
     g.fillStyle = '#1a1a1a'; g.font = 'bold 7px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('D', x, y - 43.5); g.textAlign = 'left';
   }
 
+  // ---------------- Havalimanı ----------------
+  // uçak (raylı platform, look 'ucak'): sırtı (pl.y) tek yönlü platformdur; gövde, kanat, motor, iniş takımı çizimdir.
+  // yon 1: burnu sağda. ground: tekerleklerin bastığı satır. Kendi kuyruk logosu: oyunun bug'ı
+  function drawPlane(g, pl, t) {
+    const L = pl.w * 16, X = pl.x * 16, Y = pl.y * 16, gy = (pl.ground || 12) * 16, d = pl.yon || 1;
+    g.save();
+    if (d < 0) { g.translate(X * 2 + L, 0); g.scale(-1, 1); }
+    const nx = X + L;                                            // burnun başladığı yer (sırtın sonu)
+    // iniş takımı: ana takım kanadın altında, burun takımı önde
+    for (const [gx, n] of [[X + L * 0.47, 2], [nx - 18, 1]]) {
+      lin(g, gx, Y + 40, gx, gy - 6, K, 3.4); lin(g, gx, Y + 40, gx, gy - 6, '#9aa2ae', 1.6);
+      for (let k = 0; k < n; k++) { circle(g, gx - (n - 1) * 4 + k * 8, gy - 5, 5, '#22242a', K, 0.6); circle(g, gx - (n - 1) * 4 + k * 8, gy - 5, 2, '#8a909a', null); }
+    }
+    // dikey kuyruk ve yatay dengeleyici
+    poly(g, [X - 4, Y + 1, X + 26, Y + 1, X - 6, Y - 46, X - 26, Y - 46], '#1e3f8a', K, 0.9);
+    poly(g, [X - 8, Y - 30, X - 2, Y - 30, X - 4, Y - 44, X - 22, Y - 44], 'rgba(255,255,255,0.12)', null);
+    // kuyruk logosu: sarı bug
+    ellipse(g, X - 4, Y - 22, 6.4, 4.6, '#f4c531', K, 0.6);
+    lin(g, X - 1, Y - 25.6, X + 3, Y - 30, '#f4c531', 0.9); lin(g, X - 6, Y - 26, X - 6, Y - 31, '#f4c531', 0.9);
+    circle(g, X - 1.6, Y - 23, 0.9, K, null);
+    poly(g, [X - 6, Y + 8, X + 22, Y + 9, X - 34, Y + 3, X - 38, Y + 7], '#d8dde6', K, 0.7);
+    // gövde: arkada yukarı kalkan kuyruk konisi, önde yuvarlak burun
+    g.beginPath();
+    g.moveTo(X - 14, Y + 2);
+    g.lineTo(nx - 22, Y);
+    g.bezierCurveTo(nx + 6, Y, nx + 22, Y + 18, nx + 22, Y + 30);
+    g.bezierCurveTo(nx + 22, Y + 40, nx + 8, Y + 46, nx - 16, Y + 46);
+    g.lineTo(X + 34, Y + 46);
+    g.bezierCurveTo(X + 10, Y + 44, X - 8, Y + 30, X - 20, Y + 10);
+    g.closePath();
+    g.fillStyle = grad(g, 0, Y, 0, Y + 46, [[0, '#ffffff'], [0.62, '#e8ecf2'], [1, '#b8c0cc']]); g.fill();
+    g.strokeStyle = K; g.lineWidth = 1; g.stroke();
+    // kemer şeridi ve yazı
+    g.save(); g.clip();
+    g.fillStyle = '#2a6fd0'; g.fillRect(X - 30, Y + 27, L + 60, 4.2);
+    g.fillStyle = '#1e3f8a'; g.fillRect(X - 30, Y + 31.2, L + 60, 1.6);
+    g.fillStyle = 'rgba(30,63,138,0.85)'; g.font = '700 6.4px Fredoka, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('BUG HAVA YOLLARI', X + L * 0.5, Y + 8);
+    g.restore();
+    // pencereler, kapılar, kokpit
+    for (let x = X + 40; x < nx - 34; x += 9) { if (Math.abs(x - (X + L * 0.47)) < 6) continue; box(g, x, Y + 15, 4.2, 5, 1.8, '#3a4a66', null); }
+    for (const dx of [X + 22, nx - 40]) { box(g, dx, Y + 9, 11, 27, 3, 'rgba(0,0,0,0)', 'rgba(60,70,90,0.7)', 0.8); box(g, dx + 4, Y + 13, 3.2, 4, 1.2, '#3a4a66', null); }
+    poly(g, [nx - 6, Y + 13, nx + 4, Y + 13, nx + 12, Y + 19, nx - 4, Y + 19], '#24324a', K, 0.6);
+    lin(g, nx + 1, Y + 13, nx + 2, Y + 19, '#8aa4c8', 0.6);
+    // kanat (önden ince bir dilim), motor
+    poly(g, [X + L * 0.33, Y + 34, X + L * 0.6, Y + 36, X + L * 0.44, Y + 44, X + L * 0.3, Y + 43], '#c4ccd8', K, 0.8);
+    const ex = X + L * 0.42;
+    box(g, ex - 6, Y + 44, 38, 15, 7, grad(g, 0, Y + 44, 0, Y + 59, [[0, '#e8ecf2'], [1, '#9aa2ae']]), K, 0.9);
+    ellipse(g, ex + 30, Y + 51.5, 3.4, 7, '#2a2e38', K, 0.6);
+    lin(g, ex + 10, Y + 40, ex + 14, Y + 44, K, 2);
+    // ışıklar: tepede kırmızı çakar, kanat ucunda yeşil
+    const on = Math.floor(t * 1.6) % 2 === 0;
+    circle(g, X + L * 0.45, Y - 0.6, 1.6, on ? '#ff3a2a' : '#6a1a14', K, 0.4);
+    if (on) { const gr = g.createRadialGradient(X + L * 0.45, Y, 0.5, X + L * 0.45, Y, 12); gr.addColorStop(0, 'rgba(255,60,40,0.45)'); gr.addColorStop(1, 'rgba(255,60,40,0)'); g.fillStyle = gr; g.fillRect(X + L * 0.45 - 12, Y - 12, 24, 24); }
+    circle(g, X + L * 0.31, Y + 43, 1.2, '#5aff7a', null);
+    g.restore();
+  }
+  // ikram kamyonu: yerde alçak şasi ve kabin, makaslı kaldırıcının tepesinde kasa (kasanın tavanı basılır)
+  function drawCatering(g, pl, t) {
+    const x = pl.x * 16, w = pl.w * 16, y = pl.y * 16, gy = (pl.base || 12) * 16, top = y + 15;
+    const cx = x + w + 1;
+    box(g, x - 3, gy - 10, w + 26, 6, 1.2, '#4a505c', K, 0.8);
+    for (const wx of [x + 6, x + w + 14]) { circle(g, wx, gy - 4, 4, '#22242a', K, 0.6); circle(g, wx, gy - 4, 1.4, '#9aa0aa', null); }
+    box(g, cx + 2, gy - 28, 20, 20, 3, '#f2f4f8', K, 0.9);
+    box(g, cx + 10, gy - 25, 10, 8, 1.6, 'rgba(150,200,230,0.9)', K, 0.5);
+    g.fillStyle = '#2a6fd0'; g.fillRect(cx + 2.6, gy - 14, 19, 2.4);
+    // makas
+    const h = Math.max(0, gy - 10 - top);
+    if (h > 2) {
+      const n = Math.max(1, Math.round(h / 14)), sh = h / n;
+      for (let k = 0; k < n; k++) {
+        const y0 = top + k * sh, y1 = y0 + sh;
+        lin(g, x + 5, y0, x + w - 5, y1, K, 2.6); lin(g, x + w - 5, y0, x + 5, y1, K, 2.6);
+        lin(g, x + 5, y0, x + w - 5, y1, '#f4c531', 1.3); lin(g, x + w - 5, y0, x + 5, y1, '#f4c531', 1.3);
+      }
+    }
+    // kasa
+    box(g, x, y, w, 15, 1.8, '#f6f7fa', K, 0.9);
+    g.fillStyle = '#2a6fd0'; g.fillRect(x + 1, y + 9, w - 2, 2.6);
+    g.fillStyle = '#1e3f8a'; g.font = '700 5px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('İKRAM', x + w / 2, y + 5);
+    hazard(g, x, y - 0.5, w, 1.6);
+    if (pl.hold > 0 || Math.abs(pl.dy) < 1e-6) circle(g, x + w - 3, y + 13, 1, '#7cff6a', null);
+  }
+  // otonom bagaj arabası: ULD konteyneri taşıyan alçak araba (konteynerin tavanı basılır); altındaki rayda gider
+  function drawDolly(g, pl, t) {
+    const x = pl.x * 16, w = pl.w * 16, y = pl.y * 16;
+    poly(g, [x + 1, y, x + w - 1, y, x + w - 1, y + 13, x + w - 7, y + 18, x + 1, y + 18], grad(g, x, 0, x + w, 0, [[0, '#d4d8de'], [1, '#9aa0aa']]), K, 0.9);
+    for (let xx = x + 6; xx < x + w - 4; xx += 6) lin(g, xx, y + 2, xx, y + 16, 'rgba(60,66,76,0.35)', 0.7);
+    box(g, x + 4, y + 4, 12, 6, 0.8, '#1e3f8a', null);
+    g.fillStyle = '#ffffff'; g.font = '700 3.6px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('AKE', x + 10, y + 7.2);
+    g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(x + 2, y + 1, w - 4, 0.8);
+    box(g, x - 2, y + 18, w + 4, 4, 1, '#3a404c', K, 0.7);
+    lin(g, x + w + 2, y + 20, x + w + 8, y + 21, K, 1.4);
+    for (const wx of [x + 6, x + w - 6]) { circle(g, wx, y + 24, 3, '#22242a', K, 0.5); circle(g, wx, y + 24, 1, '#9aa0aa', null); }
+    circle(g, x + 3, y + 20, 0.9, Math.floor(t * 3) % 2 ? '#ffb43a' : '#6a4a14', null);
+  }
+  // yolcu köprüsü (look 'koprucuk'): iskeleye bağlı körük (arkada, basılmaz) ve uçtaki kabin (tavanı basılır);
+  // kabinin altında tekerlekli ayak
+  function drawJetBridge(g, pl, t) {
+    const x = pl.x * 16, w = pl.w * 16, y = pl.y * 16, ax = (pl.anchor === undefined ? pl.a : pl.anchor) * 16, gy = (pl.ground || 12) * 16;
+    const ty = y + 7, th = 20, mid = (ax + x) / 2;
+    if (x > ax + 1) {
+      box(g, ax, ty, mid - ax + 3, th, 1, '#c4cad4', K, 0.8);
+      box(g, mid, ty + 1.5, x - mid + 1, th - 3, 1, '#d6dbe2', K, 0.8);
+      for (const [x0, x1, yy] of [[ax + 3, mid, ty + 5], [mid + 3, x, ty + 6]]) { g.fillStyle = 'rgba(120,170,210,0.7)'; g.fillRect(x0, yy, Math.max(0, x1 - x0 - 2), 5); }
+      for (let xx = ax + 8; xx < x - 2; xx += 10) lin(g, xx, ty + 1, xx, ty + th - 1, 'rgba(60,66,76,0.3)', 0.7);
+    }
+    // ayak ve tekerlekler
+    const lx = x + w * 0.4;
+    lin(g, lx, y + 26, lx, gy - 6, K, 3.6); lin(g, lx, y + 26, lx, gy - 6, '#8a929e', 1.8);
+    box(g, lx - 9, gy - 9, 18, 4, 1, '#4a505c', K, 0.6);
+    for (const wx of [lx - 5, lx + 5]) circle(g, wx, gy - 4, 3.4, '#22242a', K, 0.5);
+    // kabin
+    box(g, x, y, w, 27, 2, '#e4e8ee', K, 0.9);
+    box(g, x + w - 9, y + 4, 7, 14, 1.4, 'rgba(120,170,210,0.85)', K, 0.5);
+    g.fillStyle = '#2a2e36'; g.fillRect(x + w - 2, y + 2, 2, 23);
+    hazard(g, x, y - 0.5, w, 1.8);
+    g.fillStyle = '#1e3f8a'; g.font = '700 5px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('204', x + 12, y + 12);
+    if (Math.abs(pl.dx) > 1e-4) circle(g, x + 3, y + 23, 1, Math.floor(t * 4) % 2 ? '#ffb43a' : '#6a4a14', null);
+  }
+  // pist yaklaşma ışığı (pano sym 'pist'): direğin üstünde üç lambalı çubuk. yanıkken beyaz-sarı parlar (basılır),
+  // sönmeden önce titrer, sönükken lambalar karanlık (basılmaz)
+  function drawApproachLight(g, b, t, x, y, w) {
+    const gy = 14 * 16;
+    lin(g, x + w / 2, y + 6, x + w / 2, gy, K, 2.6); lin(g, x + w / 2, y + 6, x + w / 2, gy, '#8a929e', 1.2);
+    for (let yy = y + 20; yy < gy; yy += 14) lin(g, x + w / 2 - 3, yy, x + w / 2 + 3, yy + 6, 'rgba(90,98,110,0.7)', 0.8);
+    const warn = b.lit && b.warn && Math.floor(t * 12) % 2 === 0;
+    if (b.lit && !warn) { const gr = g.createRadialGradient(x + w / 2, y + 2, 1, x + w / 2, y + 2, 26); gr.addColorStop(0, 'rgba(255,250,210,0.55)'); gr.addColorStop(1, 'rgba(255,250,210,0)'); g.fillStyle = gr; g.fillRect(x - 12, y - 24, w + 24, 50); }
+    box(g, x, y + 1, w, 5, 1.4, b.lit ? '#4a505c' : '#2a2e36', K, 0.8);
+    for (let k = 0; k < 3; k++) {
+      const lx = x + 5 + k * (w - 10) / 2;
+      circle(g, lx, y + 0.6, 2.8, b.lit ? (warn ? '#ff8a5a' : '#fff6c8') : '#3a3e48', K, 0.5);
+      if (b.lit && !warn) circle(g, lx - 0.8, y - 0.2, 0.9, '#ffffff', null);
+    }
+    if (!b.lit) { g.save(); g.setLineDash([2, 2]); g.strokeStyle = 'rgba(255,240,180,0.35)'; g.lineWidth = 0.8; g.strokeRect(x + 0.5, y - 3, w - 1, 9); g.restore(); }
+  }
+  // e-kapı (kepenk look 'egate'): tepede kutu ve ışık (açıkken yeşil), inen kanat buzlu cam
+  function drawEgate(g, s) {
+    const x = s.x * 16, y0 = s.y0 * 16, h = (s.y1 - s.y0 + 1) * 16, down = (1 - s.k) * h;
+    box(g, x - 3, y0 - 7, 22, 7, 1.6, '#e4e8ee', K, 0.7);
+    circle(g, x + 8, y0 - 3.5, 1.6, s.k > 0.5 ? '#5aff7a' : '#ff3a2a', null);
+    if (down < 0.5) return;
+    box(g, x + 1, y0, 14, down, 1.4, 'rgba(150,200,235,0.55)', '#5a6474', 1);
+    g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(x + 3, y0 + 2, 1.4, Math.max(0, down - 4));
+    if (down > 18) { g.fillStyle = 'rgba(30,63,138,0.75)'; g.font = '700 4px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('✕', x + 8, y0 + down - 9); }
+    box(g, x + 0.5, y0 + down - 2.4, 15, 2.4, 0.8, '#5a6474', K, 0.5);
+  }
+  // bagaj sıralayıcı sütunu: üst üste bavullar; en üsttekinin etiketinde sütunun anahtarı (yüksekliği).
+  // karşılaştırılan iki sütun sarı çerçeveli, yer değiştirenler turuncu
+  const SUIT = ['#d8423a', '#2a6fd0', '#f4c531', '#3aa86a', '#9a5ad8', '#e8742a', '#2ab0c0', '#c8467a'];
+  // iki rengi karıştır (#rrggbb)
+  const mix = (a, b, f) => {
+    const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
+    return '#' + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * f).toString(16).padStart(2, '0')).join('');
+  };
+  function drawSortCol(g, pl, t) {
+    const S = pl.srt, x = pl.x * 16, w = pl.w * 16, y = pl.y * 16, bot = S.bot * 16, col = SUIT[pl.c % SUIT.length], h = S.hs[pl.c];
+    const hi = S.hi && (S.hi.a === pl.c || S.hi.b === pl.c);
+    for (let k = 0, yy = y; yy < bot; k++, yy += 16) {
+      const c = k === 0 ? col : mix(col, '#1a1a24', 0.1 + 0.08 * (k % 2));
+      box(g, x + 1, yy + 1, w - 2, 15, 2.2, c, K, 0.8);
+      g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(x + 3, yy + 2.4, w - 6, 1);
+      lin(g, x + 4, yy + 8, x + w - 4, yy + 8, 'rgba(0,0,0,0.22)', 0.8);
+      if (k > 3) break;
+    }
+    box(g, x + w / 2 - 5, y - 2.4, 10, 3.4, 1.4, '#2a2e36', K, 0.5);
+    box(g, x + 3, y + 4, 11, 8, 1, '#fff6dc', K, 0.5);
+    g.fillStyle = '#1a1a24'; g.font = '700 6.4px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(h), x + 8.5, y + 8.4);
+    if (hi) {
+      g.strokeStyle = S.hi.sw && S.hi.f > 0 ? '#ff8a2a' : '#ffe14a'; g.lineWidth = 1.6;
+      g.strokeRect(x - 0.5, y - 1, w + 1, 18);
+      poly(g, [x + w / 2 - 3, y - 9, x + w / 2 + 3, y - 9, x + w / 2, y - 4.5], '#ffe14a', K, 0.5);
+    }
+  }
+  // sıralayıcının ekranı: tavanın altında dizinin kendisi; karşılaştırılan çift sarı, sıralıyken yeşil
+  function drawSorterPanel(g, S, t) {
+    const n = S.hs.length, x0 = S.x0 * 16, w = (n - 1) * S.pitch * 16 + S.w * 16, y = 2 * 16 + 2;
+    const cell = Math.min(11, (w - 30) / n), pw = cell * n + 30, px = x0 + (w - pw) / 2;
+    lin(g, px + 6, y - 2, px + 6, y, '#5a6272', 1); lin(g, px + pw - 6, y - 2, px + pw - 6, y, '#5a6272', 1);
+    box(g, px, y, pw, 14, 2, '#10161f', K, 0.8);
+    g.font = '700 4.6px Fredoka, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillStyle = S.state === 'done' ? '#62ff86' : '#8aa4c8'; g.fillText(S.label || '', px + 4, y + 7.4);
+    // yuvaya göre sırala: o anki dizi
+    const order = S.cols.map((c) => c.c).sort((a, b) => S.slot[a] - S.slot[b]);
+    order.forEach((c, k) => {
+      const cx = px + 14 + k * cell + cell / 2, hl = S.hi && (S.hi.a === c || S.hi.b === c);
+      g.fillStyle = S.state === 'done' ? '#62ff86' : hl ? '#ffe14a' : '#d8e2f0';
+      g.font = '700 6px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText(String(S.hs[c]), cx, y + 7.6);
+    });
+  }
+  // valiz (bagaj salonunda ve güvenlikte bantlardaki koli yerine): renkli sert kabuklu, sapı ve etiketi
+  function suitcase(k) {
+    return cached('valiz:' + (k % SUIT.length), (g) => {
+      const c = SUIT[k % SUIT.length];
+      box(g, 4.4, 1.2, 7.2, 3, 1.2, 'rgba(0,0,0,0)', '#2a2e36', 1.2);
+      box(g, 0.8, 3.4, 14.4, 12, 2.4, c, K, 0.8);
+      g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(2.4, 4.8, 11.2, 0.9);
+      lin(g, 5, 4.4, 5, 14.6, 'rgba(0,0,0,0.25)', 0.7); lin(g, 11, 4.4, 11, 14.6, 'rgba(0,0,0,0.25)', 0.7);
+      box(g, 9.6, 8.2, 4, 5, 0.6, '#fff6dc', K, 0.4);
+    });
+  }
   root.BA_HAND = {
     glass, planter, turnstile, panel, rack, fanBase, drawFan, drawAir, drawHeat, drawCart, drawDoor, drawReader, coffee,
     drawTable, drawCup, drawGold, goldSlot, drawMoodBug, drawThief, drawPrince, darkTile,
@@ -1438,5 +1663,6 @@
     drawWind, drawCable, drawTrolley, drawSwing, drawRope, drawLine, drawCabin3, drawPylon,
     drawBrush, drawFoamGun, drawBubble, drawBeacon, drawBelt, crate, drawPress,
     drawFrost, drawFog, drawPaterShaft, drawPater, drawEmitter, drawCrane, drawHook, drawStop,
+    drawPlane, drawCatering, drawDolly, drawJetBridge, drawEgate, drawSortCol, drawSorterPanel, suitcase,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
