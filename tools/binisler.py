@@ -203,6 +203,23 @@ def duraklar(rd):
     return r.finish(way, props)
 
 
+def kampus(rd):
+    """13-1 Ring servisi (öğle, Ayazağa → Teknokent): kampüsün elektrikli servisi. Güvenlik bariyerinde kart okutur,
+    bariyer kalkınca kampüs yolunda hızlanır; şarj istasyonunun önünden geçer"""
+    w, R = rd['w'], 10
+    r = Room(rd, w, False, R, R)
+    r.trio(17, R, first=True)
+    s1 = 34
+    r.row(R - 5, s1 + 2, s1 + 9)               # bariyerin üstünde bekleyen çark sırası
+    r.arc(47, R, (3, 5, 6, 6, 5, 3))
+    r.trio(58, R)
+    r.row(R - 2, 66, 76, 'b', 2)
+    r.put(83, R - 4, 'X')
+    way = [[s1, R, 1.6, 1.0], [B0 - w, R, 0, 1.2]]
+    props = [{'k': 'bariyer', 'x': s1 + w + 2, 'i': 0}, {'k': 'sarj', 'x': 64}]
+    return r.finish(way, props)
+
+
 # ---------------------------------------------------------------- yukarı çıkışlar
 def tunel(rd):
     """2-1 Füniküler (Tünel, Karaköy → Beyoğlu): dik tünelde 6 satır yukarı; ortada karşıdan inen vagon"""
@@ -270,5 +287,6 @@ def asansor(rd):
 PLANS = {
     'bulvar': bulvar, 'ara_istasyon': ara_istasyon, 'deniz_alti': deniz_alti, 'isiklar': isiklar,
     'yokus_tram': yokus_tram, 'kirlar': kirlar, 'gecit': gecit, 'inis_taksi': inis_taksi, 'duraklar': duraklar,
+    'kampus': kampus,
     'tunel': tunel, 'teleferik': teleferik, 'asansor': asansor,
 }

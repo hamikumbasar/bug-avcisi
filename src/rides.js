@@ -460,6 +460,36 @@
           circle(g, bx - 1.2, by - 5.4, 0.7, '#1a1d24', null); circle(g, bx + 1.4, by - 5.4, 0.7, '#1a1d24', null);
           lin(g, bx + 3.4, by - 6, bx + 5.6, by - 9 - Math.sin(t * 7 + i) * 1.5, K, 0.9);
         }
+      } else if (pr.k === 'bariyer') {
+        // kampüs girişi: kart okuyucu, kollu bariyer ve güvenlik kulübesi; servis durup kart okutunca kol kalkar
+        const stopI = pr.i, here = wi === stopI && dwell, passed = wi > stopI;
+        const u = here ? clamp01(1 - tr.dw / (tr.way[stopI].dw || 1)) : 0;
+        const a = passed ? 1.25 : here ? 1.25 * clamp01((u - 0.45) / 0.4) : 0, okLit = passed || (here && u > 0.3);
+        lin(g, px - 8, ground - 2, px - 8, ground - 24, K, 2.4); lin(g, px - 8, ground - 2, px - 8, ground - 24, '#8d96a4', 1.1);
+        box(g, px - 12, ground - 33, 8, 10, 1.4, '#1a1d24', K, 0.5);
+        rect(g, px - 10.4, ground - 31.4, 4.8, 3, okLit ? '#7cff6a' : '#ff4a3a');
+        if (here && u < 0.45) { const gr = g.createRadialGradient(px - 8, ground - 29, 0.5, px - 8, ground - 29, 10); gr.addColorStop(0, 'rgba(120,200,255,0.55)'); gr.addColorStop(1, 'rgba(120,200,255,0)'); g.fillStyle = gr; g.fillRect(px - 18, ground - 39, 20, 20); }
+        box(g, px - 1, ground - 24, 8, 22, 1.4, '#e8ecf2', K, 0.7);
+        rect(g, px, ground - 14, 6, 2, '#e8352a');
+        g.save(); g.translate(px + 3, ground - 20); g.rotate(-a);
+        rect(g, 0, -1.6, 56, 3.2, '#f2f2f2');
+        for (let k = 0; k < 5; k++) rect(g, 5 + k * 11, -1.6, 5.5, 3.2, '#e8352a');
+        g.restore();
+        box(g, px + 62, ground - 44, 28, 42, 2, '#dfe6ee', K, 0.8);
+        rect(g, px + 65, ground - 38, 22, 12, 'rgba(150,200,235,0.85)');
+        box(g, px + 60, ground - 50, 32, 7, 1.4, rd.col, K, 0.6);
+        txt(g, 'GÜVENLİK', px + 76, ground - 46.4, 3.8, '#ffffff');
+      } else if (pr.k === 'sarj') {
+        // elektrikli servisin şarj istasyonu: güneş paneli saçağı, ekranında dolan pil, yere sarkan kablo
+        box(g, px - 30, ground - 72, 60, 5, 1.2, '#2b3a55', K, 0.6);
+        for (let k = 0; k < 5; k++) rect(g, px - 28 + k * 11.6, ground - 71, 10, 3, '#3d5a8a');
+        lin(g, px - 26, ground - 67, px - 26, ground - 2, '#8d96a4', 1.6); lin(g, px + 26, ground - 67, px + 26, ground - 2, '#8d96a4', 1.6);
+        box(g, px - 7, ground - 38, 14, 36, 2.4, '#eef2f6', K, 0.7);
+        box(g, px - 5, ground - 34, 10, 9, 1.2, '#10151f', K, 0.4);
+        const n = Math.floor(t * 2) % 4;
+        for (let k = 0; k <= n; k++) rect(g, px - 3.6 + k * 2, ground - 31.6, 1.4, 4.2, '#7cff6a');
+        g.strokeStyle = K; g.lineWidth = 1.4; g.beginPath(); g.moveTo(px + 7, ground - 20); g.quadraticCurveTo(px + 16, ground - 4, px + 10, ground - 2); g.stroke();
+        txt(g, 'ŞARJ', px, ground - 43, 4.4, rd.col);
       } else if (pr.k === 'pylon') {
         // halat direği: kafes gövde, üstte makara kolu; halat direğin tepesinden geçer
         const ty = way.length ? cableAt(rd, tr, r, pr.x + 0) : y0 + 5 * TS;

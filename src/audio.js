@@ -257,6 +257,9 @@
       lead: 'C5 . C5 Eb5 . G5 . Eb5 | C5 . Ab4 . C5 . Eb5 . | D5 . F5 . Bb5 . F5 D5 | D5 - B4 . G4 - . . | C6 . G5 . Eb5 . G5 C6 | Ab5 . Eb5 . C5 . Eb5 Ab5 | F5 . Ab5 . C6 . Ab5 F5 | G5 - D5 . B4 - . .' },
     atasehir: { bpm: 150, chords: 'Bm G D A Bm G Em F#', drums: 'k.hsk.hsk.hsk.hh',
       lead: 'B4 . D5 F#5 B5 . F#5 D5 | G5 . F#5 . D5 . B4 . | A4 . D5 F#5 A5 . F#5 D5 | C#5 - E5 . A5 - . . | B5 . A5 . F#5 . D5 F#5 | G5 - B5 . D6 - B5 . | E5 . G5 . B5 . A5 G5 | F#5 - A#5 . C#6 - . .' },
+    // Teknokent: öğle, Ar-Ge kampüsü; parlak Si bemol majör, Lidya renkli II (Do majör), test bip'i gibi kısa notalar
+    teknokent: { bpm: 154, chords: 'Bb C Gm Eb Bb C Eb F', drums: 'k.h.s.hkk.h.s.hs',
+      lead: 'F5 . Bb5 . D6 . C6 Bb5 | G5 - E5 . C5 . G5 . | D5 . G5 . Bb5 . A5 G5 | G5 - Eb5 . Bb4 - . . | F5 . Bb5 . D6 . F6 D6 | E6 - C6 . G5 . E5 . | G5 . Bb5 . Eb6 . D6 C6 | A5 - - . F5 . C5 .' },
     umraniye: { bpm: 140, chords: 'G D Em C G D C D', drums: 'k.h.s.h.k.h.s.hh',
       lead: 'G4 . B4 . D5 . G5 . | F#5 - E5 D5 A4 . D5 . | E5 . G5 . B5 . A5 G5 | E5 - D5 C5 G4 - . . | B4 . D5 . G5 . B5 . | A5 - F#5 . D5 . A5 . | G5 . E5 . C5 . E5 G5 | F#5 - A5 . D6 - . .' },
     boss: { bpm: 172, chords: 'Dm Dm Bb A Dm Dm Bb A', drums: 'kkhskkhskkhskkss',
@@ -267,7 +270,7 @@
       lead: 'C5 - F5 . A5 - G5 F5 | E5 - G5 . C6 - . . | D5 - F5 . A5 - G5 F5 | F5 - D5 . Bb4 - . . | C5 - F5 . A5 - C6 . | Bb5 - A5 . G5 - E5 . | D5 . E5 . F5 . G5 . | F5 - - - . . . .' },
   };
   // dünya sırasıyla şarkılar (v2.0)
-  const WORLD_SONG = ['maslak', 'tunel', 'sisli', 'uskudar', 'atasehir', 'sarnic', 'eyup', 'kopru', 'sile', 'sanayi', 'camlica', 'umraniye'];
+  const WORLD_SONG = ['maslak', 'tunel', 'sisli', 'uskudar', 'atasehir', 'sarnic', 'eyup', 'kopru', 'sile', 'sanayi', 'camlica', 'umraniye', 'teknokent'];
   // akor: kök + nitelik. Eskiler (C, Am) üçlü verir; alternatif şarkılar için 7'li ve sus akorlar da okunur
   // (Am7, Fmaj7, Dm9, E7, Bm7b5, Esus4). İlk üç nota her zaman kök, üçlü (ya da sus), beşli: bas ve arpej onlara bakar.
   function chordNotes(ch) {
@@ -639,8 +642,12 @@
     finans: { beds: [['city', 0.09], ['wind', 0.05], ['hum', 0.03]], events: [['car', 5], ['ding', 11], ['step', 7]] },
     veri: { beds: [['hum', 0.2], ['wind', 0.03]], events: [['beep', 1.8], ['keys', 11]] },
     kontrol: { beds: [['hum', 0.1], ['murmur', 0.03]], events: [['beep', 2.2], ['keys', 5], ['ding', 12]] },
+    // Teknokent: öğle arasında kampüs (kuşlar, sohbet, uzaktan Maslak), derleme hattının bantları, test laboratuvarı
+    kampus: { beds: [['city', 0.06], ['wind', 0.05]], events: [['bird', 3.5], ['talk', 6], ['step', 5], ['ding', 14]] },
+    derleme: { beds: [['hum', 0.1], ['engine', 0.03]], events: [['clack', 2.6], ['beep', 4.5], ['creak', 9]] },
+    testlab: { beds: [['hum', 0.12], ['wind', 0.07]], events: [['beep', 2.4], ['keys', 8], ['creak', 10]] },
   };
-  const WORLD_AMB = ['plaza', 'karakoy', 'sisli', 'uskudar', 'finans', 'sarnic', 'kopru', 'balat', 'sile', 'imes', 'camlica', 'mahalle'];
+  const WORLD_AMB = ['plaza', 'karakoy', 'sisli', 'uskudar', 'finans', 'sarnic', 'kopru', 'balat', 'sile', 'imes', 'camlica', 'mahalle', 'kampus'];
   // bölümün çizimi ('yer') → şehir sesi; bölüm 'ses' ile değiştirebilir
   const AMB_OF = {
     asansor: 'asansor', balatGece: 'balat', benzin: 'benzin',
@@ -649,7 +656,7 @@
     kontrol: 'kontrol', kopruGece: 'kopru', kopruTepe: 'tepe', maslak: 'plaza', mecidiyekoy: 'sisli', medusa: 'sarnic',
     mesaiSonu: 'mesai', plazaLobi: 'lobi', sahil: 'uskudar', sarnic: 'sarnic', sileYol: 'sile', sunucu: 'sunucu',
     teleferik: 'teleferik', tepe: 'eyupTepe', toplanti: 'ofis', tunel: 'tunel', umraniyeCarsi: 'mahalle', umraniyeSafak: 'mahalle', veri: 'veri', yayin: 'yayin',
-    yeniPlazalar: 'plazadis',
+    yeniPlazalar: 'plazadis', kampus: 'kampus', derleme: 'derleme', testlab: 'testlab',
   };
   const placeAmb = (L) => (L && (L.ses || AMB_OF[L.yer])) || 'plaza';
   function stopAmbient(fade) {

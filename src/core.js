@@ -543,7 +543,8 @@
       G.decor.push({ k: 'direk', x: o.x, y: o.y });   // teleferik direği (kolu haritada katı karo)
     } else if (o.k === 'teleferik') {
       // teleferik hattı: kabinler aralıklarla bir istasyondan öbürüne gider; varış istasyonunda kaybolup baştan çıkar
-      const L = Math.hypot(o.x1 - o.x0, o.y1 - o.y0), ln = { x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y1, L, v: o.v || 2, n: o.n || 3, w: o.w || 3, cabins: [] };
+      // look: 'drone' (Teknokent): halatsız teslimat dronları; kalkış halkasında belirir, şarj yuvasına girip kaybolur
+      const L = Math.hypot(o.x1 - o.x0, o.y1 - o.y0), ln = { x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y1, L, v: o.v || 2, n: o.n || 3, w: o.w || 3, cabins: [], look: o.look || null };
       for (let k = 0; k < ln.n; k++) {
         const cb = { kind: 'cabin', s: (L * k) / ln.n + (o.s0 || 0), x: 0, y: 0, w: ln.w, h: 0.5, tx: 0, ty: 0, dx: 0, dy: 0, line: ln, a: 0, b: 0 };
         ln.cabins.push(cb); G.plats.push(cb);
@@ -2617,17 +2618,21 @@
       case 'glitch': {
         if (b.state === 'hide') {
           if (b.st > 0.45) {
-            // yeni yer: arenada durulabilen herhangi bir yüzey (zemin, raf, basamak)
+            // yeni yer: arenada durulabilen herhangi bir yüzey (zemin, raf, basamak). Heisenbug arkanda belirir:
+            // oyuncunun baktığı yönün tersindeki yerler önce (yoksa herhangi biri)
             const spots = b.spots || (b.spots = arenaSpots(G, b.w));
+            const back = spots.filter((q) => (q[0] + 0.5 - pcx) * (p.face || 1) < -2.5), pool = back.length ? back : spots;
             let s = [(b.L + b.R) / 2 - 0.6, 12], tries = 0;
-            if (spots.length) do { s = spots[Math.floor(G.rand() * spots.length)]; tries++; } while (tries < 8 && Math.abs(s[0] - pcx) < 2.5);
+            if (pool.length) do { s = pool[Math.floor(G.rand() * pool.length)]; tries++; } while (tries < 8 && Math.abs(s[0] - pcx) < 2.5);
             b.x = s[0] + (Math.ceil(b.w) - b.w) / 2; b.y = s[1] - b.h; set('appear'); ev(G, 'glitch');
           }
         } else if (b.state === 'appear') {
           if (b.st > 0.45) { set('go'); b.shotN = 0; }
         } else if (b.state === 'go') {
           b.face = toward;
-          if (b.st > 0.35 + b.shotN * (0.42 - anger * 0.12) && b.shotN < 3) {
+          // gözlenen hata uslu durur: oyuncu ona dönük bakarken ateş etmez, sırtını dönünce ateşler
+          b.watched = (bcx - pcx) * (p.face || 1) > 0;
+          if (!b.watched && b.st > 0.35 + b.shotN * (0.42 - anger * 0.12) && b.shotN < 3) {
             b.shotN++;
             const dx = pcx - bcx, dy = (p.y + p.h / 2) - (b.y + b.h / 2), d = Math.hypot(dx, dy) || 1, sp = 6 + anger * 2;
             bshot(G, { kind: 'pixel', x: bcx - 0.2, y: b.y + b.h / 2 - 0.2, w: 0.4, h: 0.4, vx: dx / d * sp, vy: dy / d * sp, life: 3 });

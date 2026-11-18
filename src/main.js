@@ -200,8 +200,12 @@
   const NW = WORLDS.length, NL = LEVELS.length;
   // ana yol: üstü olmayan bölümler, yani teknik bölümler. Geçmiş temalı bölümler binişlerin ve iç kapıların altında
   // (alt kat): oraya inilir, bitince inilen yere dönülür.
-  const MAIN = LEVELS.map((L, i) => i).filter((i) => LEVELS[i].ust == null);
+  // dünyanın ana yoldaki sırası (akis): sonradan eklenen dünyalar araya girer (Teknokent Maslak'tan sonra, 0.5)
+  const AKIS = (wi) => (WORLDS[wi] && WORLDS[wi].akis != null ? WORLDS[wi].akis : wi);
+  const MAIN = LEVELS.map((L, i) => i).filter((i) => LEVELS[i].ust == null)
+    .sort((a, b) => AKIS(LEVELS[a].world - 1) - AKIS(LEVELS[b].world - 1) || a - b);
   const MAIN_W = [...new Set(MAIN.map((i) => LEVELS[i].world - 1))];       // ana yolun dünyaları, sırasıyla
+  const flowW = (w) => MAIN_W.indexOf(w - 1);                               // dünya numarasının ana yoldaki yeri (yoksa -1)
   const lvAt = (w, s) => (w - 1) * 3 + (s - 1);
   // hikâye sahneleri bölümün sonunda oynar: ana yolda dünyanın son bölümünden sonra, geçmişte semtin en dip bölümünden
   // sonra (yukarı dönmeden önce). 12-3'ten sonra 'son'.
@@ -269,8 +273,9 @@
   // kayıt sürümü 8 (v2.5, alt kat): ana yol yalnız teknik dünyalardan geçer. Kaydedilmiş ilerleme geçmiş bir dünyayı
   // gösteriyorsa ondan sonraki ilk ana dünyaya taşınır; parçalar, altın çarklar ve rekor kalır
   if (store.get('ba-kayit-surum', 1) < 8) {
+    // eski ilerleme eski sıradaki dünya numarasıdır (akis = numara - 1): o sıradan sonraki ilk ana dünya
     const pr = store.get('ba-ilerleme', 1), mw = MAIN_W.map((w) => w + 1);
-    store.set('ba-ilerleme', mw.find((w) => w >= pr) || mw[mw.length - 1]); store.set('ba-kayit-surum', 8);
+    store.set('ba-ilerleme', mw.find((w) => AKIS(w - 1) >= pr - 1) || mw[mw.length - 1]); store.set('ba-kayit-surum', 8);
   }
   const app = {
     screen: 'title', menu: 0, menuItems: [], t: 0, S: null, G: null, introT: 0, overT: 0, endT: 0,
@@ -526,7 +531,7 @@
         } else {
           app.S.stage = next;
           const w = LEVELS[next].world;
-          if (w > app.progress) { app.progress = w; store.set('ba-ilerleme', w); }
+          if (flowW(w) > flowW(app.progress)) { app.progress = w; store.set('ba-ilerleme', w); }
           if (after && ST.has(after)) toBlue(() => playStory(after, toIntro, SCREEN_RGB));
           else toIntro();
         }
@@ -1213,7 +1218,8 @@
     const cx = (b.x + b.w / 2) * TS, by = (b.y + b.h) * TS + (b.kind === 'spam' ? 3 : 0);
     let shakeX = 0;
     if (b.kind === 'kralbug' && b.state === 'go' && b.st > 1.5) shakeX = Math.floor(app.t * 30) % 2 ? 1 : -1;
-    const o = { face: b.face || -1, hurt: false, tired: b.kind === 'ddos' && b.state === 'tired', dive: b.kind === 'marti' && b.state === 'dive' };
+    const o = { face: b.face || -1, hurt: false, tired: b.kind === 'ddos' && b.state === 'tired', dive: b.kind === 'marti' && b.state === 'dive',
+      watched: b.kind === 'glitch' && b.state === 'go' && !!b.watched };
     if (b.crownT !== undefined) { const k = (b.t - b.crownT) / 0.5; if (k >= 0 && k < 1) o.crownUp = Math.sin(k * Math.PI); }
     ctx.save();
     if (b.dead) { const my = by - b.h * TS / 2; ctx.translate(0, my); ctx.scale(1, -1); ctx.translate(0, -my); }
@@ -1654,10 +1660,11 @@
     if (Math.floor(app.t * 2) % 2) text(it.scene ? 'İZLEMEK İÇİN Z' : 'BAŞLAMAK İÇİN Z', VW / 2, 222, '#f4c531', 6.6, 'center', null);
   }
   // ---------- İstanbul yol haritası: Maslak'tan Ümraniye'ye ----------
-  // dünyaların haritadaki yerleri (kutuya göre 0..1, v2.0 sırası): Maslak, Tünel (Karaköy, Haliç'in ağzında kuzey kıyı),
-  // Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp, Şile, Sanayi (Dudullu), Çamlıca, Ümraniye.
+  // dünyaların haritadaki yerleri (kutuya göre 0..1, dünya numarasıyla): Maslak, Tünel (Karaköy, Haliç'in ağzında kuzey
+  // kıyı), Şişli, Üsküdar, Ataşehir, Yerebatan, Köprü, Eyüp, Şile, Sanayi (Dudullu), Çamlıca, Ümraniye, Teknokent.
   // Şile haritanın çok doğusunda kalır: Karadeniz kıyısında kenarda, yön okuyla.
-  const ROUTE = [[0.46, 0.22], [0.505, 0.64], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.36, 0.58], [0.635, 0.46], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6]];
+  const ROUTE = [[0.46, 0.22], [0.505, 0.64], [0.49, 0.40], [0.655, 0.71], [0.87, 0.76], [0.515, 0.775], [0.36, 0.58], [0.635, 0.46], [0.955, 0.17], [0.92, 0.5], [0.76, 0.655], [0.85, 0.6],
+    [0.34, 0.15]];   // 13: Teknokent (Ayazağa, Maslak'ın kuzeybatısı; Maslak yazısının üstünde kalır)
   const W_SILE = 8, W_CAMLICA = 10, W_HOME = 11;
   const STRAIT = [[0.67, -0.02], [0.69, 0.12], [0.63, 0.28], [0.645, 0.4], [0.625, 0.5], [0.605, 0.62], [0.585, 0.72], [0.575, 0.84]];
   const mapCache = ART.cache();

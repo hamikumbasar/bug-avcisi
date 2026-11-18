@@ -592,16 +592,22 @@
         break;
       }
       case 'glitch': {
-        const r = rng(Math.floor(t * 12) * 977 + 3);
+        // Heisenbug: piksel piksel bozuk bir figür. Gözlenirken (o.watched) uslanır: renkleri durulur, titremesi azalır,
+        // gözleri masum masum kırpışır; sırtını dönünce yeniden bozulur
+        const calm = !!o.watched, r = rng(Math.floor(t * (calm ? 4 : 12)) * 977 + 3);
         const shape = ['....xxxx....', '...xxxxxx...', '...xxxxxx...', '...xx..xx...', '....xxxx....', '..xxxxxxxx..', '.xxxxxxxxxx.', '.xx.xxxx.xx.', '.xx.xxxx.xx.', '....xxxx....', '...xx..xx...', '...xx..xx...', '..xxx..xxx..'];
-        const cols = ['#ff3a6a', '#3ae0ff', '#7cff6a', '#ffffff', '#9a4fd0'];
+        const cols = calm ? ['#e8ecf4', '#d4dcea', '#c4ccdc'] : ['#ff3a6a', '#3ae0ff', '#7cff6a', '#ffffff', '#9a4fd0'];
         for (let y = 0; y < shape.length; y++) for (let x = 0; x < 12; x++) {
           if (shape[y][x] !== 'x') continue;
-          const off = r() < 0.18 ? (r() < 0.5 ? -2 : 2) : 0;
+          const off = r() < (calm ? 0.03 : 0.18) ? (r() < 0.5 ? -2 : 2) : 0;
           g.fillStyle = cols[Math.floor(r() * cols.length)];
           g.fillRect(-12 + x * 2 + off, -28 + y * 2.1, 2.05, 2.15);
         }
-        g.globalAlpha = 0.5; g.fillStyle = '#ff3a6a'; g.fillRect(-13, -28 + r() * 26, 26, 0.8); g.fillStyle = '#3ae0ff'; g.fillRect(-13, -28 + r() * 26, 26, 0.8); g.globalAlpha = 1;
+        if (calm) {
+          const blink = Math.floor(t * 3) % 5 === 0;
+          g.fillStyle = '#2a2e3a';
+          for (const ex of [-4, 2]) g.fillRect(ex, -21.4, 2, blink ? 0.6 : 2);
+        } else { g.globalAlpha = 0.5; g.fillStyle = '#ff3a6a'; g.fillRect(-13, -28 + r() * 26, 26, 0.8); g.fillStyle = '#3ae0ff'; g.fillRect(-13, -28 + r() * 26, 26, 0.8); g.globalAlpha = 1; }
         break;
       }
       case 'spagetti': {
@@ -747,7 +753,7 @@
     fener: 4, finans: 18, halatlarGece: 14, imes: 17, iskeleAksam: 12, istiklal: 3, kadosan: 17, karakoy: 3, karanlikSu: 4, kontrol: 20,
     kopruGece: 6, kopruTepe: 14, maslak: 0, mecidiyekoy: 0, medusa: 4, mesaiSonu: 10, plazaLobi: 10, sahil: 1,
     sarnic: 4, sileYol: 6, sunucu: 11, teleferik: 5, tunel: 13, tepe: 5, toplanti: 10, umraniyeCarsi: 16, umraniyeSafak: 16, veri: 19, yayin: 8,
-    yeniPlazalar: 0,
+    yeniPlazalar: 0, kampus: 0, derleme: 17, testlab: 10,
   };
   const WATER_OF = {
     sarnic: '#0f4a50', medusa: '#0e5a58', karanlikSu: '#081c22', iskeleAksam: '#4a6a9a', sahil: '#4a4a86', kopruGece: '#141e48', fener: '#1a2a44',
@@ -1447,7 +1453,8 @@
 
   // ---------------- hatıra parçaları (her dünyadan bir tane) ----------------
   // v2.3: her dünyanın parçası o dünyada şehri çalışır tutanlardan birine aittir (Maslak'tan Ümraniye'ye sırayla)
-  const PIECES = ['cekcek', 'jeton', 'anahtar', 'palamar', 'sigorta', 'ampul', 'cay', 'firca', 'elfeneri', 'talas', 'radyo', 'ekmek'];
+  const PIECES = ['cekcek', 'jeton', 'anahtar', 'palamar', 'sigorta', 'ampul', 'cay', 'firca', 'elfeneri', 'talas', 'radyo', 'ekmek',
+    'cagri'];
   // buhar: iki ince kıvrım (çay ve ekmek)
   function steam(g, y, t) {
     g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 0.5;
@@ -1474,6 +1481,20 @@
         g.restore();
         circle(g, 3.6, -5.4, 0.9, 'rgba(160,220,255,0.9)', K, 0.4); circle(g, 5.6, -2.8, 0.6, 'rgba(160,220,255,0.9)', K, 0.3);
         glint(g, -5.4, -8.4, 2.2 + Math.sin(t * 3) * 0.5, 0.95);
+        break;
+      case 'cagri':
+        // çağrı cihazı (Teknokent'in nöbetçi mühendisi: gece yarısı sistem çökünce o kalkar): siyah gövde, yeşil ekranda
+        // tek satır, yanıp sönen kırmızı ışık, üstte kemer klipsi
+        g.save(); g.rotate(-0.14);
+        box(g, -2.8, -7, 5.6, 2.4, 0.6, '#2a2e36', K, 0.5);
+        box(g, -7, -5, 14, 10.4, 2.2, grad(g, 0, -5, 0, 5, [[0, '#454a56'], [1, '#14161c']]), K, 0.8);
+        box(g, -5.6, -3.4, 8.8, 4.6, 0.8, grad(g, -5, -3, 3, 1, [[0, '#c4f09a'], [1, '#7ab85a']]), K, 0.5);
+        for (let k = 0; k < 4; k++) rect(g, -4.7 + k * 1.95, -2, 1.2, 1.8, 'rgba(30,60,20,0.8)');
+        circle(g, 5, -2.4, 0.95, Math.floor(t * 2.5) % 2 ? '#ff4a3a' : '#5a1a14', K, 0.3);
+        for (const x of [-4, -1, 2]) box(g, x, 2.4, 2.2, 1.5, 0.5, '#6a707c', K, 0.3);
+        rect(g, -6.2, -4.2, 0.6, 7.6, 'rgba(255,255,255,0.18)');
+        g.restore();
+        if (Math.floor(t * 2.5) % 2) glint(g, 6.8, -6.2, 1.9, 0.85);
         break;
       case 'jeton':
         // eski Tünel jetonu (ara4'ün operatörü): pirinç, iç halka, kabartma yokuşta vagon

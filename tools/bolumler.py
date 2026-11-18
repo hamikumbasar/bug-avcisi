@@ -46,9 +46,10 @@ import sile  # noqa: E402  Şile
 import sanayi  # noqa: E402  Sanayi
 import camlica  # noqa: E402  Çamlıca
 import umraniye  # noqa: E402  Ümraniye
+import teknokent  # noqa: E402  Teknokent (Maslak'ın Ar-Ge kampüsü; ana yolda Maslak'tan sonra)
 import binisler as BIN  # noqa: E402  bonus binişlerinin odaları
 HAND = {0: maslak, 1: karakoy, 2: sisli, 3: uskudar, 4: atasehir, 5: yerebatan, 6: eyup, 7: kopru, 8: sile, 9: sanayi, 10: camlica,
-        11: umraniye}   # elle tasarlanan dünyalar; öteki dünyalar üretilir
+        11: umraniye, 12: teknokent}   # elle tasarlanan dünyalar; öteki dünyalar üretilir
 
 H = 14
 # v2.0: iki katmanlı İstanbul. Yukarısı bugünün şehri (Maslak, Şişli, Ataşehir, Köprü, Çamlıca), aşağısı eski İstanbul
@@ -92,6 +93,10 @@ WORLDS = [
     {'name': 'Ümraniye', 'sub': 'Ev', 'enemies': 'esvmo', 'boss': 'teknikborc', 'boss_name': 'Teknik Borç', 'seed': 10, 'dpos': 10, 'gun': 1,
      'saat': ['safak', 'sabah', 'sabah'], 'yer': ['umraniyeSafak', 'yeniPlazalar', 'cati'],
      'sections': ['Çarşı', 'Yeni Plazalar', 'Çatı']},
+    # 13. dünya (v2.5): sonradan eklendi, ana yolda Maslak'tan hemen sonra gelir (akis 0.5)
+    {'name': 'Teknokent', 'sub': 'Ar-Ge kampüsü', 'enemies': 'eso', 'boss': 'glitch', 'boss_name': 'Heisenbug', 'seed': 17, 'dpos': 0.6,
+     'akis': 0.5, 'saat': ['ogle', 'ogle', 'ogle'], 'yer': ['kampus', 'derleme', 'testlab'],
+     'sections': ['Kampüs', 'Derleme Hattı', 'Test Laboratuvarı']},
 ]
 DSPAN = 32   # zorluk ölçeği: ilk 11 dünyanın 33 bölümü (0 → 1)
 
@@ -241,6 +246,11 @@ PLACES = [
         {'parts': ['flat', 'awnings', 'blocks', 'blocks', 'group', 'stairs', 'gap', 'step'], 'ride': ride('minibus', '', '#1fb5ad', 'KISIKLI', 'ÜMRANİYE', plan='duraklar'), 'vert': ['descent', 'climb']},
         {'parts': ['flat', 'blocks', 'pillars', 'vertical', 'gap', 'stairs', 'group', 'blockgap'], 'ride': ride('elevator', '', '#3a8ad0', 'ZEMİN', 'TERAS', plan='asansor'), 'vert': ['climb', 'descent']},
         {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group']},
+    ],
+    [  # Teknokent: kampüsün teslimat dronları, derleme hattı, test laboratuvarı (elle tasarlanır)
+        {'parts': ['flat', 'blocks', 'gap', 'step', 'pillars', 'stairs', 'group', 'moving'], 'ride': ride('minibus', '', '#2a8fd6', 'AYAZAĞA', 'TEKNOKENT', plan='kampus'), 'vert': ['climb', 'descent']},
+        {'parts': ['flat', 'blocks', 'pillars', 'stairs', 'group', 'gap', 'moving', 'blockgap'], 'ceil': 2, 'vert': ['climb', 'climb']},
+        {'parts': ['flat', 'spikes', 'loop', 'pillars', 'moving', 'blocks', 'gap', 'group'], 'ceil': 2},
     ],
 ]
 
@@ -1025,7 +1035,8 @@ def main():
         while 'ust' in levels[c]:
             assert c not in seen, f'{i}: alt kat döngüsü'
             seen.add(c); c = levels[c]['ust']
-    worlds = [{'name': W['name'], 'sub': W['sub']} for W in WORLDS]
+    # akis: dünyanın ana yoldaki sırası (yoksa dizindeki sırası); sonradan eklenen dünyalar araya girer
+    worlds = [{'name': W['name'], 'sub': W['sub'], 'akis': W.get('akis', i)} for i, W in enumerate(WORLDS)]
     out = Path(__file__).resolve().parent.parent / 'src' / 'levels.js'
     body = ',\n'.join('  ' + json.dumps(lv, ensure_ascii=False) for lv in levels)
     out.write_text(f'// Bug Avcısı: İstanbul — {len(levels)} bölüm. Otomatik üretildi: python3 tools/bolumler.py\n'

@@ -1,13 +1,15 @@
 // Bug Avcısı: İstanbul — v2.0 mekânları. Yeni dünyalar eski çizimlerin başka ışıktaki hâlleriyle kurulur
 // (SC.at: aynı çizim başka bir saatte); yalnız gerekenler yeni çizilir: plaza lobisi, Eyüp'ün teleferiği ve tepesi,
-// Şile yolu, benzin istasyonu, Şile Feneri, DES'in depo rafları, Kadosan'ın dükkân sırası ve Ümraniye'de çatılar.
+// Şile yolu, benzin istasyonu, Şile Feneri, DES'in depo rafları, Kadosan'ın dükkân sırası, Ümraniye'de çatılar ve
+// Teknokent (v2.5): kampüs, derleme hattı, test laboratuvarı.
 // Katmanlar 512 mantıksal piksel genişliğinde, kenarlardan kesintisiz tekrarlanır; zemin çizgisi y=214.
 (function (root) {
   'use strict';
   const A = root.BA_ART, SC = root.BA_SCENE;
   const { lin, rng } = A;
   const { pen, mix, ferry, seagull, maidensTower } = SC;
-  const { B, C, E, P, rect, archWin, hillMosque, bridge, house, hillsY, hills, hillHouses, cloud, glassTower, homeTower, camlicaTower, fistikCami } = SC.kit;
+  const { B, C, E, P, rect, archWin, hillMosque, bridge, house, hillsY, hills, hillHouses, cloud, glassTower, homeTower, camlicaTower, fistikCami,
+    tree, cinar } = SC.kit;
   const { grad, glow, skyGrad, stars, lamp, rain } = SC.pk;
   const TAU = Math.PI * 2, W = 512;
   const DR = SC.DRAW;
@@ -587,6 +589,196 @@
     },
   };
 
+  // ================= 13 TEKNOKENT (öğle) =================
+  // Ar-Ge binası: cam gövde, beyaz döşeme bantları, dikey terrakota güneş kırıcılar; çatıda güneş panelleri
+  function argeBlock(g, x, by, w, h, o) {
+    o = o || {};
+    const top = by - h;
+    g.fillStyle = grad(g, x, 0, x + w, 0, [[0, o.g0 || '#9ccbe6'], [1, o.g1 || '#5c9ccc']]); g.fillRect(x, top, w, h);
+    g.fillStyle = 'rgba(255,255,255,0.2)'; g.beginPath(); g.moveTo(x + w * 0.12, by); g.lineTo(x + w * 0.32, by); g.lineTo(x + w * 0.62, top); g.lineTo(x + w * 0.42, top); g.closePath(); g.fill();
+    for (let y = top; y < by; y += 13) rect(g, x - 1, y, w + 2, 2.6, o.slab || '#f4f4f0');
+    if (o.fin) for (let xx = x + 3; xx < x + w - 2; xx += 6) { rect(g, xx, top + 2.6, 2, h - 2.6, o.fin); rect(g, xx + 2, top + 2.6, 0.6, h - 2.6, 'rgba(0,0,0,0.12)'); }
+    rect(g, x - 2, top - 3, w + 4, 3, '#e2e2dc');
+    if (o.solar) for (let k = 0; k + 12 <= w; k += 14) P(g, [x + 2 + k, top - 3, x + 13 + k, top - 3, x + 11 + k, top - 9, x + 4 + k, top - 9], '#2c4c7c');
+  }
+  // 13-1 Kampüs: öğle güneşinde Ar-Ge binaları; arkada pus içinde Maslak'ın kuleleri; önde çim, çınarlar, bisiklet
+  // parkı, bina numarası totemi, dron pisti ve güneş paneli saçaklı bank
+  DR.kampus = {
+    sky: SC.skyOf('ogle', { clouds: [[80, 40, 1, 'rgba(255,255,255,0.92)'], [330, 26, 1.2, 'rgba(255,255,255,0.88)'], [470, 58, 0.7, 'rgba(255,255,255,0.8)']] }),
+    far(g) {
+      pen(null);
+      for (const [x, w, h, k] of [[18, 16, 104, 1], [40, 12, 76, 0], [286, 20, 118, 0], [312, 12, 84, 1], [448, 18, 96, 0]]) {
+        B(g, x, 188 - h, w, h, 0, '#bcd4e6');
+        for (let y = 188 - h + 4; y < 188; y += 6) rect(g, x + 1, y, w - 2, 0.7, 'rgba(255,255,255,0.5)');
+        if (k) P(g, [x, 188 - h, x + w, 188 - h, x + w / 2, 188 - h - 12], '#c4d8e8');
+      }
+      g.fillStyle = '#b4d698'; g.beginPath(); g.moveTo(0, 240);
+      for (let x = 0; x <= W; x += 8) g.lineTo(x, 190 + Math.sin(x / 41) * 2.2);
+      g.lineTo(W, 240); g.closePath(); g.fill();
+      argeBlock(g, 56, 198, 132, 66, { fin: '#c8643a', solar: true });
+      // inovasyon merkezi: eğik yeşil çatılı cam blok; yanındaki alçak bloğa cam köprüyle bağlı
+      argeBlock(g, 222, 198, 68, 92, { g0: '#a8d4ec', g1: '#6aa8d4' });
+      P(g, [218, 106, 294, 96, 294, 110, 218, 110], '#6a9a4a'); rect(g, 218, 109, 76, 2, '#4a7a34');
+      argeBlock(g, 334, 198, 156, 50, { fin: '#e8e8e2', solar: true });
+      B(g, 290, 160, 44, 10, 1, 'rgba(170,215,240,0.9)'); rect(g, 290, 160, 44, 1.4, '#f4f4f0'); rect(g, 290, 168.6, 44, 1.4, '#f4f4f0');
+      const r = rng(1301);
+      for (let x = 6; x < W; x += 22 + r() * 18) tree(g, x, 200, 0.9 + r() * 0.4);
+    },
+    near(g) {
+      pen('rgba(40,50,60,0.55)', 0.5);
+      B(g, 0, 205, W, 9, 0, '#6aa458'); rect(g, 0, 205, W, 2, '#8ac270');
+      cinar(g, 34, 214, 0.86, { seed: 1311 }); cinar(g, 292, 214, 0.95, { seed: 1312 });
+      // bisiklet parkı
+      for (let k = 0; k < 4; k++) { g.strokeStyle = '#7a8494'; g.lineWidth = 1.2; g.beginPath(); g.arc(98 + k * 12, 214, 5, Math.PI, 0); g.stroke(); }
+      for (const [bx, col] of [[96, '#e2483a'], [120, '#2a8fd6']]) {
+        g.strokeStyle = '#2a2e36'; g.lineWidth = 0.9;
+        for (const wx of [bx - 6, bx + 6]) { g.beginPath(); g.arc(wx, 209.4, 4.4, 0, TAU); g.stroke(); }
+        lin(g, bx - 6, 209.4, bx - 1, 203, col, 1.2); lin(g, bx - 1, 203, bx + 5, 203, col, 1.2); lin(g, bx + 5, 203, bx + 6, 209.4, col, 1.2);
+        lin(g, bx - 1, 203, bx, 209.4, col, 1.2); lin(g, bx, 209.4, bx - 6, 209.4, col, 1);
+        lin(g, bx + 5, 203, bx + 4, 200.4, '#2a2e36', 0.9); lin(g, bx - 2, 202, bx + 0.4, 202, '#2a2e36', 1.4);
+      }
+      // bina numarası totemi
+      B(g, 168, 150, 16, 64, 2, '#f4f6f8'); B(g, 168, 150, 16, 18, 2, '#2a8fd6');
+      g.fillStyle = '#ffffff'; g.font = '700 12px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('3', 176, 160);
+      g.fillStyle = '#5a6474'; g.font = '600 4px Fredoka, sans-serif'; g.fillText('AR-GE', 176, 174);
+      for (let k = 0; k < 4; k++) rect(g, 171, 180 + k * 5, 10, 1.2, 'rgba(90,100,116,0.45)');
+      // ince LED aydınlatma direkleri
+      for (const lx of [214, 468]) { rect(g, lx - 0.8, 160, 1.6, 54, '#6a7280'); B(g, lx - 5, 157, 10, 3.4, 1.4, '#3a4250'); rect(g, lx - 4, 160, 8, 0.8, '#f4fbff'); }
+      // dron pisti: halka ve H
+      E(g, 372, 211.2, 28, 3.6, '#e2ded2');
+      g.strokeStyle = '#f4c531'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(372, 211.2, 22, 2.6, 0, 0, TAU); g.stroke();
+      rect(g, 365, 209.8, 2.4, 2.8, '#f4c531'); rect(g, 376.6, 209.8, 2.4, 2.8, '#f4c531'); rect(g, 365, 210.8, 14, 0.9, '#f4c531');
+      // güneş paneli saçaklı bank (öğle arasındakiler küçük anda)
+      for (const px of [412, 456]) rect(g, px, 174, 1.8, 40, '#7a8494');
+      P(g, [404, 176, 466, 176, 470, 168, 408, 168], '#2c4c7c');
+      g.strokeStyle = 'rgba(160,200,240,0.55)'; g.lineWidth = 0.4; g.beginPath(); for (let k = 1; k < 5; k++) { g.moveTo(404 + k * 12.4, 176); g.lineTo(408 + k * 12.4, 168); } g.stroke();
+      B(g, 414, 202, 40, 3, 1, '#c89a5a'); rect(g, 418, 205, 2, 9, '#5a6070'); rect(g, 448, 205, 2, 9, '#5a6070');
+    },
+  };
+
+  // 13-2 Derleme Hattı: sürüm hattının salonu; tepede öğle ışığı giren şerit pencereler, duvarda hattın aşamaları,
+  // önde yapı makineleri, "yapı yeşil" ışık kulesi, kutu taşıyan robot kol, sürüm kolileri
+  DR.derleme = {
+    sky: { stops: [[0, '#1c2430'], [1, '#2a3444']], noMoon: true },
+    far(g) {
+      pen(null);
+      rect(g, 0, 0, W, 240, '#3c4a5c');
+      for (let x = 0; x < W; x += 8) rect(g, x, 0, 1, 240, 'rgba(0,0,0,0.1)');
+      rect(g, 0, 0, W, 34, '#283240');
+      g.strokeStyle = '#46546a'; g.lineWidth = 1.2; g.beginPath();
+      for (let x = 0; x < W; x += 32) { g.moveTo(x, 34); g.lineTo(x + 16, 18); g.lineTo(x + 32, 34); }
+      g.stroke(); rect(g, 0, 33, W, 2, '#46546a');
+      for (let x = 8; x < W; x += 64) {
+        B(g, x, 38, 48, 14, 1, '#dcf0fa'); rect(g, x + 23.4, 38, 1.2, 14, '#3c4a5c');
+        P(g, [x, 52, x + 48, 52, x + 96, 214, x + 40, 214], 'rgba(220,240,255,0.05)');
+      }
+      // hattın aşamaları: DERLE → TEST → PAKETLE → DAĞIT
+      const st = [['DERLE', 1, '#4ae07a'], ['TEST', 1, '#4ae07a'], ['PAKETLE', 0.6, '#ffc83a'], ['DAĞIT', 0, '#4ae07a']];
+      st.forEach(([name, k, col], i) => {
+        const x = 14 + i * 128, y = 72;
+        B(g, x, y, 96, 34, 2, '#10161f'); rect(g, x, y, 96, 1.4, '#2a3a50');
+        g.fillStyle = k >= 1 ? col : k > 0 ? '#ffc83a' : '#6a7486'; g.font = '700 8px Fredoka, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+        g.fillText(name, x + 8, y + 11);
+        rect(g, x + 8, y + 22, 80, 4, '#1e2836'); if (k > 0) rect(g, x + 8, y + 22, 80 * k, 4, k >= 1 ? col : '#ffc83a');
+        C(g, x + 86, y + 11, 2.2, k >= 1 ? col : k > 0 ? '#ffc83a' : '#3a4456');
+        if (i < 3) P(g, [x + 104, y + 12, x + 112, y + 17, x + 104, y + 22, x + 107, y + 17], '#6a7a92');
+      });
+      g.fillStyle = 'rgba(160,180,204,0.5)'; g.font = '600 6px Fredoka, sans-serif'; g.textAlign = 'left'; g.fillText('YAPI #4096 · SÜRÜM HATTI', 14, 64);
+      rect(g, 0, 124, W, 5, '#c8a020'); for (let x = 0; x < W; x += 10) rect(g, x, 124, 5, 5, '#2a2a2e');
+      // döşemenin altı: kablo kanalı (çukurlar karanlık görünsün)
+      g.fillStyle = grad(g, 0, 214, 0, 240, [[0, '#1a2230'], [1, '#0c1018']]); g.fillRect(0, 214, W, 26);
+      for (let x = 6; x < W; x += 40) lin(g, x, 222, x + 30, 226, 'rgba(90,110,140,0.35)', 1);
+    },
+    near(g) {
+      pen('rgba(0,0,10,0.6)', 0.5);
+      const r = rng(1321);
+      for (const x0 of [6, 262]) {
+        B(g, x0, 142, 44, 72, 2, '#1a2230'); rect(g, x0 + 2, 142, 40, 2, '#344258');
+        for (let y = 150; y < 208; y += 8) {
+          B(g, x0 + 4, y, 36, 6, 1, '#0e141e');
+          for (let k = 0; k < 4; k++) { const c = r() < 0.75 ? '#4ae07a' : r() < 0.5 ? '#3ab0ff' : '#ffb43a'; C(g, x0 + 26 + k * 3.4, y + 3, 0.8, c); }
+        }
+      }
+      // ışık kulesi: kırmızı ve sarı sönük, yeşil yanık ("yapı yeşil")
+      lin(g, 124, 214, 124, 168, '#5a6272', 1.6);
+      [['#5a1a1a', 0], ['#5a4a14', 0], ['#4ae07a', 1]].forEach(([c, on], i) => { const y = 150 + i * 7; B(g, 119, y, 10, 7, 1.4, c); if (on) glow(g, 124, y + 3.5, 14, 'rgb(74,224,122)', 0.35); });
+      B(g, 118, 147, 12, 3, 1, '#2a2e36');
+      // robot kol: turuncu iki parça, kıskaçta bir koli
+      B(g, 180, 204, 22, 10, 2, '#3a4250'); C(g, 191, 202, 5, '#f08a24');
+      lin(g, 191, 202, 206, 170, '#1a1a20', 6); lin(g, 191, 202, 206, 170, '#f08a24', 4.4);
+      lin(g, 206, 170, 230, 180, '#1a1a20', 5); lin(g, 206, 170, 230, 180, '#f08a24', 3.4);
+      C(g, 206, 170, 3.4, '#d06a14'); C(g, 230, 180, 2.4, '#5a6272');
+      B(g, 225, 183, 12, 9, 1, '#c89a5a'); rect(g, 230, 183, 2, 9, 'rgba(255,240,200,0.6)');
+      // sürüm kolileri
+      for (const [x, y, w, h] of [[330, 196, 22, 18], [354, 200, 18, 14], [338, 180, 18, 16], [392, 198, 20, 16]]) {
+        B(g, x, y, w, h, 1, '#c89a5a'); rect(g, x + w / 2 - 1, y, 2, h, 'rgba(255,240,200,0.55)');
+        B(g, x + 3, y + h - 8, 9, 5, 0.6, '#f4f4f0'); for (let k = 0; k < 5; k++) rect(g, x + 4 + k * 1.6, y + h - 7.2, 0.7, 3.4, '#2a2e36');
+      }
+      for (let x = 0; x < W; x += 12) { g.fillStyle = (x / 12) % 2 ? '#f4c531' : '#1a1a1a'; P(g, [x, 214, x + 6, 214, x + 12, 210, x + 6, 210], g.fillStyle); }
+    },
+  };
+
+  // 13-3 Test Laboratuvarı: aydınlık beyaz laboratuvar; rüzgâr tünelinin gözlem camı, iklim kabinleri (-40° / +85°),
+  // test sonuçları duvarı; önde ölçüm tezgâhı ve osiloskop, yankısız oda, titreşim masası, TEST SÜRÜYOR lambası
+  DR.testlab = {
+    sky: { stops: [[0, '#d6dee6'], [1, '#eef2f5']], noMoon: true },
+    far(g) {
+      pen(null);
+      rect(g, 0, 0, W, 240, '#e6ebf0');
+      for (let y = 40; y < 214; y += 26) rect(g, 0, y, W, 0.8, 'rgba(120,135,150,0.25)');
+      for (let x = 0; x < W; x += 64) rect(g, x, 30, 0.8, 184, 'rgba(120,135,150,0.2)');
+      rect(g, 0, 0, W, 30, '#cfd6de'); rect(g, 0, 29, W, 1.4, '#b4bcc8');
+      for (let x = 32; x < W; x += 64) { P(g, [x - 10, 18, x - 5, 12, x + 5, 12, x + 10, 18, x + 5, 24, x - 5, 24], '#f8fcff'); glow(g, x, 24, 30, 'rgb(240,250,255)', 0.35); }
+      rect(g, 0, 168, W, 46, '#d4dae2'); rect(g, 0, 168, W, 1.4, '#b4bcc8');
+      // rüzgâr tüneli: gözlem camında akış çizgileri ve çubuğa takılı model
+      B(g, 22, 62, 180, 80, 3, '#8a94a2');
+      g.fillStyle = grad(g, 0, 66, 0, 138, [[0, '#a8d0ea'], [1, '#6a9ec8']]); g.fillRect(26, 66, 172, 72);
+      g.save(); g.beginPath(); g.rect(26, 66, 172, 72); g.clip();
+      g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 0.7;
+      for (let k = 0; k < 7; k++) { const y = 74 + k * 9; g.beginPath(); g.moveTo(26, y); g.bezierCurveTo(90, y, 104, y + (y < 102 ? -7 : 7), 198, y + (y < 102 ? -3 : 3)); g.stroke(); }
+      P(g, [92, 104, 112, 96, 134, 98, 140, 104, 134, 108, 98, 108], '#e8ecf2'); rect(g, 116, 108, 2, 30, '#5a6474');
+      g.restore();
+      g.fillStyle = '#5a6474'; g.font = '700 6px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RÜZGÂR TÜNELİ', 112, 56);
+      // iklim kabinleri
+      [[234, '-40°', '#3a8ad8', 'rgba(200,230,255,0.85)'], [320, '+85°', '#e2483a', 'rgba(255,190,140,0.85)']].forEach(([x, tx, col, win]) => {
+        B(g, x, 98, 72, 116, 3, '#c4ccd6'); rect(g, x + 4, 102, 64, 108, '#d2d8e0');
+        C(g, x + 36, 146, 15, '#5a6474'); C(g, x + 36, 146, 12, win);
+        B(g, x + 20, 110, 32, 12, 1.4, '#10161f');
+        g.fillStyle = col; g.font = '700 8px Fredoka, sans-serif'; g.fillText(tx, x + 36, 116.6);
+        rect(g, x + 62, 140, 3, 18, '#7a8494');
+      });
+      // test sonuçları: yeşil kutular, iki kırmızı
+      B(g, 414, 70, 86, 64, 2, '#1a2230');
+      for (let k = 0; k < 24; k++) { const x = 420 + (k % 6) * 13.4, y = 76 + Math.floor(k / 6) * 14; B(g, x, y, 11, 10, 1, k === 9 || k === 20 ? '#e2483a' : '#3ac46a'); }
+      // yükseltilmiş tabanın altı: kablo boşluğu (çukurlar karanlık görünsün)
+      g.fillStyle = grad(g, 0, 214, 0, 240, [[0, '#4a5462'], [1, '#1e242c']]); g.fillRect(0, 214, W, 26);
+      for (const [y, c] of [[220, '#3a6ad8'], [224, '#d8a828'], [229, '#d84a3a']]) lin(g, 0, y, W, y + 1, c, 0.8);
+    },
+    near(g) {
+      pen('rgba(30,40,50,0.55)', 0.5);
+      // ölçüm tezgâhı: osiloskop, fikstürde test kartı
+      B(g, 8, 184, 128, 4, 1, '#f4f6f8'); rect(g, 12, 188, 3, 26, '#8a94a2'); rect(g, 128, 188, 3, 26, '#8a94a2');
+      B(g, 16, 160, 40, 24, 2, '#3a4250'); B(g, 19, 163, 26, 17, 1, '#0a1a12');
+      g.strokeStyle = '#7cff6a'; g.lineWidth = 0.8; g.beginPath(); for (let k = 0; k <= 26; k++) g.lineTo(19 + k, 171.5 + Math.sin(k / 2.2) * 5); g.stroke();
+      for (let k = 0; k < 3; k++) C(g, 50, 167 + k * 6, 1.6, '#c8ccd4');
+      B(g, 70, 178, 34, 6, 1, '#5a6272'); B(g, 74, 172, 26, 7, 1, '#2a8a4a');
+      for (let k = 0; k < 5; k++) rect(g, 77 + k * 4.4, 174, 2.4, 2.4, '#1a1a1e');
+      lin(g, 106, 184, 96, 170, '#2a2e36', 1); C(g, 96, 170, 1.4, '#e2483a');
+      // yankısız oda paneli: mavi köpük piramitleri
+      B(g, 156, 142, 50, 72, 2, '#5a6474'); rect(g, 159, 145, 44, 66, '#3a5a8a');
+      for (let y = 145; y < 208; y += 8) for (let x = 159; x < 201; x += 8) P(g, [x, y + 8, x + 4, y, x + 8, y + 8], (x + y) % 16 ? '#4a6a9a' : '#2e4a78');
+      // titreşim masası (tablası küçük anda titrer)
+      B(g, 232, 198, 46, 16, 2, '#4a525e'); rect(g, 236, 194, 38, 4, '#6a7280');
+      g.fillStyle = '#e8ecf2'; g.font = '700 4.6px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TİTREŞİM', 255, 206);
+      // yangın tüpü
+      B(g, 300, 194, 9, 20, 3, '#e2483a'); rect(g, 302, 190, 5, 4, '#2a2e36'); lin(g, 307, 192, 312, 200, '#2a2e36', 0.9);
+      // TEST SÜRÜYOR: kapının üstünde kırmızı lamba
+      B(g, 398, 154, 60, 60, 1, '#c4ccd6'); rect(g, 402, 158, 52, 56, '#9aa4b0'); rect(g, 446, 184, 3, 10, '#5a6272');
+      B(g, 398, 136, 60, 14, 2, '#7a1a14'); glow(g, 428, 143, 40, 'rgb(255,80,60)', 0.3);
+      g.fillStyle = '#ffffff'; g.font = '700 6px Fredoka, sans-serif'; g.fillText('TEST SÜRÜYOR', 428, 143.4);
+    },
+  };
+
   // ================= oyun içi küçük anlar =================
   // Şehri çalışır tutanlar arka planda, kimse bakmasa da işini yapar: her dünyada en fazla iki küçük an.
   // Hepsi yakın katmanın üstüne çizilen canlı dekordur (anim); dokunulmaz, engel olmaz, oynanışı değiştirmez.
@@ -936,5 +1128,41 @@
     rect(g, bx - 5, 192, 10, 7, '#f4ecdc'); C(g, bx, 189.4, 3, '#c8906a'); rect(g, bx - 3.4, 185.4, 6.8, 2.6, '#ffffff');
     g.restore();
     B(g, tx - 1, 195.6, 22, 2, 0.6, '#8a8f98'); for (let k = 0; k < 3; k++) E(g, tx + 3 + k * 7, 194.4, 3, 1.6, '#d89a4a');
+  });
+  // 13-1 Kampüs: dron teknisyeni tabletinden dronu kaldırır: pistten yükselir, havada bekler, iner. Saçağın altında
+  // öğle arasındaki iki mühendis dizüstüne eğilmiş
+  moment('kampus', (g, t) => {
+    const ph = t % 14, up = ph < 2 ? 0 : ph < 4.5 ? ease((ph - 2) / 2.5) : ph < 9 ? 1 : ph < 11.5 ? 1 - ease((ph - 9) / 2.5) : 0;
+    const dy = 208 - up * 52 + (up > 0.98 ? Math.sin(t * 2.6) * 1.6 : 0), dx = 372 + (up > 0.98 ? Math.sin(t * 1.3) * 5 : 0), spin = up > 0 || (ph > 1.2 && ph < 12.2);
+    if (up > 0.02) { g.fillStyle = `rgba(230,240,250,${0.18 * (1 - up * 0.6)})`; g.beginPath(); g.ellipse(372, 211.2, 10 + up * 8, 2, 0, 0, TAU); g.fill(); }
+    lin(g, dx - 9, dy - 1, dx + 9, dy - 1, '#2a2e36', 1);
+    for (const px of [dx - 9, dx + 9]) { const w = spin ? 4.4 + Math.abs(Math.sin(t * 40 + px)) * 1.4 : 4; E(g, px, dy - 2.4, w, 0.9, spin ? 'rgba(40,46,56,0.5)' : '#2a2e36'); }
+    B(g, dx - 4.4, dy - 2.4, 8.8, 4, 1.6, '#f2f4f8'); C(g, dx, dy + 2, 1, '#2a2e36');
+    if (Math.floor(t * 3) % 2) C(g, dx + 3, dy - 1, 0.6, '#ff4a3a');
+    const w = keeper(g, 344, 214, 22, { dir: 1, body: '#2a8fd6', legs: '#2e3648', skin: '#c89a7a', arms: [1.2, 1.0] });
+    const [hx, hy] = w.hands[0]; B(g, hx - 1, hy - 4, 5, 6.4, 0.8, '#1a1e28'); rect(g, hx - 0.2, hy - 3.2, 3.4, 4.6, 'rgba(140,210,255,0.85)');
+    // bankta iki mühendis: biri ekranı gösterir
+    const a = Math.floor(t / 3) % 3 === 0 ? 1.5 + Math.sin(t * 4) * 0.15 : 0.9;
+    keeper(g, 424, 214, 18, { dir: 1, sit: true, body: '#5a4a8a', legs: '#2a2e3e', skin: '#d8a888', lean: 0.32, arms: [0.95, 0.75] });
+    keeper(g, 444, 214, 18, { dir: -1, sit: true, body: '#3a8a6a', legs: '#2a2e3e', skin: '#b88a6a', lean: 0.2, arms: [a, 0.6] });
+    B(g, 428, 198, 10, 1.4, 0.4, '#8a94a4'); P(g, [429, 198, 437, 198, 438.4, 192, 430.4, 192], '#3a4250');
+    glowRaw(g, 434, 195, 8, 'rgb(160,220,255)', 0.35);
+  });
+  // 13-2 Derleme Hattı: nöbetçi mühendis telefonu kulağında, makinelerin arasında bir o yana bir bu yana yürür
+  moment('derleme', (g, t) => {
+    const T = (t % 18) / 18, s = T < 0.5 ? T * 2 : 2 - T * 2, x = 64 + ease(s) * 150, d = T < 0.5 ? 1 : -1;
+    const walking = Math.abs(Math.cos(T * TAU)) < 0.97, st = walking ? Math.sin(t * 7) : 0;
+    const w = keeper(g, x, 214, 24, { dir: d, body: '#4a5a7a', legs: '#262c3a', skin: '#c89a7a', step: st, arms: [2.75, 0.25 + st * 0.2] });
+    const [hx, hy] = w.hands[0]; B(g, hx - 1.2, hy - 3, 2.4, 4.4, 0.6, '#1a1e28');
+    if (Math.floor(t * 2) % 2) glowRaw(g, hx, hy - 1, 4, 'rgb(140,210,255)', 0.4);
+  });
+  // 13-3 Test Laboratuvarı: titreşim masasının tablası titrer; beyaz önlüklü teknisyen elindeki çizelgeye yazar
+  moment('testlab', (g, t) => {
+    const on = (t % 10) < 6.5, j = on ? Math.sin(t * 47) * 0.7 : 0;
+    rect(g, 236 + j, 194, 38, 4, '#6a7280'); B(g, 246 + j, 184, 18, 10, 1, '#2a8a4a'); for (let k = 0; k < 3; k++) rect(g, 249 + j + k * 5, 186, 3, 3, '#1a1a1e');
+    if (on) { g.strokeStyle = 'rgba(90,100,116,0.6)'; g.lineWidth = 0.5; for (const ex of [232, 280]) { g.beginPath(); g.moveTo(ex, 186); g.lineTo(ex + (ex < 250 ? -2 : 2), 189); g.lineTo(ex, 192); g.stroke(); } }
+    const wr = Math.sin(t * 5) * 0.12;
+    const w = keeper(g, 292, 214, 24, { dir: -1, body: '#f4f6f8', legs: '#3a4258', skin: '#d8a888', arms: [1.25 + wr, 1.05] });
+    const [hx, hy] = w.hands[1]; B(g, hx - 4, hy - 3, 6, 7.4, 0.6, '#c89a5a'); rect(g, hx - 3.4, hy - 2, 4.8, 5.6, '#ffffff');
   });
 })(window);

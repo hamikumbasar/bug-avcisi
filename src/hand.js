@@ -830,6 +830,7 @@
       }
       return;
     }
+    if (b.sym === 'test') return drawTestBoard(g, b, t, x, y, w);
     if (!b.lit) {
       // sönük: koyu cam, kesik çizgili çerçeve, ortada küçük bekleme noktaları
       g.fillStyle = 'rgba(14,20,34,0.55)'; g.fillRect(x + 1, y + 1, w - 2, 12);
@@ -851,6 +852,30 @@
     const ax = x + w - 6, ay = y + 7;
     box(g, ax - 4.5, y + 2, 9, 10, 1, warn ? '#2e0a0c' : '#06200e', null);
     poly(g, warn ? [ax - 3, ay - 2, ax + 3, ay - 2, ax, ay + 3] : [ax - 3, ay + 2, ax + 3, ay + 2, ax, ay - 3], col, null);
+    g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(x + 2, y + 2, w - 4, 0.8);
+  }
+  // Teknokent: test panosu. Yanıkken yeşil GEÇTİ ve tik; sönmeden önce kırmızı KALDI ve çarpı titrer; sönükken boş
+  // çerçeve ve dönen bekleme işareti (test sırada)
+  function drawTestBoard(g, b, t, x, y, w) {
+    if (!b.lit) {
+      g.fillStyle = 'rgba(14,20,34,0.5)'; g.fillRect(x + 1, y + 1, w - 2, 12);
+      g.save(); g.setLineDash([2, 2]); g.strokeStyle = 'rgba(170,190,230,0.75)'; g.lineWidth = 1; g.strokeRect(x + 1.5, y + 1.5, w - 3, 11); g.restore();
+      const a = t * 5;
+      g.strokeStyle = 'rgba(170,200,240,0.8)'; g.lineWidth = 1; g.beginPath(); g.arc(x + w / 2, y + 7, 2.6, a, a + 4.2); g.stroke();
+      return;
+    }
+    const warn = b.warn && Math.floor(t * 10) % 2 === 0, col = warn ? '#ff5a48' : '#62ff86';
+    g.fillStyle = warn ? 'rgba(255,74,58,0.16)' : 'rgba(98,255,134,0.13)'; g.fillRect(x - 3, y - 3, w + 6, 18);
+    box(g, x, y, w, 14, 1.6, '#151c28', K, 0.9);
+    box(g, x + 1.6, y + 1.6, w - 3.2, 10.8, 1, warn ? '#2e0a0c' : '#06200e', null);
+    const ix = x + 7, iy = y + 7;
+    g.strokeStyle = col; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath();
+    if (b.warn) { g.moveTo(ix - 2.6, iy - 2.6); g.lineTo(ix + 2.6, iy + 2.6); g.moveTo(ix + 2.6, iy - 2.6); g.lineTo(ix - 2.6, iy + 2.6); }
+    else { g.moveTo(ix - 3, iy); g.lineTo(ix - 0.8, iy + 2.4); g.lineTo(ix + 3.2, iy - 2.8); }
+    g.stroke();
+    g.font = 'bold 6px monospace'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = col;
+    g.fillText(b.warn ? 'KALDI' : 'GEÇTİ', x + 12, y + 7.6);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; for (let yy = y + 2.4; yy < y + 13; yy += 1.6) g.fillRect(x + 1.6, yy, w - 3.2, 0.5);
     g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(x + 2, y + 2, w - 4, 0.8);
   }
   // canlı grafik: arkada ızgaralı ekran; çubukların tepeleri bir fiyat çizgisiyle bağlı
@@ -1177,13 +1202,60 @@
       g.restore();
     }
   }
+  // Teknokent: dron hattı. Halat yok; başta kalkış halkası (dronlar içinden belirir), sonda şarj yuvası (içine girip
+  // kaybolur). İkisi de yere inen ince direğin üstünde; yuvanın ışığı şarj ederken yeşil yanar
+  function drawDroneLine(g, ln) {
+    const t = performance.now() / 1000;
+    const ax = ln.x0 * 16, ay = ln.y0 * 16 + 4, bx = ln.x1 * 16, by = ln.y1 * 16 + 4;
+    // direkler
+    for (const [x, y] of [[ax, ay + 12], [bx, by + 9]]) { lin(g, x, y, x, y + 220, K, 2.6); lin(g, x, y, x, y + 220, '#9aa3b2', 1.2); }
+    // kalkış halkası: mavi ışık çemberi, ortasında hafif parıltı
+    g.fillStyle = 'rgba(120,200,255,0.12)'; g.beginPath(); g.ellipse(ax, ay, 9, 12, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = K; g.lineWidth = 3.4; g.beginPath(); g.ellipse(ax, ay, 9, 12, 0, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#6ac8ff'; g.lineWidth = 1.6; g.stroke();
+    g.strokeStyle = `rgba(220,245,255,${0.5 + 0.4 * Math.sin(t * 5)})`; g.lineWidth = 0.7; g.beginPath(); g.ellipse(ax, ay, 6.4, 9, 0, 0, Math.PI * 2); g.stroke();
+    box(g, ax - 3, ay + 10, 6, 3, 1, '#3a4252', K, 0.5);
+    // şarj yuvası: koyu ağız, üstünde şimşek, altta dolan ışık çubuğu
+    box(g, bx - 11, by - 9, 22, 18, 3, '#e8ecf2', K, 0.9);
+    box(g, bx - 8, by - 5, 16, 9, 2, '#141a24', K, 0.6);
+    poly(g, [bx - 1, by - 8.4, bx + 2.4, by - 8.4, bx + 0.6, by - 6.6, bx + 2.6, by - 6.6, bx - 1.6, by - 3.2, bx - 0.2, by - 5.6, bx - 2.2, by - 5.6], '#f4c531', null);
+    const n = Math.floor(t * 3) % 5;
+    for (let k = 0; k < 4; k++) { g.fillStyle = k < n ? '#7cff6a' : 'rgba(124,255,106,0.18)'; g.fillRect(bx - 7 + k * 3.8, by + 5.4, 2.8, 1.6); }
+  }
+  // teslimat dronu: üstü basılan kargo güvertesi (sarı-siyah kenarlı); altında gövde ve kamera, iki yanda pervane
+  // kolları, aşağı üflenen hava. Halkadan çıkarken ve yuvaya girerken solar
+  function drawDrone(g, cb) {
+    const ln = cb.line, x = cb.x * 16, y = cb.y * 16, w = cb.w * 16, cx = x + w / 2, u = (((cb.s % ln.L) + ln.L) % ln.L) / ln.L;
+    if (u < 0.03 || u > 0.97) return;
+    const fade = Math.max(0, Math.min(1, Math.min(u - 0.03, 0.97 - u) / 0.04));
+    g.save(); g.globalAlpha *= fade;
+    g.fillStyle = 'rgba(210,236,255,0.13)'; g.beginPath(); g.moveTo(x + 6, y + 12); g.lineTo(x + w - 6, y + 12); g.lineTo(x + w + 4, y + 40); g.lineTo(x - 4, y + 40); g.closePath(); g.fill();
+    for (const [px, d] of [[x - 3, -1], [x + w + 3, 1]]) {
+      lin(g, cx + d * 5, y + 7, px, y + 4, K, 2.4); lin(g, cx + d * 5, y + 7, px, y + 4, '#6a7280', 1.1);
+      const sp = Math.abs(Math.cos(cb.s * 6 + px * 0.3));
+      g.fillStyle = 'rgba(225,235,245,0.38)'; g.beginPath(); g.ellipse(px, y + 2.4, 8, 1.8, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(30,36,46,0.7)'; g.beginPath(); g.ellipse(px, y + 2.4, 1.4 + sp * 7, 0.9, 0, 0, Math.PI * 2); g.fill();
+      box(g, px - 1.6, y + 2.6, 3.2, 3, 1, '#2a2e36', K, 0.4);
+    }
+    box(g, cx - 9, y + 4, 18, 8, 3.4, '#f2f4f8', K, 0.8);
+    g.fillStyle = '#2a8fd6'; g.fillRect(cx - 7, y + 8, 14, 1.4);
+    box(g, cx - 2.6, y + 11, 5.2, 3.4, 1.4, '#2a2e36', K, 0.5); circle(g, cx, y + 12.8, 1, '#7ac8ff', null);
+    box(g, x, y, w, 4.4, 1.4, '#a8b0bc', K, 0.9);
+    g.fillStyle = '#f4c531'; for (let k = 3; k < w - 4; k += 7) g.fillRect(x + k, y + 1.2, 3.4, 2);
+    g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(x + 2, y + 0.6, w - 4, 0.6);
+    circle(g, x + 1.8, y + 2.2, 1, '#7cff6a', null);
+    circle(g, x + w - 1.8, y + 2.2, 1, Math.floor(cb.s * 2) % 2 ? '#ff4a3a' : '#6a1a14', null);
+    g.restore();
+  }
   // teleferik hattı: halat ve iki istasyon; kabin: renkli, camlı, tavanı basılır
   function drawLine(g, ln) {
+    if (ln.look === 'drone') return drawDroneLine(g, ln);
     const ax = ln.x0 * 16, ay = (ln.y0 - 2.6) * 16, bx = ln.x1 * 16, by = (ln.y1 - 2.6) * 16;
     lin(g, ax, ay, bx, by, K, 2); lin(g, ax, ay, bx, by, '#8a929e', 1);
     for (const [x, y] of [[ax, ay], [bx, by]]) { box(g, x - 10, y - 8, 20, 12, 2, '#3a4a5a', K, 0.8); circle(g, x, y - 2, 3, '#9aa2ae', K, 0.6); }
   }
   function drawCabin3(g, cb) {
+    if (cb.line.look === 'drone') return drawDrone(g, cb);
     const ln = cb.line, x = cb.x * 16, y = cb.y * 16, w = cb.w * 16, cx = x + w / 2, u = (((cb.s % ln.L) + ln.L) % ln.L) / ln.L;
     if (u < 0.03 || u > 0.97) return;   // istasyonun içinde
     lin(g, cx, y - 2.6 * 16 + 4, cx, y, K, 1.6); lin(g, cx, y - 2.6 * 16 + 4, cx, y, '#6a727e', 0.8);
