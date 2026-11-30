@@ -18,7 +18,7 @@
   // kumanda.html ile aynı olmalı.
   const PREFIX = 'bugavcisi-';
   const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  const SITE = 'https://hamikumbasae.github.io/bug-avcisi/';
+  const SITE = 'https://hamikumbasar.github.io/bug-avcisi/';
   const CODE_KEY = 'ba-kumanda-kod';
   const params = new URLSearchParams(location.search);
 

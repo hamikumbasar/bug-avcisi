@@ -4,7 +4,7 @@
 //   Sağ joystick ▲    zıpla / menüde seç · ◀ ▶ koş ve kod at
 //   Sol topuz         geri · Sağ topuz duraklat
 //
-// Arduino kodu: https://github.com/hamiKumbasae/blok-kirma/blob/main/arduino/kumanda/kumanda.ino
+// Arduino kodu: https://github.com/hamikumbasar/blok-kirma/blob/main/arduino/kumanda/kumanda.ino
 // Yalnız Chrome ve Edge. Oyuna telefon kumandasıyla aynı köprüden (window.__ba.bridge) bağlanır.
 (function () {
   'use strict';

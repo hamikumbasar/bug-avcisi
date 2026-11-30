@@ -5,7 +5,7 @@ Bütün oyun tek bir gün ve gecede geçer: sabah Maslak'ın plazalarında başl
 gün batımında Üsküdar sahilindedir, gece yarısı Eyüp'ün tepesine varır, şafakta Ümraniye'ye, evine döner.
 Her bölümün sonundaki **DEPLOY** terminaline ulaş, her dünyanın sonunda patronu yen.
 
-**Oyna:** https://hamikumbasae.github.io/bug-avcisi/
+**Oyna:** https://hamikumbasar.github.io/bug-avcisi/
 
 Kurulum gerekmez: düz HTML, CSS ve JavaScript. Bütün çizimler, müzikler ve bölümler bu proje için yapıldı.
 
@@ -398,12 +398,12 @@ oynamak için zip'ini indirip yerelde aç (`python3 -m http.server`).
 
 | Sürüm | Tarih | İçerik | Kaynak |
 |---|---|---|---|
-| v2.4 | 17 Kasım 2026 | İnceleme sonrası: Maslak sonrası ilk bakışa yakın plan ve onun gözünden plan; Eyüp sahnesinde arkadan görünüş; final kahramanın kendi çatısında başlar, kendi kapısında biter; dünya sonunda ekranın mavisine solma, atlamada kararma; bölüm kartında büyük deploy çubuğu; Eyüp 7., Köprü 8. dünya (kayıt sürümü 7); Üsküdar'da kartpostal silüet çıktı, Eyüp'te silüet küçüldü; Dev Martı'nın adı Paket Kaybı; Şişli'nin parçası anahtar destesi; 11-2'nin bir saniyede bitmesi ve bitiş ekranının zıplaması düzeltildi | [`d632bea`](https://github.com/hamiKumbasae/bug-avcisi/tree/d632bea63c9dd1886468f1750a927cda4cf79f83) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/d632bea63c9dd1886468f1750a927cda4cf79f83.zip) |
-| v2.3 | 2 Kasım 2026 | Yeni hikâye "Şehri ayakta tutanlar" (fırının üstündeki yazılımcı, her dünyanın sonunda şehri çalışır tutan biri); 12 yeni hatıra parçası (kayıt sürümü 6: toplanan parçalar sıfırlanır, ilerleme ve altın çarklar kalır); bölümlerde şehri çalışır tutanların küçük anları; 36 bölüm tekrarsız yeniden tasarlandı (görünmez basamak yok, farklı açılışlar, dikey bölümler, palindromlar, ortada arena, her patrona kendi arenası); Sanayi'nin kızgın demiri çıktı | [`df5ad58`](https://github.com/hamiKumbasae/bug-avcisi/tree/df5ad58b0492df399fc99ac4d12943d88de5305d) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/df5ad58b0492df399fc99ac4d12943d88de5305d.zip) |
-| v2.2 | 30 Ekim 2026 | Elle tasarlanmış 36 bölüm: her dünyanın kendi düzeneği (terazi, trafik, vapur, borsa panoları, sandal ve Medusa, rüzgâr, çamaşır ipi, dolmuş durağı, presler, sis, vinç), her bölümde gizli yer, 3 altın simit ve kayıt noktaları; canlar sonsuz (oyun bitmez) | [`ef9a3df`](https://github.com/hamiKumbasae/bug-avcisi/tree/ef9a3df7067d2a691ab086680b6b356098524a50) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/ef9a3df7067d2a691ab086680b6b356098524a50.zip) |
-| v2.1 | 29 Ekim 2026 | Yeni son, 12-3 Çatı, Kadosan'ın dükkân sırası, İMES'te CNC; İstanbul ağaçları (çınar, erguvan, erik, fıstık çamı); Eyüp'te ve Şile'de görünmeyen ay düzeldi, 12-1 şafakta | [`bad79db`](https://github.com/hamiKumbasae/bug-avcisi/tree/bad79dbe653d6926ca00d016f02082529b5a2061) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/bad79dbe653d6926ca00d016f02082529b5a2061.zip) |
-| v2.0 | 29 Ekim 2026 | Yeni hikâye ve yapı: iki katmanlı İstanbul, tek gün ve gece, 12 dünya yeni sırayla (Şişli, Üsküdar, Eyüp, Şile, Sanayi yeni), Eyüp'ün sessiz tepesi, 11 patron, 11 biniş (Marmaray, gece dolmuşları), o günün gerçek ayı, yeni sahneler ve 12 yeni hatıra parçası; kedi, bayrak ve gereksiz camiler çıktı | [`6509f80`](https://github.com/hamiKumbasae/bug-avcisi/tree/6509f80dbdbe385ec1f642c11827f887f3562bee) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/6509f80dbdbe385ec1f642c11827f887f3562bee.zip) |
-| v1.0 | 29 Ekim 2026 | 12 dünya, 36 bölüm, 12 patron; 10 bonus binişi (metro, metrobüs, tramvay, minibüs, taksi, Tünel füniküleri); Ataşehir dünyası; yazısız hikâye ve 12 hatıra parçası | [`2a82261`](https://github.com/hamiKumbasae/bug-avcisi/tree/2a822611a7d55d2daf7f049f5052164add01e3b4) · [zip](https://github.com/hamiKumbasae/bug-avcisi/archive/2a822611a7d55d2daf7f049f5052164add01e3b4.zip) |
+| v2.4 | 17 Kasım 2026 | İnceleme sonrası: Maslak sonrası ilk bakışa yakın plan ve onun gözünden plan; Eyüp sahnesinde arkadan görünüş; final kahramanın kendi çatısında başlar, kendi kapısında biter; dünya sonunda ekranın mavisine solma, atlamada kararma; bölüm kartında büyük deploy çubuğu; Eyüp 7., Köprü 8. dünya (kayıt sürümü 7); Üsküdar'da kartpostal silüet çıktı, Eyüp'te silüet küçüldü; Dev Martı'nın adı Paket Kaybı; Şişli'nin parçası anahtar destesi; 11-2'nin bir saniyede bitmesi ve bitiş ekranının zıplaması düzeltildi | [`d632bea`](https://github.com/hamikumbasar/bug-avcisi/tree/d632bea63c9dd1886468f1750a927cda4cf79f83) · [zip](https://github.com/hamikumbasar/bug-avcisi/archive/d632bea63c9dd1886468f1750a927cda4cf79f83.zip) |
+| v2.3 | 2 Kasım 2026 | Yeni hikâye "Şehri ayakta tutanlar" (fırının üstündeki yazılımcı, her dünyanın sonunda şehri çalışır tutan biri); 12 yeni hatıra parçası (kayıt sürümü 6: toplanan parçalar sıfırlanır, ilerleme ve altın çarklar kalır); bölümlerde şehri çalışır tutanların küçük anları; 36 bölüm tekrarsız yeniden tasarlandı (görünmez basamak yok, farklı açılışlar, dikey bölümler, palindromlar, ortada arena, her patrona kendi arenası); Sanayi'nin kızgın demiri çıktı | [`df5ad58`](https://github.com/hamikumbasar/bug-avcisi/tree/df5ad58b0492df399fc99ac4d12943d88de5305d) · [zip](https://github.com/hamikumbasar/bug-avcisi/archive/df5ad58b0492df399fc99ac4d12943d88de5305d.zip) |
+| v2.2 | 30 Ekim 2026 | Elle tasarlanmış 36 bölüm: her dünyanın kendi düzeneği (terazi, trafik, vapur, borsa panoları, sandal ve Medusa, rüzgâr, çamaşır ipi, dolmuş durağı, presler, sis, vinç), her bölümde gizli yer, 3 altın simit ve kayıt noktaları; canlar sonsuz (oyun bitmez) | [`ef9a3df`](https://github.com/hamikumbasar/bug-avcisi/tree/ef9a3df7067d2a691ab086680b6b356098524a50) · [zip](https://github.com/hamikumbasar/bug-avcisi/archive/ef9a3df7067d2a691ab086680b6b356098524a50.zip) |
+| v2.1 | 29 Ekim 2026 | Yeni son, 12-3 Çatı, Kadosan'ın dükkân sırası, İMES'te CNC; İstanbul ağaçları (çınar, erguvan, erik, fıstık çamı); Eyüp'te ve Şile'de görünmeyen ay düzeldi, 12-1 şafakta | [`bad79db`](https://github.com/hamikumbasar/bug-avcisi/tree/bad79dbe653d6926ca00d016f02082529b5a2061) · [zip](https://github.com/hamikumbasar/bug-avcisi/archive/bad79dbe653d6926ca00d016f02082529b5a2061.zip) |
+| v2.0 | 29 Ekim 2026 | Yeni hikâye ve yapı: iki katmanlı İstanbul, tek gün ve gece, 12 dünya yeni sırayla (Şişli, Üsküdar, Eyüp, Şile, Sanayi yeni), Eyüp'ün sessiz tepesi, 11 patron, 11 biniş (Marmaray, gece dolmuşları), o günün gerçek ayı, yeni sahneler ve 12 yeni hatıra parçası; kedi, bayrak ve gereksiz camiler çıktı | [`6509f80`](https://github.com/hamikumbasar/bug-avcisi/tree/6509f80dbdbe385ec1f642c11827f887f3562bee) · [zip](https://github.com/hamikumbasar/bug-avcisi/archive/6509f80dbdbe385ec1f642c11827f887f3562bee.zip) |
+| v1.0 | 29 Ekim 2026 | 12 dünya, 36 bölüm, 12 patron; 10 bonus binişi (metro, metrobüs, tramvay, minibüs, taksi, Tünel füniküleri); Ataşehir dünyası; yazısız hikâye ve 12 hatıra parçası | [`2a82261`](https://github.com/hamikumbasar/bug-avcisi/tree/2a822611a7d55d2daf7f049f5052164add01e3b4) · [zip](https://github.com/hamikumbasar/bug-avcisi/archive/2a822611a7d55d2daf7f049f5052164add01e3b4.zip) |
 
 Git ile bir sürüme dönmek için: `git checkout d632bea` (v2.4), `git checkout df5ad58` (v2.3), `git checkout ef9a3df` (v2.2), `git checkout bad79db` (v2.1), `git checkout 6509f80` (v2.0) ya da `git checkout 2a82261` (v1.0).
 
@@ -420,7 +420,7 @@ ve MIT lisansına girmez; sanatçılar, kaynak sayfaları ve atıflar `src/muzik
 ## Android uygulaması (APK)
 
 Oyun, [Capacitor](https://capacitorjs.com/) kabuğuyla Android uygulaması olarak da derlenir. `main` dalına oyunla ilgili her gönderimde
-`.github/workflows/apk.yml` APK'yı GitHub'ın sunucularında derler ve [Releases](https://github.com/hamiKumbasae/bug-avcisi/releases/latest)
+`.github/workflows/apk.yml` APK'yı GitHub'ın sunucularında derler ve [Releases](https://github.com/hamikumbasar/bug-avcisi/releases/latest)
 sayfasına `BugAvcisi.apk` olarak koyar. Telefondan indirip açmak kurmaya yeter.
 
 - `mobil/` — uygulama ayarları (`capacitor.config.json`), simge ve açılış görselleri (`mobil/assets`), hazırlama betiği (`hazirla.js`).
@@ -431,7 +431,7 @@ sayfasına `BugAvcisi.apk` olarak koyar. Telefondan indirip açmak kurmaya yeter
 
 ## Arduino oyun kolu
 
-Arduino Uno + iki joystick ile yapılmış oyun koluyla da oynanabilir (Chrome veya Edge, USB üzerinden Web Serial). Oyunun altındaki **Arduino kumanda** düğmesine basıp portu seçmen yeterli; sonraki açılışlarda kendiliğinden bağlanır. Arduino kodu ve bağlantı: [blok-kirma/arduino/kumanda](https://github.com/hamiKumbasae/blok-kirma/tree/main/arduino/kumanda).
+Arduino Uno + iki joystick ile yapılmış oyun koluyla da oynanabilir (Chrome veya Edge, USB üzerinden Web Serial). Oyunun altındaki **Arduino kumanda** düğmesine basıp portu seçmen yeterli; sonraki açılışlarda kendiliğinden bağlanır. Arduino kodu ve bağlantı: [blok-kirma/arduino/kumanda](https://github.com/hamikumbasar/blok-kirma/tree/main/arduino/kumanda).
 
 | Kumanda | Oyunda |
 |---|---|
