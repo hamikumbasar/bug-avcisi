@@ -1,5 +1,7 @@
 # Bug Avcısı: İstanbul
 
+*Türkçe | [English](README.en.md)*
+
 Bilgisayar mühendisi bir kahramanla İstanbul'da geçen, tarayıcıda çalışan özgün bir platform oyunu.
 Bütün oyun tek bir gün ve gecede geçer: sabah Maslak'ın plazalarında başlar, öğlen Karaköy'e iner ve Tünel'le Beyoğlu'na çıkar,
 gün batımında Üsküdar sahilindedir, gece yarısı Eyüp'ün tepesine varır, şafakta Ümraniye'ye, evine döner.
